@@ -1206,7 +1206,7 @@ function drSub(s){
 const nameHub=k=>{const i=D.hubs.findIndex(h=>nk(h)===k);return i>=0?D.hubs[i]:k};
 function openDrill(s){
   const m=$('dr');
-  if(!D.W){DR={title:s.title,sub:'',tabs:[],cur:0,msg:s.msg||'Waybill lists are not available for this data: the waybill numbers did not arrive with it (the Apps Script sends the data already grouped). Load the data again with “Refresh data now”, or upload the Excel file.'}}
+  if(!D.W){DR={title:s.title,sub:'',tabs:[],cur:0,msg:META.wstate==='loading'?'The waybill numbers are still loading in the background (a few seconds). Close this and click the number again.':META.wstate==='err'?'The waybill numbers could not be loaded ('+(META.werr||'error')+'). Press “Refresh data now” and try again.':s.msg||'Waybill lists are not available for this data: the waybill numbers did not arrive with it (the Apps Script sends the data already grouped). Load the data again with “Refresh data now”, or upload the Excel file.'}}
   else if(s.msg&&!s.f){DR={title:s.title,sub:'',tabs:[],cur:0,msg:s.msg}}
   else{const tabs=drBuild(s);DR={title:s.title,sub:drSub(s),tabs,cur:Math.max(0,tabs.findIndex(t=>t.key===(s.tab||'out'))),msg:s.msg||''}}
   $('drQ').value='';m.hidden=false;document.documentElement.classList.add('drOpen');drShow();$('drX').focus();
@@ -1358,7 +1358,7 @@ function buildFromCube(j){
   const tg=aoa.length?parseTarget(aoa):null,data=j.data;
   if(tg&&tg.hubMap)data.hubArea=data.hubs.map((h,i)=>tg.hubMap[nk(h)]||data.hubArea[i]);
   const st=j.stats||{};
-  return{data,targets:tg,targetRaw:aoa,targetName:key||'',stats:{th:tg?tg.nh:0,ta:tg?tg.na:0,del:st.del||0,col:st.col||0,dup:st.dup||0,bad:st.bad||0,missing:[],info:[]}};
+  return{data,targets:tg,targetRaw:aoa,targetName:key||'',stats:{th:tg?tg.nh:0,ta:tg?tg.na:0,del:st.del||0,col:st.col||0,dup:st.dup||0,bad:st.bad||0,late:st.late||[],missing:[],info:[]}};
 }
 function apiSheets(j){
   if(j&&j.cube&&j.data){const meta={updatedAt:j.updatedAt||null};if(meta.updatedAt!=null){const d=new Date(meta.updatedAt);meta.updatedAt=isNaN(d)?String(meta.updatedAt):fdt(d.getTime())}return{sheets:[{name:'(pre-aggregated)',aoa:[[1]]}],meta}}
@@ -1396,6 +1396,24 @@ function applyFilters(s){
   const b=D.days.indexOf(s.to);$('fTo').value=s.toLast||b<0?D.days.length-1:b;
   S.q=s.q;$('q').value=s.q;
 }
+
+/* waybill numbers for the click-through lists (pre-grouped snapshot): fetched in the background, compressed parts */
+let WCACHE=null;
+async function loadWaybills(wp,pass,DD,stamp){
+  if(WCACHE&&WCACHE.stamp===stamp&&stamp){DD.W=WCACHE.W;META.wstate='ok';return}
+  META.wstate='loading';
+  try{
+    const get=async k=>{const r=await fetch(CONFIG.API_URL+(CONFIG.API_URL.includes('?')?'&':'?')+'pass='+encodeURIComponent(pass)+'&part='+k,{redirect:'follow',cache:'no-store'});const t=(await r.text()).trim();if(!t||/^[<{]/.test(t)||/^(unauthori|bad part)/i.test(t))throw new Error('waybill part '+k+' could not be read');return t};
+    const unpack=async(key,n)=>{let b='';for(let i=0;i<n;i++)b+=await get(key+i);const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
+    const parse=(txt,isC)=>{const L=txt?txt.split('\n'):[],n=L.length,o={w:new Array(n),day:new Int32Array(n),hub:new Int32Array(n),ship:new Uint8Array(n),cust:new Int32Array(n),cour:new Int32Array(n)};if(isC)o.cls=new Uint8Array(n);
+      for(let i=0;i<n;i++){const p=L[i].split('\t');o.w[i]=p[0];o.day[i]=+p[1];o.hub[i]=+p[2];o.ship[i]=+p[3];o.cust[i]=+p[4];o.cour[i]=+p[5];if(isC)o.cls[i]=+p[6]}return o};
+    const[td,ts]=await Promise.all([unpack('d',wp.d),unpack('s',wp.s)]);
+    const W={d:parse(td,0),s:parse(ts,1)};
+    if(D!==DD)return;
+    D.W=W;WCACHE={stamp,W};META.wstate='ok';console.log('[Waybills] loaded: '+W.d.w.length+' out-for-delivery, '+W.s.w.length+' Signed');
+  }catch(e){if(D===DD){META.wstate='err';META.werr=String(e.message||e)}console.warn('[Waybills]',e)}
+}
 let LOADING=false;
 async function loadFromApi(opt){
   opt=opt||{};if(LOADING)return;LOADING=true;
@@ -1415,6 +1433,7 @@ async function loadFromApi(opt){
     const snap=opt.keep&&!META.demo?snapFilters():null;
     D=r.data;TG=r.targets||{hubs:{},areas:{},total:null,nh:0,na:0};
     META={demo:false,src:'api',name:'Google Sheet',at:Date.now(),updatedAt:meta.updatedAt};
+    if(j&&j.cube&&j.wparts)loadWaybills(j.wparts,opt.pass||ssGet('dash-pass')||'',D,String(j.updatedAt||''));
     initUI();if(snap)applyFilters(snap);
     render();$('reset').hidden=true;persist();logTargets('Google Sheet API',r);
     const s=r.stats;
