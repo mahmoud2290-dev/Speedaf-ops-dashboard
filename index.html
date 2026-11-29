@@ -182,6 +182,27 @@ html.locked body>header,html.locked body>main,html.locked body>#printMeta{displa
 #login .logo{padding:6px 12px}#login .logo img{height:34px}
 @media(max-width:560px){.logo img{height:24px}.brand{gap:8px}}
 #views[hidden],#q[hidden],.wrap[hidden],#asr[hidden]{display:none!important}
+.kpi.drill{cursor:pointer}.kpi.drill:hover{border-color:var(--acc)}
+#tbody td{cursor:pointer}#tbody td:hover{text-decoration:underline;text-decoration-color:var(--acc)}
+#c-trend .hit{cursor:pointer}
+#asr td.dr{cursor:pointer}#asr td.dr:hover{outline:2px solid var(--acc);outline-offset:-2px}
+html.drOpen{overflow:hidden}
+#dr{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#dr[hidden]{display:none!important}
+#dr .drbox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(1200px,100%);max-height:92vh;display:flex;flex-direction:column;padding:16px;gap:10px}
+#dr .drhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#dr h2{margin:0;font-size:18px}#dr .drhead p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+#dr .drtabs{display:flex;gap:6px;flex-wrap:wrap}
+#dr .drtabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:20px;font-size:13.5px;cursor:pointer}
+#dr .drtabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+#dr .drbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#dr .drbar .sp{flex:1}
+#dr #drN{font-size:13px;color:var(--mut)}
+#dr button:disabled{opacity:.45;cursor:not-allowed}
+#dr .drwrap{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:120px}
+#dr table{min-width:1000px;font-size:13px}#dr th{cursor:default}#dr td{padding:5px 10px}
+#dr .note{margin:0}
+@media print{#dr{display:none!important}}
+
 #asr .acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
 #asr .acard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 #asr .acard.main{border:2px solid var(--acc)}
@@ -349,6 +370,8 @@ function render(){
     return `<svg class="kc spark" data-i="${i}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(s.name+' per day')}"><polygon class="ka" points="${X(0)},${h-3} ${line} ${X(n-1)},${h-3}"/><polyline class="kl" points="${line}"/><circle class="kd" cx="${X(n-1).toFixed(1)}" cy="${Y(s.pts[n-1]).toFixed(1)}" r="2"/><circle class="km" r="2.6" visibility="hidden"/></svg>`};
   $('kpis').innerHTML=K.map((k,i)=>`<div class="kpi${k[3]?' main':''}">${kcSvg(SP[i],i)}<b class="${k[4]||''}">${k[1]}</b><span>${k[0]}</span><small>${k[2]}</small></div>`).join('');
   wire($('kpis'),'.kc.ring',i=>SP[i].tip);
+  {const KS=[{},{tab:'signed'},{},{ship:'0'},{ship:'1'},{cls:0},{cls:1},{cls:2},{},{ship:'0'},{},{ship:'0'}];
+   $('kpis').querySelectorAll('.kpi').forEach((el,i)=>{el.classList.add('drill');el.title='Click to see the waybills';el.onclick=()=>openDrill(Object.assign({f:F(),title:K[i][0]},KS[i]||{}))})}
   $('kpis').querySelectorAll('.kc.spark').forEach(n=>{const s=SP[+n.dataset.i],m=n.querySelector('.km'),np=s.pts.length,w=44,h=26,mx=Math.max(1,...s.pts);
     const show=e=>{const r=n.getBoundingClientRect(),j=Math.max(0,Math.min(np-1,Math.round((e.clientX-r.left)/r.width*(w)/ (w-4)*(np-1)-2/(w-4)*(np-1))));
       m.setAttribute('cx',(2+j*(w-4)/(np-1)).toFixed(1));m.setAttribute('cy',(h-3-s.pts[j]/mx*(h-8)).toFixed(1));m.setAttribute('visibility','visible');
@@ -377,6 +400,7 @@ function render(){
   const n=rows.length;LAST={C,rows,dim:DM,view:S.view};CH={all:rows,tot,f,tfor,tA,tL,dim:DM};rows=rows.slice(0,S.lim);
   $('thead').innerHTML='<tr><th>'+DIMS[DM]+'</th>'+C.map(c=>`<th data-s="${c[0]}" class="${c[0]===S.sort?'on':''}">${c[1]}${c[0]===S.sort?(S.dir<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
   $('tbody').innerHTML=rows.map(o=>'<tr><td class="name" title="'+o.name+'">'+o.name+'</td>'+C.map(c=>{const v=c[2](o);if(v==null)return'<td class="n">—</td>';if(c[3]==='n')return`<td class="n">${fmt(v)}</td>`;if(c[3]==='g')return`<td class="g ${v>=0?'pos':'neg'}">${gs(v)}</td>`;if(c[3]==='a')return`<td class="a ${v>=1?'pos':'neg'}">${pf(v)}</td>`;if(c[3]==='pt')return`<td class="pt">${pf(v)}</td>`;return`<td class="${c[3]}" style="--p:${Math.min(v,1)*100}">${pf(v)}</td>`}).join('')+'</tr>').join('');
+  $('tbody').querySelectorAll('tr').forEach((tr,i)=>{tr.dataset.i=i;tr.querySelectorAll('td').forEach((td,j)=>{if(j)td.dataset.c=C[j-1][0]})});
   $('more').hidden=n<=S.lim;$('more').textContent='Show all ('+n+')';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===S.dim));
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
@@ -458,7 +482,7 @@ function findHeader(a){
   return null;
 }
 function buildFromSheets(sheets){
-  const del=[],col=[],seenD=new Set(),seenC=new Set(),missing=[],info=[],WB=new Map(),CD=new Map();let dup=0,bad=0,tg=null,tgRaw=null,tgName='',tgExact=false;
+  const del=[],col=[],seenD=new Set(),seenC=new Set(),missing=[],info=[],WB=new Map(),CD=new Map(),delW=[],colW=[];let dup=0,bad=0,tg=null,tgRaw=null,tgName='',tgExact=false;
   for(const sh of sheets){
     const a=sh.aoa;if(!a||!a.length)continue;
     if(isTargetSheet(sh)){const t=parseTarget(a),ex=/^\s*target\s*$/i.test(sh.name);if(t){if(ex||!tgExact){tg=t;tgRaw=a;tgName=sh.name;if(ex)tgExact=true}}else missing.push(sh.name+' (could not read targets: need Hub and Target columns)');continue}
@@ -489,8 +513,8 @@ function buildFromSheets(sheets){
       if(isCol){
         const ty=iDY>=0?sv(x[iDY]):'';let c='u';
         if(ty==='D1')c='d1';else if(ty==='D2')c='d2';else if(ty==='0'){const t=iDT>=0?parseFloat(x[iDT]):NaN;if(t<2)c='d2';else if(t>=2)c='d3'}
-        rec.push(c);col.push(rec);{let q=CD.get(day);if(!q){q=[0,[]];CD.set(day,q)}q[0]++;if(q[1].length<4)q[1].push(x[iT] instanceof Date?x[iT].toISOString():String(x[iT]))}
-      }else{del.push(rec);const q=WB.get(w);if(q)q.push(rec);else WB.set(w,[rec])}
+        rec.push(c);col.push(rec);colW.push(w);{let q=CD.get(day);if(!q){q=[0,[]];CD.set(day,q)}q[0]++;if(q[1].length<4)q[1].push(x[iT] instanceof Date?x[iT].toISOString():String(x[iT]))}
+      }else{del.push(rec);delW.push(w);const q=WB.get(w);if(q)q.push(rec);else WB.set(w,[rec])}
     }
     info.push(sh.name+' → '+(isDel?'out for delivery':'Signed')+': '+fmt((isDel?del:col).length-n0)+' rows');
   }
@@ -516,7 +540,11 @@ function buildFromSheets(sheets){
       let b=gb.get(kb);if(!b){b=[h,r[2],k,[]];gb.set(kb,b)}b[3].push(d)}
     for(const v of ga.values())if(v[3].length>1)XA.push(v);
     for(const v of gb.values())if(v[3].length>1)XB.push(v)}
-  return{data:{XA,XB,days,hubs,hubArea:hubs.map(h=>(tg&&tg.hubMap&&tg.hubMap[nk(h)])||ha[h]||'Unassigned'),customers,couriers,A:cube(3,customers),B:cube(4,couriers)},targets:tg,targetRaw:tgRaw,targetName:tgName,stats:{th:tg?tg.nh:0,ta:tg?tg.na:0,del:del.length,col:col.length,dup,bad,missing,info,late:(()=>{const md=del.reduce((a,r)=>r[0]>a?r[0]:a,'');return md?[...CD.entries()].filter(e=>e[0]>md).sort().map(e=>({day:e[0],n:e[1][0],ex:e[1][1]})):[]})()}};
+  /* waybill-level records (for the click-through lists) */
+  const CLS={d1:0,d2:1,d3:2,u:3},mk=(recs,ws,isC)=>{const n=recs.length,o={w:ws,day:new Int32Array(n),hub:new Int32Array(n),ship:new Uint8Array(n),cust:new Int32Array(n),cour:new Int32Array(n)};if(isC)o.cls=new Uint8Array(n);
+    for(let i=0;i<n;i++){const r=recs[i];o.day[i]=di.get(r[0]);o.hub[i]=hi.get(r[1]);o.ship[i]=r[2];o.cust[i]=ci.get(r[3]);o.cour[i]=ki.get(r[4]);if(isC)o.cls[i]=CLS[r[6]]}return o};
+  const W={d:mk(del,delW,0),s:mk(col,colW,1)};
+  return{data:{W,XA,XB,days,hubs,hubArea:hubs.map(h=>(tg&&tg.hubMap&&tg.hubMap[nk(h)])||ha[h]||'Unassigned'),customers,couriers,A:cube(3,customers),B:cube(4,couriers)},targets:tg,targetRaw:tgRaw,targetName:tgName,stats:{th:tg?tg.nh:0,ta:tg?tg.na:0,del:del.length,col:col.length,dup,bad,missing,info,late:(()=>{const md=del.reduce((a,r)=>r[0]>a?r[0]:a,'');return md?[...CD.entries()].filter(e=>e[0]>md).sort().map(e=>({day:e[0],n:e[1][0],ex:e[1][1]})):[]})()}};
 }
 //>>LOGIC
 
@@ -553,6 +581,7 @@ function trendChart(){
   if(pts.length)s+=`<polyline class="ln" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle class="dt" cx="${p[0]}" cy="${p[1]}" r="3"/>`).join('');
   days.forEach((d,i)=>{s+=`<rect class="hit" data-i="${i}" x="${L+st*i}" y="${T}" width="${st}" height="${ih}"/>`});
   el.innerHTML=s+'</svg>';
+  el.querySelectorAll('.hit').forEach(n=>n.addEventListener('click',()=>{const d=days[+n.dataset.i];openDrill({f:{...CH.f,from:d,to:d},title:'Day '+dl(d)})}));
   wire(el,'.hit',i=>{const o=m.get(days[i]);return[dl(days[i]),'Out for delivery: '+fmt(o.del),'Signed: '+fmt(o.col),'Delivery rate: '+(o.del?pf(pc(o.col,o.del)):'—')]});
 }
 function hbar(el,items,max,label,ref,lwMax,unit){
@@ -1098,12 +1127,12 @@ function renderAsr(){
   const box=$('asr'),A=asrCalc();
   if(!A){box.innerHTML=empty();return}
   const{cm,pm,pL,cur,prev,src,f,keys,nameOf,areaOf,tgtHub,tTot,tLbl,rt,lab,get,T,fixed}=A;
-  const rc=(o,sep)=>{const r=rt(o);return r==null?`<td class="n${sep?' sep':''}">—</td>`:`<td class="n${sep?' sep':''}">${pf2(r)}<small>${fmt(o.col)} / ${fmt(o.del)}</small></td>`};
+  const rc=(o,sep,dk)=>{const r=rt(o);return r==null?`<td class="n${sep?' sep':''}">—</td>`:`<td class="n dr${sep?' sep':''}" data-dr="${esc(dk||'')}" title="Click to see the waybills">${pf2(r)}<small>${fmt(o.col)} / ${fmt(o.del)}</small></td>`};
   const dc=(a,b)=>{const x=rt(a),y=rt(b);if(x==null||y==null)return'<td class="n">—</td>';const g=Math.round((y-x)*10000)/100;return`<td class="g ${g>=0?'pos':'neg'}">${sg2(g)}</td>`};
   const tc=t=>t==null?'<td class="pt">—</td>':`<td class="pt">${pf2(t)}</td>`;
   const gc=(o,t)=>{const r=rt(o);if(r==null||t==null)return'<td class="n">—</td>';const g=Math.round((r-t)*10000)/100;return`<td class="g ${g>=0?'pos':'neg'}">${sg2(g)}</td>`};
   const ac=(o,t)=>{const r=rt(o);if(r==null||!t)return'<td class="n">—</td>';const a=r/t;return`<td class="a ${a>=1?'pos':'neg'}">${pf2(a)}</td>`};
-  const row=(name,o,t,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="name" title="${esc(name)}">${esc(name)}</td>${rc(o.p1,1)}${rc(o.c1)}${dc(o.p1,o.c1)}${rc(o.p2,1)}${rc(o.c2)}${dc(o.p2,o.c2)}${rc(o.pm,1)}${rc(o.cm)}${dc(o.pm,o.cm)}${tc(t)}${gc(o.cm,t)}${ac(o.cm,t)}</tr>`;
+  const row=(name,o,t,cls,k)=>`<tr${cls?` class="${cls}"`:''}><td class="name" title="${esc(name)}">${esc(name)}</td>${rc(o.p1,1,'p1|'+k)}${rc(o.c1,0,'c1|'+k)}${dc(o.p1,o.c1)}${rc(o.p2,1,'p2|'+k)}${rc(o.c2,0,'c2|'+k)}${dc(o.p2,o.c2)}${rc(o.pm,1,'pm|'+k)}${rc(o.cm,0,'cm|'+k)}${dc(o.pm,o.cm)}${tc(t)}${gc(o.cm,t)}${ac(o.cm,t)}</tr>`;
   let h='';
   if(!prev)h+=`<div class="warnbox">No ${mnm(pm)} figures yet: the loaded data starts on ${esc(dl(0))} and no ${mnm(pm)} figures are saved. Click “Edit last-month figures” to type them in (Out for delivery and Signed per hub, as in the monthly report).</div>`;
   /* summary cards */
@@ -1123,14 +1152,119 @@ function renderAsr(){
   }
   const H=`<tr><th class="l" rowspan="2">Hub</th><th class="grp sep" colspan="3">Days 1–15</th><th class="grp sep" colspan="3">Days 16–end</th><th class="grp sep" colspan="6">Full month</th></tr>
 <tr><th class="sep">${esc(lab.p1)}</th><th>${esc(lab.c1)}</th><th>Change</th><th class="sep">${esc(lab.p2)}</th><th>${esc(lab.c2)}</th><th>Change</th><th class="sep">${esc(lab.pm)}</th><th>${esc(lab.cm)}</th><th>vs ${mnm(pm)}</th><th>Target</th><th>vs Target</th><th>Achievement</th></tr>`;
-  const rows=keys.map(k=>row(nameOf(k),get(k),tgtHub(k))).join('');
-  h+=`<div class="wrap"><table><thead>${H}</thead><tbody>${rows||'<tr><td colspan="13" class="n">No hubs for this selection.</td></tr>'}${keys.length>1?row('Total',T,tTot,'tot'):''}</tbody></table></div>`;
+  const rows=keys.map(k=>row(nameOf(k),get(k),tgtHub(k),'',k)).join('');
+  h+=`<div class="wrap"><table><thead>${H}</thead><tbody>${rows||'<tr><td colspan="13" class="n">No hubs for this selection.</td></tr>'}${keys.length>1?row('Total',T,tTot,'tot','*'):''}</tbody></table></div>`;
   box.innerHTML=h;
+  box.querySelectorAll('td[data-dr]').forEach(td=>td.onclick=()=>{
+    const[pk,k]=td.dataset.dr.split('|'),isP=pk[0]==='p',ym=isP?pm:cm,part=pk[1],rg=part==='1'?asrRange(ym,1,15):part==='2'?asrRange(ym,16,31):asrRange(ym,1,31);
+    const per=(part==='1'?'1–15':part==='2'?'16–end':'full month'),title=(k==='*'?'Total':nameOf(k))+' — '+mnm(ym)+' '+per;
+    if(isP&&src!=='data'){openDrill({title,msg:mnm(pm)+' figures were typed in from the monthly report, so there is no waybill list for them. Only periods calculated from the loaded data have waybill lists.'});return}
+    if(!rg){openDrill({title,msg:'No data for this period.'});return}
+    const fx=pk==='c1'&&A.fixed&&A.fixed.length?'The numbers on screen for '+mnm(cm)+' 1–15 are the fixed report figures; this list comes from the uploaded data, so the counts can differ.':'';
+    openDrill({f:{area:'',hub:'',ship:'',cust:'',from:rg[0],to:rg[1]},hubs:new Set(k==='*'?keys:[k]),title,msg:fx,tab:'out'});
+  });
   const eb=$('asrEdBtn');if(eb)eb.onclick=()=>{ASR_ED=!ASR_ED;renderAsr()};
   const sv2=$('asrSave');if(sv2)sv2.onclick=()=>{const o={};box.querySelectorAll('.ed tbody tr').forEach(tr=>{const v=[...tr.querySelectorAll('input')].map(x=>x.value===''?null:Math.max(0,Math.round(+x.value)));if(v.every(x=>x==null))return;if(v[4]==null)v[4]=(v[0]||0)+(v[2]||0);if(v[5]==null)v[5]=(v[1]||0)+(v[3]||0);o[tr.dataset.h]=v.map(x=>x||0)});if(asrSave(pm,o)){ASR_ED=false;say(mnm(pm)+' figures saved in this browser.');renderAsr()}};
   const rs=$('asrReset');if(rs)rs.onclick=()=>{asrSave(pm,null);ASR_ED=false;renderAsr()};
   const cc=$('asrCancel');if(cc)cc.onclick=()=>{ASR_ED=false;renderAsr()};
 }
+/* ---------- Drill-down: click a number to see its waybills, export them ---------- */
+const SPD=['D1','D2','Over 2 days','Unclassified'];
+const DRCOLS=['Waybill No.','Status','Date','Times out in period','Hub','Area','Ship Mode','Customer','Courier','Speed'];
+let DR=null;
+function drPass(src,i,s){
+  const f=s.f,d=src.day[i];if(d<f.from||d>f.to)return false;
+  const h=src.hub[i];
+  if(s.hubs){if(!s.hubs.has(nk(D.hubs[h])))return false}
+  else{if(f.hub!==''&&h!=f.hub)return false}
+  if(f.area&&D.hubArea[h]!==f.area)return false;
+  const sh=s.ship!=null?s.ship:f.ship;if(sh!==''&&src.ship[i]!=sh)return false;
+  if(s.dim!=='cour'&&f.cust!==''&&src.cust[i]!=f.cust)return false;
+  if(s.dim&&s.name!=null){const v=s.dim==='hub'?D.hubs[h]:s.dim==='area'?D.hubArea[h]:s.dim==='cust'?D.customers[src.cust[i]]:D.couriers[src.cour[i]];if(v!==s.name)return false}
+  return true;
+}
+function drRec(src,i,st,extra){return Object.assign({w:src.w[i],st,day:D.days[src.day[i]],hub:D.hubs[src.hub[i]],area:D.hubArea[src.hub[i]],ship:src.ship[i]==1?'Fulfillment Delivery':'Local',cust:D.customers[src.cust[i]],cour:D.couriers[src.cour[i]],n:'',spd:''},extra||{})}
+function drBuild(s){
+  const W=D.W,out=new Map(),sig=[],sigAll=new Set();
+  for(let i=0;i<W.d.w.length;i++){if(!drPass(W.d,i,s))continue;const w=W.d.w[i],o=out.get(w);if(!o)out.set(w,{i,n:1});else{o.n++;if(W.d.day[i]>=W.d.day[o.i])o.i=i}}
+  for(let i=0;i<W.s.w.length;i++){if(!drPass(W.s,i,s))continue;sigAll.add(W.s.w[i]);if(s.cls!=null&&W.s.cls[i]!==s.cls)continue;sig.push(drRec(W.s,i,'Signed',{spd:SPD[W.s.cls[i]]}))}
+  const outR=[...out.values()].map(o=>drRec(W.d,o.i,'Out for delivery',{n:o.n}));
+  const notR=[...out.values()].filter(o=>!sigAll.has(W.d.w[o.i])).map(o=>drRec(W.d,o.i,'Not signed',{n:o.n}));
+  const by=(a,b)=>a.day<b.day?1:a.day>b.day?-1:a.w<b.w?-1:1;outR.sort(by);sig.sort(by);notR.sort(by);
+  if(s.cls!=null)return[{key:'signed',label:'Signed – '+SPD[s.cls],rows:sig}];
+  return[{key:'out',label:'Out for delivery',rows:outR},{key:'signed',label:'Signed',rows:sig},{key:'not',label:'Not signed',rows:notR}];
+}
+const drRow=r=>[r.w,r.st,r.day,r.n,r.hub,r.area,r.ship,r.cust,r.cour,r.spd];
+function drSub(s){
+  const f=s.f,sel=i=>$(i).selectedOptions[0].text,p=[dl(f.from)+(f.to!==f.from?' to '+dl(f.to):'')];
+  if(s.hubs)p.push(s.hubs.size===1?'Hub: '+nameHub([...s.hubs][0]):s.hubs.size+' hubs');else{if(f.area)p.push('Area: '+f.area);if(f.hub!=='')p.push('Hub: '+D.hubs[+f.hub])}
+  const sh=s.ship!=null?s.ship:f.ship;if(sh!=='')p.push('Ship Mode: '+(sh=='1'?'Fulfillment Delivery':'Local'));
+  if(s.dim!=='cour'&&f.cust!=='')p.push('Customer: '+D.customers[+f.cust]);
+  if(s.dim&&s.name!=null)p.push(DIMS[s.dim]+': '+s.name);
+  return p.join(' · ');
+}
+const nameHub=k=>{const i=D.hubs.findIndex(h=>nk(h)===k);return i>=0?D.hubs[i]:k};
+function openDrill(s){
+  const m=$('dr');
+  if(!D.W){DR={title:s.title,sub:'',tabs:[],cur:0,msg:s.msg||'Waybill lists are not available for this data: the waybill numbers did not arrive with it (the Apps Script sends the data already grouped). Load the data again with “Refresh data now”, or upload the Excel file.'}}
+  else if(s.msg&&!s.f){DR={title:s.title,sub:'',tabs:[],cur:0,msg:s.msg}}
+  else{const tabs=drBuild(s);DR={title:s.title,sub:drSub(s),tabs,cur:Math.max(0,tabs.findIndex(t=>t.key===(s.tab||'out'))),msg:s.msg||''}}
+  $('drQ').value='';m.hidden=false;document.documentElement.classList.add('drOpen');drShow();$('drX').focus();
+}
+function drShow(){
+  $('drT').textContent=DR.title;$('drS').textContent=DR.sub;
+  $('drTabs').innerHTML=DR.tabs.map((t,i)=>`<button data-t="${i}" class="${i===DR.cur?'on':''}">${esc(t.label)} (${fmt(t.rows.length)})</button>`).join('');
+  const t=DR.tabs[DR.cur],q=$('drQ').value.trim().toLowerCase();
+  const rows=t?(q?t.rows.filter(r=>(r.w+' '+r.cust+' '+r.cour+' '+r.hub).toLowerCase().includes(q)):t.rows):[];
+  const MAX=1000;
+  $('drH').innerHTML='<tr>'+DRCOLS.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+  $('drB').innerHTML=rows.slice(0,MAX).map(r=>'<tr>'+drRow(r).map((v,j)=>`<td${j===0?' class="name"':''}>${esc(v==null?'':v)}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${DRCOLS.length}" class="n">No waybills.</td></tr>`;
+  $('drN').textContent=t?fmt(rows.length)+' waybills'+(q?' match':'' ):'';
+  $('drNote').textContent=[DR.msg,rows.length>MAX?'Showing the first '+fmt(MAX)+'; the export contains all '+fmt(rows.length)+'.':'','“Not signed” = out for delivery in this period with no Signed record in the same period. A waybill out on several days appears once, with its latest date.'].filter(Boolean).join(' ');
+  ['drCopy','drXl','drCsv'].forEach(i=>$(i).disabled=!t||!t.rows.length);
+}
+function drClose(){$('dr').hidden=true;document.documentElement.classList.remove('drOpen')}
+async function drExport(kind){
+  if(!DR||!DR.tabs.length)return;
+  const day=new Date().toISOString().slice(0,10),base=('waybills_'+DR.title).replace(/[^\w-]+/g,'_').replace(/_+/g,'_').slice(0,70)+'_'+day;
+  const t=DR.tabs[DR.cur],q=$('drQ').value.trim().toLowerCase(),rowsOf=x=>q&&x===t?x.rows.filter(r=>(r.w+' '+r.cust+' '+r.cour+' '+r.hub).toLowerCase().includes(q)):x.rows;
+  if(kind==='csv'){dlCsv([DRCOLS.map(qv).join(',')].concat(rowsOf(t).map(r=>drRow(r).map(v=>qv(v==null?'':v)).join(','))),base+'_'+t.key+'.csv');say('Waybill list exported (CSV).');return}
+  say('Preparing the Excel file …');
+  const info=[['Report',DR.title],['Filters',DR.sub],['Generated',new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})]].concat(DR.tabs.map(x=>[x.label,fmt(rowsOf(x).length)+' waybills']));
+  if(await loadEJ()){
+    const wb=new ExcelJS.Workbook(),wi=wb.addWorksheet('Info');
+    info.forEach((r,i)=>{xPut(wi,i+1,1,{v:r[0],k:'s'},i?XS.lb:XS.org);xPut(wi,i+1,2,{v:r[1],k:'s'},i?XS.lb:XS.org)});wi.getColumn(1).width=22;wi.getColumn(2).width=90;
+    for(const x of DR.tabs){const ws=wb.addWorksheet(x.label.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31));
+      DRCOLS.forEach((h,j)=>xPut(ws,1,j+1,{v:h,k:'s'},XS.dk,true));
+      rowsOf(x).forEach((r,i)=>{ws.getRow(i+2).values=drRow(r)});
+      [22,18,12,12,18,12,20,30,26,14].forEach((w,j)=>ws.getColumn(j+1).width=w);ws.views=[{state:'frozen',ySplit:1}];ws.autoFilter={from:{row:1,column:1},to:{row:1,column:DRCOLS.length}}}
+    const buf=await wb.xlsx.writeBuffer();saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),base+'.xlsx');
+  }else if(await loadXL()){
+    const wb=XL.utils.book_new();XL.utils.book_append_sheet(wb,XL.utils.aoa_to_sheet(info),'Info');
+    for(const x of DR.tabs)XL.utils.book_append_sheet(wb,XL.utils.aoa_to_sheet([DRCOLS].concat(rowsOf(x).map(drRow))),x.label.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31));
+    XL.writeFile(wb,base+'.xlsx');
+  }else{drExport('csv');say('Excel libraries could not be loaded, so a CSV was exported instead.',1);return}
+  say('Waybill list exported (Excel).');
+}
+(function(){
+  const m=document.createElement('div');m.id='dr';m.hidden=true;
+  m.innerHTML='<div class="drbox" role="dialog" aria-modal="true" aria-labelledby="drT"><div class="drhead"><div><h2 id="drT"></h2><p id="drS"></p></div><button id="drX" class="ghost" type="button" aria-label="Close">✕</button></div><div class="drtabs" id="drTabs"></div><div class="drbar"><input type="search" id="drQ" placeholder="Search waybill, customer, courier, hub"><span id="drN"></span><span class="sp"></span><button id="drCopy" class="ghost" type="button">Copy waybill numbers</button><button id="drXl" class="upbtn" type="button">Export Excel</button><button id="drCsv" class="upbtn alt" type="button">Export CSV (this list)</button></div><div class="drwrap"><table><thead id="drH"></thead><tbody id="drB"></tbody></table></div><p class="note" id="drNote"></p></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{if(e.target===m)drClose()});
+  $('drX').onclick=drClose;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)drClose()});
+  $('drTabs').onclick=e=>{const b=e.target.closest('button');if(b){DR.cur=+b.dataset.t;drShow()}};
+  $('drQ').oninput=drShow;
+  $('drXl').onclick=()=>drExport('xlsx');$('drCsv').onclick=()=>drExport('csv');
+  $('drCopy').onclick=async()=>{const t=DR.tabs[DR.cur];const q=$('drQ').value.trim().toLowerCase();const list=(q?t.rows.filter(r=>(r.w+' '+r.cust+' '+r.cour+' '+r.hub).toLowerCase().includes(q)):t.rows).map(r=>r.w).join('\n');try{await navigator.clipboard.writeText(list);say(fmt(list?list.split('\n').length:0)+' waybill numbers copied.')}catch(e){say('Copy was blocked by the browser; use Export instead.',1)}};
+  /* table cells */
+  const CK={del:{},share:{},rate:{},ta:{},ga:{},aa:{},col:{tab:'signed'},l:{ship:'0'},lr:{ship:'0'},tl:{ship:'0'},gl:{ship:'0'},al:{ship:'0'},lc:{ship:'0',tab:'signed'},f:{ship:'1'},fr:{ship:'1'},fc:{ship:'1',tab:'signed'},d1:{cls:0},d1p:{cls:0},d2:{cls:1},d2p:{cls:1},d3p:{cls:2},u:{cls:3}};
+  $('tbody').addEventListener('click',e=>{
+    const td=e.target.closest('td'),tr=td&&td.closest('tr');if(!tr||tr.dataset.i==null||!LAST)return;
+    const o=LAST.rows[+tr.dataset.i];if(!o)return;
+    const key=td.dataset.c,col=key?LAST.C.find(c=>c[0]===key):null,sp=key?CK[key]||{}:{};
+    openDrill(Object.assign({f:F(),dim:LAST.dim,name:o.name,title:DIMS[LAST.dim]+': '+o.name+(col?' — '+col[1]:'')},sp));
+  });
+})();
 /* ---------- Google Sheet (Apps Script) connection, login, last-update indicator ---------- */
 const fdt=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function asof(){
@@ -1140,7 +1274,7 @@ function asof(){
   if(META.src==='api')el.innerHTML='<b>Live from Google Sheet</b> &nbsp;·&nbsp; <b>Last refreshed:</b> '+esc(fdt(META.at))+(META.updatedAt?' &nbsp;·&nbsp; <b>Sheet updated:</b> '+esc(META.updatedAt):'')+rng;
   else el.innerHTML='<b>Manual file</b> (not live) &nbsp;·&nbsp; <b>Loaded:</b> '+esc(fdt(META.at))+' &nbsp;·&nbsp; <b>File:</b> '+esc(META.name)+rng+(META.tg?' &nbsp;·&nbsp; <b>Targets:</b> '+esc(META.tg.name):'');
 }
-function persist(){try{sessionStorage.setItem('dash-data',JSON.stringify({D,TG,META}))}catch(e){}}
+function persist(){try{const{W,...rest}=D;sessionStorage.setItem('dash-data',JSON.stringify({D:rest,TG,META}))}catch(e){}}
 function restore(){
   try{const s=sessionStorage.getItem('dash-data');if(!s)return false;const o=JSON.parse(s);
     D=o.D;TG=o.TG;META=o.META;initUI();$('reset').hidden=META.src==='api';return true}catch(e){return false}
