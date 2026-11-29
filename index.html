@@ -930,7 +930,7 @@ function xList(wb,name,head,rows){
 /* ---------- ASR% Bonus sheet for the exported report (same numbers as the tab) ---------- */
 function asrReport(){
   const A=asrCalc();if(!A)return null;
-  const{cm,pm,ld,cL,src,f,keys,nameOf,tgtHub,tTot,tLbl,rt,lab,get,T,fixed}=A;
+  const{cm,pm,ld,cL,src,f,keys,nameOf,tgtHub,tTot,tLbl,rt,lab,get,T,fixed,part1}=A;
   const s=v=>({v:v==null?'':String(v),k:'s'}),n=v=>({v,k:'n'}),NA=s('n/a');
   const r=o=>{const x=rt(o);return x==null?NA:{v:x,k:'p2'}};
   const ch=(a,b)=>{const x=rt(a),y=rt(b);return x==null||y==null?NA:{v:Math.round((y-x)*10000)/100,k:'g2'}};
@@ -941,10 +941,10 @@ function asrReport(){
   const scope=f.hub!==''?'Hub: '+sel('fHub'):f.area?'Area: '+f.area:'All hubs';
   const srcTxt=src==='data'?'Calculated from the loaded data':src==='manual'?'Last-month report figures'+(asrStore()[pm]?' (edited in this browser)':''):'Not available';
   const info=[[s('Current month'),s(mnm(cm)+' '+cm.slice(0,4))],[s('Data up to'),s(dl(D.days.length-1))],[s(mnm(pm)+' figures'),s(srcTxt)],
-    ...(fixed.length?[[s(mnm(cm)+' 1–15'),s('Fixed report figures (temporary) for: '+fixed.join(', '))]]:[]),[s('Target used'),s(tTot==null?'No target':tLbl)],[s('Generated'),s(new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))],
+    ...(fixed.length?[[s(mnm(cm)+' 1–15'),s('Fixed report figures (temporary) for: '+fixed.join(', '))]]:[]),...(part1!=null?[[s('Days 1–15 totals'),s('Only the '+part1+' hubs that have '+mnm(pm)+' 1–15 figures')]]:[]),[s('Target used'),s(tTot==null?'No target':tLbl)],[s('Generated'),s(new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))],
     [s('Note'),s('ASR% = Signed ÷ out for delivery. Follows the Area / Hub filters only; Ship Mode, Customer and From / To do not apply.')]];
   const summary=[[s('Period'),s(mnm(pm)+' period'),s(mnm(pm)+' ASR%'),s(mnm(cm)+' period'),s(mnm(cm)+' ASR%'),s('Change')],
-    [s('Days 1–15'),s(lab.p1),r(T.p1),s(lab.c1),r(T.c1),ch(T.p1,T.c1)],
+    [s('Days 1–15'+(part1!=null?' ('+part1+' hubs)':'')),s(lab.p1),r(T.p1),s(lab.c1),r(T.c1),ch(T.p1,T.c1)],
     [s('Days 16–end'),s(lab.p2),r(T.p2),s(lab.c2),r(T.c2),ch(T.p2,T.c2)],
     [s('Full month'),s(lab.pm),r(T.pm),s(lab.cm),r(T.cm),ch(T.pm,T.cm)]];
   const target=[[s('Metric'),s('Value')],[s('Target'+(tLbl?' ('+tLbl+')':'')),tv(tTot)],[s(lab.cm+' ASR%'),r(T.cm)],[s('Gap vs target'),gv(T.cm,tTot)],[s('Achievement (ASR% ÷ target)'),av(T.cm,tTot)]];
@@ -1052,30 +1052,74 @@ async function exportData(kind){
    Per hub: [Out 1–15, Signed 1–15, Out 16–end, Signed 16–end, Out full month, Signed full month] */
 const ASR_DEFAULT={
  "2026-10":{
-  "AinShams-F":[5951,3428,6315,3630,11922,7058],
+  "AinShams-F":[5951,3428,6314,3627,11923,7055],
   "Downtown2-F":[4407,2293,5473,2618,5473,2618],
+  "Nasr City-F":[6758,4075,6984,4210,13335,8286],
   "Mokattam-F":[2557,1470,2662,1542,5041,3012],
-  "Nasr City-F":[6758,4075,6984,4211,13335,8286],
   "New Cairo-F":[6270,4113,6729,4419,12688,8532],
   "Shorouk-F":[4182,2592,4256,2572,8248,5164],
-  "Zayton-F":[4938,2880,4921,2934,9636,5814]
+  "Zayton-F":[4938,2880,4920,2934,9637,5814],
+  "Dokki2-F":[null,null,4643,2805,9094,5560],
+  "Faisal2-F":[null,null,4593,2485,8833,4946],
+  "Fardos-F":[null,null,4464,2687,8677,5425],
+  "Kerdasa-F":[null,null,1026,573,2036,1151],
+  "Oct6th-F":[null,null,6144,4002,11771,7815],
+  "Tanash-F":[null,null,3948,1897,7559,3890],
+  "Badrashin-F":[null,null,2499,1234,4644,2390],
+  "Haram-F":[null,null,4833,2730,9115,5336],
+  "Helwan-F":[null,null,3166,1713,5994,3445],
+  "Maadi-F":[null,null,5656,2864,10611,5774],
+  "Banha-F":[null,null,3214,1799,6123,3504],
+  "Khanka-F":[null,null,2759,1342,5308,2748],
+  "Qalyub-F":[null,null,1963,1000,3598,1872],
+  "Shoubara El Khima-F":[null,null,2865,1588,5510,3096],
+  "Ubour-F":[null,null,2136,1443,4246,2880],
+  "Al-agamy-F":[null,null,2586,1554,5103,3152],
+  "Alex-F":[null,null,5009,3586,10016,7212],
+  "Amreya-F":[null,null,2519,1150,4438,2084],
+  "Matrouh-F":[null,null,898,521,1775,1078],
+  "Moharram Bek-F":[null,null,3499,2106,6510,4111],
+  "Montaza-F":[null,null,1599,993,3135,1961],
+  "North Coast-F":[null,null,1083,417,2248,899],
+  "Bilbeis-F":[null,null,1843,804,2960,1479],
+  "Faqus-F":[null,null,3115,1632,5465,2961],
+  "Mit Ghamr-F":[null,null,2042,1336,3906,2661],
+  "Ramadan-F":[null,null,2217,1288,4242,2634],
+  "Sharqia3-F":[null,null,4713,2691,8547,5133],
+  "Behira-F":[null,null,4748,2385,9321,4821],
+  "Desouk-F":[null,null,1291,860,2433,1650],
+  "Kafr El Dawwar-F":[null,null,2078,1160,4137,2276],
+  "Kafr El-Sheikh-F":[null,null,1895,1240,3516,2360],
+  "Matamir-F":[null,null,2050,839,4050,1709],
+  "Kafr El Zayat-F":[null,null,1301,724,2390,1412],
+  "Mahala-F":[null,null,2980,1777,5634,3499],
+  "Monufia-F":[null,null,7140,3655,13306,6982],
+  "Tanta-F":[null,null,4354,2382,8200,4771],
+  "Damietta-F":[null,null,3720,2527,7305,5034],
+  "Dekernes-F":[null,null,3369,2269,6534,4464],
+  "Ismailia-F":[null,null,2239,1499,4260,2968],
+  "Mansoura-F":[null,null,6437,4214,12521,8436],
+  "Port Said-F":[null,null,1971,1395,4086,2917],
+  "Suez-F":[null,null,2275,1451,4479,2903],
+  "BeniSuef-F":[null,null,2798,1623,5238,3078],
+  "Fayoum2-F":[null,null,1992,1376,3790,2702],
+  "Maghagha-F":[null,null,1112,648,2016,1268],
+  "Menya-F":[null,null,2100,1352,4117,2749],
+  "Asyut-F":[null,null,5413,2780,10278,5411],
+  "Sohag-F":[null,null,4889,2652,9042,5001],
+  "Balyana-F":[null,null,1619,963,2872,1743],
+  "Hurghada-F":[null,null,2606,1599,4629,2938],
+  "Qena-F":[null,null,3392,1793,6191,3401],
+  "Aswan-F":[null,null,4554,2136,7040,3750],
+  "Esna-F":[null,null,473,260,881,487],
+  "Luxor-F":[null,null,1320,853,2446,1651]
  }
 };
 /* TEMPORARY: fixed current-month figures that replace the calculated ones until the data source is corrected.
    Per hub: [Out for delivery, Signed]. Delete a month (or the whole block content) to go back to the uploaded data. */
-const ASR_FIXED={
- "2026-11":{h1:{
-  "AinShams-F":[6153,3486],
-  "Downtown2-F":[5389,2752],
-  "Mokattam-F":[2862,1526],
-  "Nasr City-F":[6909,4116],
-  "New Cairo-F":[6973,4661],
-  "Shorouk-F":[4568,2715],
-  "Zayton-F":[5307,3048]
- }}
-};
+const ASR_FIXED={};
 const pf2=x=>(x*100).toFixed(2)+'%',sg2=g=>(g>=0?'+':'−')+Math.abs(g).toFixed(2)+'%';
-const ASR_KEY='asr-base-v1';let ASR_ED=false;
+const ASR_KEY='asr-base-v2';let ASR_ED=false;
 const asrStore=()=>{try{return JSON.parse(localStorage.getItem(ASR_KEY)||'{}')||{}}catch(e){return{}}};
 const asrBase=()=>Object.assign({},ASR_DEFAULT,asrStore());
 function asrSave(ym,obj){const o=asrStore();if(obj)o[ym]=obj;else delete o[ym];try{localStorage.setItem(ASR_KEY,JSON.stringify(o));return true}catch(e){say('Could not save the last-month figures in this browser.',1);return false}}
@@ -1120,13 +1164,14 @@ function asrCalc(){
   const lab={p1:mnm(pm)+' 1–15',c1:mnm(cm)+' '+fd+'–'+Math.min(ld,15)+(ld<15?' (to date)':''),p2:mnm(pm)+' 16–'+pL,c2:ld>=16?mnm(cm)+' 16–'+ld+(ld<cL?' (to date)':''):mnm(cm)+' 16–'+cL+' (not started)',pm:mnm(pm)+' (full month)',cm:mnm(cm)+' 1–'+ld+(ld<cL?' (MTD)':'')};
   const P=prev||{h1:new Map(),h2:new Map(),m:new Map()};
   const get=k=>({p1:P.h1.get(k),c1:cur.h1.get(k),p2:P.h2.get(k),c2:cur.h2.get(k),pm:P.m.get(k),cm:cur.m.get(k)});
-  const T={p1:sum(P.h1),c1:sum(cur.h1),p2:sum(P.h2),c2:sum(cur.h2),pm:sum(P.m),cm:sum(cur.m)};
-  return{last,cm,pm,ld,cL,pL,cur,prev,P,src,f,keys,nameOf,areaOf,tgtHub,tTot,tLbl,rt,lab,get,T,fixed};
+  const k1=prev?keys.filter(k=>{const o=P.h1.get(k);return o&&o.del>0}):keys,sumK=(map,ks)=>ks.reduce((t,k)=>{const o=map&&map.get(k);if(o){t.del+=o.del;t.col+=o.col}return t},{del:0,col:0});
+  const T={p1:sumK(P.h1,k1),c1:sumK(cur.h1,k1),p2:sum(P.h2),c2:sum(cur.h2),pm:sum(P.m),cm:sum(cur.m)},part1=prev&&k1.length<keys.length?k1.length:null;
+  return{last,cm,pm,ld,cL,pL,cur,prev,P,src,f,keys,nameOf,areaOf,tgtHub,tTot,tLbl,rt,lab,get,T,fixed,part1};
 }
 function renderAsr(){
   const box=$('asr'),A=asrCalc();
   if(!A){box.innerHTML=empty();return}
-  const{cm,pm,pL,cur,prev,src,f,keys,nameOf,areaOf,tgtHub,tTot,tLbl,rt,lab,get,T,fixed}=A;
+  const{cm,pm,pL,cur,prev,src,f,keys,nameOf,areaOf,tgtHub,tTot,tLbl,rt,lab,get,T,fixed,part1}=A;
   const rc=(o,sep,dk)=>{const r=rt(o);return r==null?`<td class="n${sep?' sep':''}">—</td>`:`<td class="n dr${sep?' sep':''}" data-dr="${esc(dk||'')}" title="Click to see the waybills">${pf2(r)}<small>${fmt(o.col)} / ${fmt(o.del)}</small></td>`};
   const dc=(a,b)=>{const x=rt(a),y=rt(b);if(x==null||y==null)return'<td class="n">—</td>';const g=Math.round((y-x)*10000)/100;return`<td class="g ${g>=0?'pos':'neg'}">${sg2(g)}</td>`};
   const tc=t=>t==null?'<td class="pt">—</td>':`<td class="pt">${pf2(t)}</td>`;
@@ -1138,10 +1183,10 @@ function renderAsr(){
   /* summary cards */
   const card=(title,a,b,la,lb,main)=>{const x=rt(a),y=rt(b),g=x!=null&&y!=null?Math.round((y-x)*10000)/100:null;return`<div class="acard${main?' main':''}"><h3>${esc(title)}</h3><div class="big ${g==null?'':g>=0?'pos':'neg'}">${g==null?'—':sg2(g)}</div><div class="row"><span>${esc(la)}</span><b>${x==null?'—':pf2(x)}</b></div><div class="row"><span>${esc(lb)}</span><b>${y==null?'—':pf2(y)}</b></div></div>`};
   const tr=rt(T.cm),tg=tr!=null&&tTot!=null?Math.round((tr-tTot)*10000)/100:null;
-  h+='<div class="acards">'+card('Days 1–15',T.p1,T.c1,lab.p1,lab.c1)+card('Days 16–end',T.p2,T.c2,lab.p2,lab.c2)+card('Full month vs last month',T.pm,T.cm,lab.pm,lab.cm,1)
+  h+='<div class="acards">'+card('Days 1–15'+(part1!=null?' ('+part1+' hubs)':''),T.p1,T.c1,lab.p1,lab.c1)+card('Days 16–end',T.p2,T.c2,lab.p2,lab.c2)+card('Full month vs last month',T.pm,T.cm,lab.pm,lab.cm,1)
     +`<div class="acard main"><h3>Full month vs target${tLbl?' ('+esc(tLbl)+')':''}</h3><div class="big ${tg==null?'':tg>=0?'pos':'neg'}">${tg==null?'—':sg2(tg)}</div><div class="row"><span>Target</span><b>${tTot==null?'—':pf2(tTot)}</b></div><div class="row"><span>${esc(lab.cm)}</span><b>${tr==null?'—':pf2(tr)}</b></div><div class="row"><span>Achievement</span><b>${tr==null||!tTot?'—':pf2(tr/tTot)}</b></div></div></div>`;
   const srcTxt=src==='data'?`${mnm(pm)} is calculated from the loaded data.`:src==='manual'?`${mnm(pm)} figures are the saved last-month report figures${asrStore()[pm]?' (edited in this browser)':''}.`:'';
-  h+=`<div class="ahead"><p>Current month = ${mnm(cm)} ${cm.slice(0,4)}, data up to ${esc(dl(D.days.length-1))}. ${srcTxt} Small numbers = Signed / out for delivery.${fixed.length?` <b>${mnm(cm)} 1–15 uses fixed report figures (temporary) for: ${esc(fixed.join(', '))}.</b>`:''}</p>${src==='data'?'':`<button type="button" class="ghost" id="asrEdBtn">${ASR_ED?'Close editor':'Edit last-month figures'}</button>`}</div>`;
+  h+=`<div class="ahead"><p>Current month = ${mnm(cm)} ${cm.slice(0,4)}, data up to ${esc(dl(D.days.length-1))}. ${srcTxt} Small numbers = Signed / out for delivery.${part1!=null?` <b>Days 1–15 totals cover only the ${part1} hub${part1===1?'':'s'} that have ${mnm(pm)} 1–15 figures.</b>`:''}${fixed.length?` <b>${mnm(cm)} 1–15 uses fixed report figures (temporary) for: ${esc(fixed.join(', '))}.</b>`:''}</p>${src==='data'?'':`<button type="button" class="ghost" id="asrEdBtn">${ASR_ED?'Close editor':'Edit last-month figures'}</button>`}</div>`;
   if(ASR_ED&&src!=='data'){
     const b=asrBase()[pm]||{};let ek=Object.keys(b);
     if(!ek.length)ek=[...cur.m.keys()].filter(k=>!f.area||areaOf(k)===f.area).map(nameOf).sort();
