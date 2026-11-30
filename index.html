@@ -314,7 +314,14 @@ function agg(rows,f,keyFn){
     o.d1+=r[6];o.d2+=r[7];o.d3+=r[8];o.u+=r[9];
   }
   /* a waybill out for delivery on several days of the selected period counts once (per row of the table) */
-  const X=rows===D.A?D.XA:rows===D.B?D.XB:null;
+  const isA=rows===D.A,isB=rows===D.B;
+  if((isA||isB)&&D.XW){for(const a of D.XW){let cnt=null;
+    for(let j=0;j<a.length;j+=5){const d=a[j],h=a[j+1],s=a[j+2],c=a[j+3],k=a[j+4];
+      if(d<f.from||d>f.to)continue;if(f.hub!==''&&h!=f.hub)continue;if(f.area&&D.hubArea[h]!==f.area)continue;
+      if(f.ship!==''&&s!=f.ship)continue;if(isA&&f.cust!==''&&c!=f.cust)continue;
+      const key=keyFn([d,h,s,isA?c:k]);if(!cnt)cnt=new Map();let q=cnt.get(key);if(!q){q=[0,0,0];cnt.set(key,q)}q[0]++;q[s==1?2:1]++}
+    if(cnt)for(const[key,q]of cnt){const o=m.get(key);if(!o)continue;if(q[0]>1)o.del-=q[0]-1;if(q[1]>1)o.l-=q[1]-1;if(q[2]>1)o.f-=q[2]-1}}}
+  const X=D.XW?null:rows===D.A?D.XA:rows===D.B?D.XB:null;
   if(X)for(const x of X){
     if(f.hub!==''&&x[0]!=f.hub)continue;
     if(f.area&&D.hubArea[x[0]]!==f.area)continue;
@@ -540,11 +547,12 @@ function buildFromSheets(sheets){
       let b=gb.get(kb);if(!b){b=[h,r[2],k,[]];gb.set(kb,b)}b[3].push(d)}
     for(const v of ga.values())if(v[3].length>1)XA.push(v);
     for(const v of gb.values())if(v[3].length>1)XB.push(v)}
+  const XW=[];for(const recs of WB.values()){if(recs.length<2)continue;const a=[];for(const r of recs)a.push(di.get(r[0]),hi.get(r[1]),r[2],ci.get(r[3]),ki.get(r[4]));XW.push(a)}
   /* waybill-level records (for the click-through lists) */
   const CLS={d1:0,d2:1,d3:2,u:3},mk=(recs,ws,isC)=>{const n=recs.length,o={w:ws,day:new Int32Array(n),hub:new Int32Array(n),ship:new Uint8Array(n),cust:new Int32Array(n),cour:new Int32Array(n)};if(isC)o.cls=new Uint8Array(n);
     for(let i=0;i<n;i++){const r=recs[i];o.day[i]=di.get(r[0]);o.hub[i]=hi.get(r[1]);o.ship[i]=r[2];o.cust[i]=ci.get(r[3]);o.cour[i]=ki.get(r[4]);if(isC)o.cls[i]=CLS[r[6]]}return o};
   const W={d:mk(del,delW,0),s:mk(col,colW,1)};
-  return{data:{W,XA,XB,days,hubs,hubArea:hubs.map(h=>(tg&&tg.hubMap&&tg.hubMap[nk(h)])||ha[h]||'Unassigned'),customers,couriers,A:cube(3,customers),B:cube(4,couriers)},targets:tg,targetRaw:tgRaw,targetName:tgName,stats:{th:tg?tg.nh:0,ta:tg?tg.na:0,del:del.length,col:col.length,dup,bad,missing,info,late:(()=>{const md=del.reduce((a,r)=>r[0]>a?r[0]:a,'');return md?[...CD.entries()].filter(e=>e[0]>md).sort().map(e=>({day:e[0],n:e[1][0],ex:e[1][1]})):[]})()}};
+  return{data:{W,XW,XA,XB,days,hubs,hubArea:hubs.map(h=>(tg&&tg.hubMap&&tg.hubMap[nk(h)])||ha[h]||'Unassigned'),customers,couriers,A:cube(3,customers),B:cube(4,couriers)},targets:tg,targetRaw:tgRaw,targetName:tgName,stats:{th:tg?tg.nh:0,ta:tg?tg.na:0,del:del.length,col:col.length,dup,bad,missing,info,late:(()=>{const md=del.reduce((a,r)=>r[0]>a?r[0]:a,'');return md?[...CD.entries()].filter(e=>e[0]>md).sort().map(e=>({day:e[0],n:e[1][0],ex:e[1][1]})):[]})()}};
 }
 //>>LOGIC
 
