@@ -905,7 +905,13 @@ function xPut(ws,r,c,cell,fill,white){
   const x=ws.getCell(r,c);
   if(!cell||cell.v==null||cell.v==='')x.value=null;
   else{x.value=cell.v;if(cell.k!=='s')x.numFmt=XFMT[cell.k]}
-  xStyle(x,fill,white);return x;
+  xStyle(x,fill,white);
+  if(cell&&(cell.k==='g'||cell.k==='g2')&&typeof cell.v==='number'){
+    const v=Math.round(cell.v*100)/100;
+    if(v>0){x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF92D050'}};x.font=Object.assign({},x.font||{},{bold:true,color:{argb:'FF000000'}})}
+    else if(v<0){x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFFFF'}};x.font=Object.assign({},x.font||{},{bold:true,color:{argb:'FFFF0000'}})}
+  }
+  return x;
 }
 function xSummary(wb,rows){
   const ws=wb.addWorksheet('Hub Summary',{views:[{showGridLines:true}]});
