@@ -1057,7 +1057,7 @@ function cmpReport(){
     const mp=mk(rows,R.p,kf),mf=B?mk(rows,R.pFull,kf):new Map(),mc=mk(rows,R.c,kf),names=[...new Set([...mp.keys(),...mf.keys(),...mc.keys()])];
     const withT=kind==='hub'||kind==='area';
     const line=(name,p,pf_,c,t1,t2)=>{const r=[s(name),n(p.del)];if(B)r.push(n(pf_.del));r.push(n(c.del),chN(p.del,c.del));if(B)r.push(reach(pf_.del,c.del));
-      r.push(n(p.col));if(B)r.push(n(pf_.col));r.push(n(c.col));
+      r.push(n(p.col));if(B)r.push(n(pf_.col));r.push(n(c.col),chN(p.col,c.col));if(B)r.push(reach(pf_.col,c.col));
       r.push(P(rt(p)));if(B)r.push(P(rt(pf_)));r.push(P(rt(c)),pp(rt(p),rt(c)));if(B)r.push(pp(rt(pf_),rt(c)));
       r.push(P(d1(p)));if(B)r.push(P(d1(pf_)));r.push(P(d1(c)),pp(d1(p),d1(c)));if(B)r.push(pp(d1(pf_),d1(c)));
       if(withT){r.push(G(gapV(p,t1)));if(B)r.push(G(gapV(pf_,t1)));r.push(G(gapV(c,t2)))}return r};
@@ -1065,8 +1065,8 @@ function cmpReport(){
     const rws=list.map(o=>line(o.nm,o.p,o.pf,o.c,withT?tgName(R.pm,kind,o.nm):null,withT?tgName(R.cm,kind,o.nm):null));
     const total=list.length>1?line('Total',one(rows,R.p),B?one(rows,R.pFull):Z(),one(rows,R.c),Tp,Tc):null;
     const k=B?1:0;
-    const groups=[['Out for delivery',3+2*k],['Signed',2+k],['Delivery rate',3+2*k],['D1 rate',3+2*k]].concat(withT?[['vs Target (pp)',2+k]]:[]);
-    const subs=[S1,...(B?[F1]:[]),lc,'Change vs '+S1,...(B?['% reached of '+F1]:[]),S1,...(B?[F1]:[]),lc,S1,...(B?[F1]:[]),lc,'Change vs '+S1+' (pp)',...(B?['Change vs '+F1+' (pp)']:[]),S1,...(B?[F1]:[]),lc,'Change vs '+S1+' (pp)',...(B?['Change vs '+F1+' (pp)']:[])].concat(withT?[S1,...(B?[F1]:[]),lc]:[]);
+    const groups=[['Out for delivery',3+2*k],['Signed',3+2*k],['Delivery rate',3+2*k],['D1 rate',3+2*k]].concat(withT?[['vs Target (pp)',2+k]]:[]);
+    const subs=[S1,...(B?[F1]:[]),lc,'Change vs '+S1,...(B?['% reached of '+F1]:[]),S1,...(B?[F1]:[]),lc,'Change vs '+S1,...(B?['% reached of '+F1]:[]),S1,...(B?[F1]:[]),lc,'Change vs '+S1+' (pp)',...(B?['Change vs '+F1+' (pp)']:[]),S1,...(B?[F1]:[]),lc,'Change vs '+S1+' (pp)',...(B?['Change vs '+F1+' (pp)']:[])].concat(withT?[S1,...(B?[F1]:[]),lc]:[]);
     return{title,groups,cols:[title.replace(/ comparison.*$/,'')].concat(subs),rows:rws,total};
   };
   const tables=[];
@@ -1094,12 +1094,12 @@ function xCmp(wb,R){
   for(const T of R.tables){
     sec(T.title,T.cols.length);
     let x=2;xPut(ws,y,1,{v:'',k:'s'},XS.org);T.groups.forEach(([t,sp])=>{for(let j=0;j<sp;j++)xStyle(ws.getCell(y,x+j),XS.org);ws.getCell(y,x).value=t;if(sp>1)ws.mergeCells(y,x,y,x+sp-1);x+=sp});y++;
-    T.cols.forEach((t,j)=>xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true));ws.mergeCells(y-1,1,y,1);ws.getCell(y-1,1).value=T.cols[0];y++;
+    T.cols.forEach((t,j)=>{xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true).alignment={horizontal:'center',vertical:'middle',wrapText:true}});ws.getRow(y).height=32;ws.mergeCells(y-1,1,y,1);ws.getCell(y-1,1).value=T.cols[0];y++;
     if(!T.rows.length){xPut(ws,y,1,{v:'No data for this selection',k:'s'},XS.lb);y++}
     T.rows.forEach(rw=>{rw.forEach((c,j)=>xPut(ws,y,j+1,c,j===0?XS.lb:null));y++});
     if(T.total){T.total.forEach((c,j)=>xPut(ws,y,j+1,c,XS.lb));y++}
   }
-  ws.getColumn(1).width=34;for(let j=2;j<=W;j++)ws.getColumn(j).width=j<=R.summary[0].length?24:14;
+  ws.getColumn(1).width=34;for(let j=2;j<=W;j++){let w=j<=R.summary[0].length?24:14;for(const T of R.tables)if(T.cols[j-1])w=Math.max(w,Math.min(26,Math.ceil(T.cols[j-1].length*0.75)+4));ws.getColumn(j).width=w}
   ws.views=[{state:'normal',showGridLines:true}];
   return ws;
 }
@@ -1954,7 +1954,7 @@ function cmpTable(f,DM,kf,tfor){
   if(B)C.push(['f_del','Out '+F1,o=>o.pf.del,'n']);
   C.push(['c_del','Out '+lc,o=>o.c.del,'n'],['v_del','Out change vs '+S1,o=>o.p.del?(o.c.del-o.p.del)/o.p.del:null,'gv']);
   if(B)C.push(['v_delf','Out reached of '+F1,o=>o.pf.del?o.c.del/o.pf.del:null,'p']);
-  C.push(['p_col','Signed '+S1,o=>o.p.col,'n']);if(B)C.push(['f_col','Signed '+F1,o=>o.pf.col,'n']);C.push(['c_col','Signed '+lc,o=>o.c.col,'n']);
+  C.push(['p_col','Signed '+S1,o=>o.p.col,'n']);if(B)C.push(['f_col','Signed '+F1,o=>o.pf.col,'n']);C.push(['c_col','Signed '+lc,o=>o.c.col,'n'],['v_col','Signed change vs '+S1,o=>o.p.col?(o.c.col-o.p.col)/o.p.col:null,'gv']);if(B)C.push(['v_colf','Signed reached of '+F1,o=>o.pf.col?o.c.col/o.pf.col:null,'p']);
   C.push(['p_rate','Delivery rate '+S1,o=>rt(o.p),'p']);if(B)C.push(['f_rate','Delivery rate '+F1,o=>rt(o.pf),'p']);
   C.push(['c_rate','Delivery rate '+lc,o=>rt(o.c),'p'],['g_rate','Rate change vs '+S1+' (pp)',o=>df(rt(o.p),rt(o.c)),'g']);if(B)C.push(['g_ratef','Rate change vs '+F1+' (pp)',o=>df(rt(o.pf),rt(o.c)),'g']);
   C.push(['p_d1p','D1 rate '+S1,o=>d1(o.p),'p']);if(B)C.push(['f_d1p','D1 rate '+F1,o=>d1(o.pf),'p']);
