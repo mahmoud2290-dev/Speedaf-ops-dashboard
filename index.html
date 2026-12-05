@@ -145,7 +145,9 @@ td.pt{font-variant-numeric:tabular-nums;color:var(--mut)}
 #cmp .cms{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
 #cmp .cm{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 #cmp .cm span{display:block;font-size:12.5px;color:var(--mut)}#cmp .cm b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
-#cmp .cm small{display:block;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}#cmp .cm em{font-style:normal;font-weight:700;font-size:13px}
+#cmp .cm .cl{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap;margin-top:2px}
+#cmp .cm small{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}#cmp .cm em{font-style:normal;font-weight:700;font-size:12.5px;white-space:nowrap}#cmp .cm em.mu{color:var(--mut);font-weight:600}
+#cmp .cms{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
 #arch{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 #arch .archbox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(860px,100%);max-height:92vh;overflow:auto;padding:16px 18px;font-size:14px}
 #arch h2{margin:0 0 4px;font-size:18px}#arch h3{font-size:14px;margin:14px 0 6px}
@@ -304,7 +306,7 @@ const pc=(a,b)=>b?a/b:0;
 const pf=x=>(x*100).toFixed(1)+'%';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dl=i=>{const p=D.days[i].split('-');return MON[+p[1]-1]+' '+(+p[2])};
-const S={dim:'hub',view:'rate',sort:'del',dir:-1,lim:100,q:'',cmpBase:'same'};
+const S={dim:'hub',view:'rate',sort:'del',dir:-1,lim:100,q:''};
 const DIMS={hub:'Hub',area:'Area',cust:'Customer',cour:'Courier'};
 const VIEWS={rate:'Delivery rate',d12:'D1 / D2',tgt:'vs Target',cmp:'vs Last month'};
 function opts(el,list,all){el.innerHTML=(all?'<option value="">All</option>':'')+list.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}
@@ -434,7 +436,7 @@ function render(){
   $('more').hidden=n<=S.lim;$('more').textContent='Show all ('+n+')';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===S.dim));
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
-  $('note').textContent=(DM==='cour'?'Note: the Customer filter does not affect the Courier table. ':'')+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with '+CT.R.rp+(CT.R.same?' (same days of the month)':' (full month)'):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills (not available for archived months). ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
+  $('note').textContent=(DM==='cour'?'Note: the Customer filter does not affect the Courier table. ':'')+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with the same days last month ('+CT.R.rp+')'+(CT.R.both?' and with the full last month ('+CT.R.rf+'); “reached” = this month ÷ last month’s full total':''):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills (not available for archived months). ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
   drawCharts();
   asrToggle();
 }
@@ -1032,31 +1034,39 @@ function cmpReport(){
   const sel=i=>$(i).selectedOptions[0].text;
   const scope=(f.hub!==''?'Hub: '+sel('fHub'):f.area?'Area: '+f.area:'All hubs')+(f.ship!==''?' · '+sel('fShip'):'')+(f.cust!==''?' · Customer: '+sel('fCust'):'');
   const mk=(rows,r,kf)=>r?agg(rows,{...f,from:r[0],to:r[1]},kf):new Map();
-  const tot=r=>[...mk(D.A,r,()=>'t').values()][0]||Z();
+  const one=(rows,r)=>[...mk(rows,r,()=>'t').values()][0]||Z();
   const cls=o=>o.d1+o.d2+o.d3,rt=o=>o&&o.del?o.col/o.del:null,d1=o=>o&&cls(o)?o.d1/cls(o):null,rr=o=>!o?null:f.ship==='0'?(o.l?o.lc/o.l:null):rt(o);
   const noT=f.cust!==''||f.ship==='1',ti=f.ship==='0'?1:0;
   const tgName=(m,kind,name)=>{if(noT)return null;const T=tgMonth(m),v=kind==='hub'?T.hubs[nk(name)]:kind==='area'?T.areas[name]:null;return v&&v[ti]!=null?v[ti]:null};
   const tgScope=m=>{if(noT)return null;const T=tgMonth(m),v=f.hub!==''?T.hubs[nk(D.hubs[f.hub])]:f.area?T.areas[f.area]:T.total;return v&&v[ti]!=null?v[ti]:null};
   const P=(v,k)=>v==null||!isFinite(v)?NA:{v,k:k||'p'};
-  const chN=(a,b)=>a?{v:(b-a)/a,k:'gp'}:NA,pp=(a,b,inv)=>a==null||b==null?NA:{v:Math.round((b-a)*1000)/10,k:inv?'gi':'g'};
-  const gapV=(o,t)=>{const r=rr(o);return r==null||t==null||!o.del?null:Math.round((r-t)*1000)/10};
-  const lp=R.lp,lc=R.lc,pL=R.p?R.rp:lp+' (no data)',cL=R.rc;
-  const tp=tot(R.p),tc=tot(R.c),Tp=tgScope(R.pm),Tc=tgScope(R.cm);
+  const chN=(a,b)=>a?{v:(b-a)/a,k:'gp'}:NA,reach=(a,b)=>a?{v:b/a,k:'p'}:NA,pp=(a,b,inv)=>a==null||b==null?NA:{v:Math.round((b-a)*1000)/10,k:inv?'gi':'g'};
+  const gapV=(o,t)=>{const r=rr(o);return r==null||t==null||!o||!o.del?null:Math.round((r-t)*1000)/10};
+  const G=v=>v==null?NA:{v,k:'g'},GD=(a,b)=>a==null||b==null?NA:{v:Math.round((b-a)*10)/10,k:'g'};
+  const B=R.both,lc=R.lc,S1=R.ls,F1=R.lf;
+  const tp=R.p?one(D.A,R.p):null,tf=B?one(D.A,R.pFull):null,tc=one(D.A,R.c),Tp=tgScope(R.pm),Tc=tgScope(R.cm);
   const met=[['Out for delivery',o=>o.del,'n'],['Signed',o=>o.col,'n'],['Delivery rate',rt,'p'],['Local rate',o=>o.l?o.lc/o.l:null,'p'],['Fulfillment rate',o=>o.f?o.fc/o.f:null,'p'],['D1 rate',d1,'p'],['D2 rate',o=>cls(o)?o.d2/cls(o):null,'p'],['Over 2 days',o=>cls(o)?o.d3/cls(o):null,'p',1]];
-  const summary=[[s('Metric'),s(pL),s(cL),s('Change')]].concat(met.map(([t,fn,k,inv])=>{const a=R.p?fn(tp):null,b=fn(tc);return[s(t),k==='n'?(R.p?n(a):NA):P(a),k==='n'?n(b):P(b),k==='n'?(R.p?chN(a,b):NA):pp(a,b,inv)]}));
-  summary.push([s('Target'+(f.ship==='0'?' (Local)':'')),Tp==null?s('No target'):P(Tp),Tc==null?s('No target'):P(Tc),Tp==null||Tc==null?NA:pp(Tp,Tc)]);
-  {const a=R.p?gapV(tp,Tp):null,b=gapV(tc,Tc);summary.push([s('Gap to target (pp)'),a==null?NA:{v:a,k:'g'},b==null?NA:{v:b,k:'g'},a==null||b==null?NA:{v:Math.round((b-a)*10)/10,k:'g'}])}
+  const head=[s('Metric'),s(R.ls),...(B?[s(R.rf)]:[]),s(R.rc),s('Change vs '+S1),...(B?[s('vs '+F1+' (counts: % reached)')]:[])];
+  const summary=[head].concat(met.map(([t,fn,k,inv])=>{const a=tp?fn(tp):null,af=tf?fn(tf):null,b=fn(tc);
+    const v=(x,o)=>k==='n'?(o?n(x):NA):P(x);
+    return[s(t),v(a,tp),...(B?[v(af,tf)]:[]),v(b,tc),k==='n'?(tp?chN(a,b):NA):pp(a,b,inv),...(B?[k==='n'?reach(af,b):pp(af,b,inv)]:[])]}));
+  const tgc=x=>x==null?s('No target'):P(x);
+  summary.push([s('Target'+(f.ship==='0'?' (Local)':'')),tgc(Tp),...(B?[tgc(Tp)]:[]),tgc(Tc),Tp==null||Tc==null?NA:pp(Tp,Tc),...(B?[Tp==null||Tc==null?NA:pp(Tp,Tc)]:[])]);
+  {const a=gapV(tp,Tp),af=gapV(tf,Tp),b=gapV(tc,Tc);summary.push([s('Gap to target (pp)'),G(a),...(B?[G(af)]:[]),G(b),GD(a,b),...(B?[GD(af,b)]:[])])}
   const ent=(title,rows,kf,kind)=>{
-    const mp=mk(rows,R.p,kf),mc=mk(rows,R.c,kf),names=[...new Set([...mp.keys(),...mc.keys()])];
+    const mp=mk(rows,R.p,kf),mf=B?mk(rows,R.pFull,kf):new Map(),mc=mk(rows,R.c,kf),names=[...new Set([...mp.keys(),...mf.keys(),...mc.keys()])];
     const withT=kind==='hub'||kind==='area';
-    const line=(name,p,c,t1,t2)=>[s(name),n(p.del),n(c.del),chN(p.del,c.del),n(p.col),n(c.col),P(rt(p)),P(rt(c)),pp(rt(p),rt(c)),P(d1(p)),P(d1(c)),pp(d1(p),d1(c))]
-      .concat(withT?[(v=>v==null?NA:{v,k:'g'})(gapV(p,t1)),(v=>v==null?NA:{v,k:'g'})(gapV(c,t2))]:[]);
-    const list=names.map(nm=>({nm,p:mp.get(nm)||Z(),c:mc.get(nm)||Z()})).filter(o=>o.p.del+o.p.col+o.c.del+o.c.col>0).sort((a,b)=>b.c.del-a.c.del||b.p.del-a.p.del);
-    const rws=list.map(o=>line(o.nm,o.p,o.c,withT?tgName(R.pm,kind,o.nm):null,withT?tgName(R.cm,kind,o.nm):null));
-    const tP=[...mk(rows,R.p,()=>'t').values()][0]||Z(),tC=[...mk(rows,R.c,()=>'t').values()][0]||Z();
-    const total=list.length>1?line('Total',tP,tC,Tp,Tc):null;
-    const groups=[['Out for delivery',3],['Signed',2],['Delivery rate',3],['D1 rate',3]].concat(withT?[['vs Target (pp)',2]]:[]);
-    const subs=[lp,lc,'Change',lp,lc,lp,lc,'Change (pp)',lp,lc,'Change (pp)'].concat(withT?[lp,lc]:[]);
+    const line=(name,p,pf_,c,t1,t2)=>{const r=[s(name),n(p.del)];if(B)r.push(n(pf_.del));r.push(n(c.del),chN(p.del,c.del));if(B)r.push(reach(pf_.del,c.del));
+      r.push(n(p.col));if(B)r.push(n(pf_.col));r.push(n(c.col));
+      r.push(P(rt(p)));if(B)r.push(P(rt(pf_)));r.push(P(rt(c)),pp(rt(p),rt(c)));if(B)r.push(pp(rt(pf_),rt(c)));
+      r.push(P(d1(p)));if(B)r.push(P(d1(pf_)));r.push(P(d1(c)),pp(d1(p),d1(c)));if(B)r.push(pp(d1(pf_),d1(c)));
+      if(withT){r.push(G(gapV(p,t1)));if(B)r.push(G(gapV(pf_,t1)));r.push(G(gapV(c,t2)))}return r};
+    const list=names.map(nm=>({nm,p:mp.get(nm)||Z(),pf:mf.get(nm)||Z(),c:mc.get(nm)||Z()})).filter(o=>o.p.del+o.p.col+o.pf.del+o.pf.col+o.c.del+o.c.col>0).sort((a,b)=>b.c.del-a.c.del||b.pf.del-a.pf.del);
+    const rws=list.map(o=>line(o.nm,o.p,o.pf,o.c,withT?tgName(R.pm,kind,o.nm):null,withT?tgName(R.cm,kind,o.nm):null));
+    const total=list.length>1?line('Total',one(rows,R.p),B?one(rows,R.pFull):Z(),one(rows,R.c),Tp,Tc):null;
+    const k=B?1:0;
+    const groups=[['Out for delivery',3+2*k],['Signed',2+k],['Delivery rate',3+2*k],['D1 rate',3+2*k]].concat(withT?[['vs Target (pp)',2+k]]:[]);
+    const subs=[S1,...(B?[F1]:[]),lc,'Change vs '+S1,...(B?['% reached of '+F1]:[]),S1,...(B?[F1]:[]),lc,S1,...(B?[F1]:[]),lc,'Change vs '+S1+' (pp)',...(B?['Change vs '+F1+' (pp)']:[]),S1,...(B?[F1]:[]),lc,'Change vs '+S1+' (pp)',...(B?['Change vs '+F1+' (pp)']:[])].concat(withT?[S1,...(B?[F1]:[]),lc]:[]);
     return{title,groups,cols:[title.replace(/ comparison.*$/,'')].concat(subs),rows:rws,total};
   };
   const tables=[];
@@ -1064,22 +1074,22 @@ function cmpReport(){
   if(f.hub==='')tables.push(ent('Hub comparison',D.A,r=>D.hubs[r[1]],'hub'));
   tables.push(ent('Customer comparison',D.A,r=>D.customers[r[3]],'cust'));
   tables.push(ent('Courier comparison'+(f.cust!==''?' (Customer filter does not apply)':''),D.B,r=>D.couriers[r[3]],'cour'));
-  const info=[[s('Comparison'),s(cL+' vs '+pL+(R.same?' (same days of the month)':' (full last month)'))],[s('Data up to'),s(dl(D.days.length-1))],
+  const info=[[s('This month'),s(R.rc)],[s('Same days last month'),s(R.p?R.rp:'No data')],...(B?[[s('Full last month'),s(R.rf)]]:[]),[s('Data up to'),s(dl(D.days.length-1))],
     ...(D._arch&&D._arch.length?[[s('Archived months'),s(D._arch.map(ymLabel).join(', ')+' (numbers kept from the month archive)')]]:[]),
-    ...(!R.p?[[s(lp+' data'),s('Not loaded or archived, so there is nothing to compare with')]]:[]),
+    ...(!R.pFull?[[s(R.lp+' data'),s('Not loaded or archived, so there is nothing to compare with')]]:[]),
     [s('Targets'),s(noT?'No target for this selection':'Each month is compared with its own target'+(f.ship==='0'?' (Local target)':' (All target)'))],
     [s('Generated'),s(new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))],
-    [s('Note'),s('Change = this month − last month (pp = percentage points). Follows the Area, Hub, Ship Mode and Customer filters; the From / To dates do not apply. Choose “Same days” or “Full last month” on the dashboard before exporting.')]];
+    [s('Note'),s('Change = this month − last month (pp = percentage points). Two comparisons: the same days of last month, and the full last month; for counts against the full month, "% reached" = this month ÷ last month’s full total. Follows the Area, Hub, Ship Mode and Customer filters; the From / To dates do not apply.')]];
   return{title:[s('vs Last month Report'),s(scope)],info,summary,tables};
 }
 function xCmp(wb,R){
   const ws=wb.addWorksheet('vs Last month');
-  let y=1;const W=Math.max(4,...R.tables.map(t=>t.cols.length));
+  let y=1;const W=Math.max(R.summary[0].length,...R.tables.map(t=>t.cols.length));
   R.title.forEach((c,j)=>xPut(ws,y,j+1,c,XS.org));y++;
   const IW=7;
   R.info.forEach(rw=>{xPut(ws,y,1,rw[0],XS.lb);ws.mergeCells(y,2,y,IW);xPut(ws,y,2,rw[1],XS.lb).alignment={horizontal:'center',vertical:'middle',wrapText:true};for(let j=3;j<=IW;j++)xStyle(ws.getCell(y,j),XS.lb);if(rw[0].v==='Note')ws.getRow(y).height=34;y++});
   const sec=(title,span)=>{y++;for(let j=1;j<=span;j++)xStyle(ws.getCell(y,j),XS.org);ws.getCell(y,1).value=title;if(span>1)ws.mergeCells(y,1,y,span);y++};
-  sec('Summary — this month vs last month',4);
+  sec('Summary — this month vs last month',R.summary[0].length);
   R.summary.forEach((rw,i)=>{rw.forEach((c,j)=>i===0?xPut(ws,y,j+1,c,XS.dk,true):xPut(ws,y,j+1,c,XS.lb));y++});
   for(const T of R.tables){
     sec(T.title,T.cols.length);
@@ -1089,7 +1099,7 @@ function xCmp(wb,R){
     T.rows.forEach(rw=>{rw.forEach((c,j)=>xPut(ws,y,j+1,c,j===0?XS.lb:null));y++});
     if(T.total){T.total.forEach((c,j)=>xPut(ws,y,j+1,c,XS.lb));y++}
   }
-  ws.getColumn(1).width=34;for(let j=2;j<=W;j++)ws.getColumn(j).width=j<=4?24:14;
+  ws.getColumn(1).width=34;for(let j=2;j<=W;j++)ws.getColumn(j).width=j<=R.summary[0].length?24:14;
   ws.views=[{state:'normal',showGridLines:true}];
   return ws;
 }
@@ -1124,7 +1134,7 @@ async function hubExport(kind,L,head,body,f,day){
     XL.utils.book_append_sheet(wb,sh(M.cust,[36,14,12,13,12,13,12,15,16,16,12,18]),'Customers');
     XL.utils.book_append_sheet(wb,sh(M.cour,[36,14,12,13,12,13,12,15,16,16,12,18]),'Couriers');
     {const AR=asrReport();if(AR)XL.utils.book_append_sheet(wb,sh(asrAoa(AR),[34].concat(Array(24).fill(14))),'ASR% Bonus')}
-    {const CR=cmpReport();if(CR)XL.utils.book_append_sheet(wb,sh(cmpAoa(CR),[34,24,24,24].concat(Array(10).fill(14))),'vs Last month')}
+    {const CR=cmpReport();if(CR)XL.utils.book_append_sheet(wb,sh(cmpAoa(CR),[34,24,24,24,24,24].concat(Array(18).fill(14))),'vs Last month')}
     XL.utils.book_append_sheet(wb,tableWs(L,head,body),'Table');
     XL.writeFile(wb,base+'.xlsx');
   }else{
@@ -1757,7 +1767,7 @@ async function drExport(kind){
   $('tbody').addEventListener('click',e=>{
     const td=e.target.closest('td'),tr=td&&td.closest('tr');if(!tr||tr.dataset.i==null||!LAST)return;
     const o=LAST.rows[+tr.dataset.i];if(!o)return;
-    if(LAST.view==='cmp'){const k=td.dataset.c;if(!k||!LAST.cmp)return;const r=k[0]==='p'?LAST.cmp.p:k[0]==='c'?LAST.cmp.c:null;if(!r)return;const cc=LAST.C.find(c=>c[0]===k);
+    if(LAST.view==='cmp'){const k=td.dataset.c;if(!k||!LAST.cmp)return;const r=k[0]==='p'?LAST.cmp.p:k[0]==='f'?LAST.cmp.pFull:k[0]==='c'?LAST.cmp.c:null;if(!r)return;const cc=LAST.C.find(c=>c[0]===k);
       openDrill(Object.assign({f:Object.assign(F(),{from:r[0],to:r[1]}),dim:LAST.dim,name:o.name,title:DIMS[LAST.dim]+': '+o.name+' — '+cc[1]},({col:{tab:'signed'},d1p:{cls:0}})[k.slice(2)]||{}));return}
     const key=td.dataset.c,col=key?LAST.C.find(c=>c[0]===key):null,sp=key?CK[key]||{}:{};
     openDrill(Object.assign({f:F(),dim:LAST.dim,name:o.name,title:DIMS[LAST.dim]+': '+o.name+(col?' — '+col[1]:'')},sp));
@@ -1904,9 +1914,12 @@ function cmpRanges(){
   if(!D.days.length)return null;
   const last=D.days[D.days.length-1],cm=last.slice(0,7),pm=prevYm(cm),ld=+last.slice(8);
   const idx=(m,maxDay)=>{let a=-1,b=-1;D.days.forEach((d,i)=>{if(d.slice(0,7)===m&&(maxDay==null||+d.slice(8)<=maxDay)){if(a<0)a=i;b=i}});return a<0?null:[a,b]};
-  const c=idx(cm),same=S.cmpBase!=='full',p=idx(pm,same?ld:null),pf_=idx(pm);
+  const c=idx(cm),p=idx(pm,ld),pFull=idx(pm);
   const rl=r=>r?dl(r[0])+'–'+(+D.days[r[1]].slice(8)):'(no data)';
-  return{cm,pm,c,p,pFull:pf_,ld,same,lc:mnm(cm),lp:mnm(pm),rc:rl(c),rp:rl(p)};
+  const lp=mnm(pm),lc=mnm(cm);
+  /* both = the same-days period and the full month are different, so both comparisons are shown */
+  const both=!!(pFull&&(!p||p[1]!==pFull[1]||p[0]!==pFull[0]));
+  return{cm,pm,c,p,pFull,ld,both,lc,lp,rc:rl(c),rp:rl(p),rf:pFull?rl(pFull):lp+' (no data)',ls:p?rl(p):lp+' (no data)',lf:lp+' full'};
 }
 function cmpStrip(f){
   const el=$('cmp');if(!el)return;
@@ -1914,37 +1927,41 @@ function cmpStrip(f){
   if(!R||S.dim==='asr'){el.hidden=true;return}
   el.hidden=false;
   const one=r=>r?([...agg(D.A,{...f,from:r[0],to:r[1]},()=>'t').values()][0]||Z()):null;
-  const P=one(R.p),C=one(R.c);
-  const tgOf=(m,o)=>{if(!o||f.cust!==''||f.ship==='1')return null;const T=tgMonth(m),v=f.hub!==''?T.hubs[nk(D.hubs[f.hub])]:f.area?T.areas[f.area]:T.total;return v?v[f.ship==='0'?1:0]:null};
+  const P=one(R.p),PF=R.both?one(R.pFull):null,C=one(R.c);
+  const tgOf=m=>{if(f.cust!==''||f.ship==='1')return null;const T=tgMonth(m),v=f.hub!==''?T.hubs[nk(D.hubs[f.hub])]:f.area?T.areas[f.area]:T.total;return v?v[f.ship==='0'?1:0]:null};
   const cls=o=>o.d1+o.d2+o.d3;
   const M=[['Out for delivery',o=>o.del,'n'],['Signed',o=>o.col,'n'],['Delivery rate',o=>o.del?o.col/o.del:null,'p'],['Local rate',o=>o.l?o.lc/o.l:null,'p'],['Fulfillment rate',o=>o.f?o.fc/o.f:null,'p'],['D1 rate',o=>cls(o)?o.d1/cls(o):null,'p'],['D2 rate',o=>cls(o)?o.d2/cls(o):null,'p'],['Over 2 days',o=>cls(o)?o.d3/cls(o):null,'p',1],
-    ['Gap to target',(o,m)=>{const t=tgOf(m,o),r=o&&(f.ship==='0'?(o.l?o.lc/o.l:null):(o.del?o.col/o.del:null));return t==null||r==null?null:(r-t)*100},'g']];
+    ['Gap to target',(o,m)=>{const t=tgOf(m),r=o&&(f.ship==='0'?(o.l?o.lc/o.l:null):(o.del?o.col/o.del:null));return t==null||r==null?null:(r-t)*100},'g']];
   const fv=(v,k)=>v==null?'—':k==='n'?fmt(v):k==='g'?sgn(v):pf(v);
-  const ch=(a,b,k,inv)=>{if(a==null||b==null)return'<em>—</em>';if(k==='n'){if(!a)return'<em>—</em>';const g=(b-a)/a*100;return`<em class="${g>=0?'pos':'neg'}">${(g>=0?'+':'−')+Math.abs(g).toFixed(1)}%</em>`}const g=k==='g'?b-a:(b-a)*100;const good=inv?g<=0:g>=0;return`<em class="${good?'pos':'neg'}">${sgn(g)}</em>`};
-  const cards=M.map(([t,fn,k,inv])=>{const a=P?fn(P,R.pm):null,b=C?fn(C,R.cm):null;return`<div class="cm"><span>${t}</span><b>${fv(b,k)}</b><small>${esc(R.lp)}: ${fv(a,k)}</small>${ch(a,b,k,inv)}</div>`}).join('');
-  el.innerHTML=`<div class="cmh"><h2>${esc(R.lc)} vs ${esc(R.lp)}</h2><p class="cap">${esc(R.rc)} compared with ${esc(R.rp)}${R.same?' (same days of the month)':' (full month)'}. Follows the Area, Hub, Ship Mode and Customer filters; From / To do not apply. Use the “vs Last month” view below for each ${esc((DIMS[S.dim]||'Hub').toLowerCase())}.${!R.p?` <b>No ${esc(R.lp)} data is loaded or archived.</b>`:''}</p>
-  <div class="seg" id="cmpB"><button data-b="same" class="${R.same?'on':''}">Same days</button><button data-b="full" class="${R.same?'':'on'}">Full last month</button></div></div><div class="cms">${cards}</div>`;
-  $('cmpB').onclick=e=>{const b=e.target.dataset.b;if(b){S.cmpBase=b;render()}};
+  /* change vs the same days: % for counts, pp for rates. vs the full month: counts show how much of last month's total is reached */
+  const ch=(a,b,k,inv,full)=>{if(a==null||b==null)return'<em>—</em>';if(k==='n'){if(!a)return'<em>—</em>';if(full)return`<em class="mu">${(b/a*100).toFixed(0)}% reached</em>`;const g=(b-a)/a*100;return`<em class="${g>=0?'pos':'neg'}">${(g>=0?'+':'−')+Math.abs(g).toFixed(1)}%</em>`}const g=k==='g'?b-a:(b-a)*100;const good=inv?g<=0:g>=0;return`<em class="${good?'pos':'neg'}">${sgn(g)}</em>`};
+  const cards=M.map(([t,fn,k,inv])=>{const a=P?fn(P,R.pm):null,af=PF?fn(PF,R.pm):null,b=C?fn(C,R.cm):null;
+    return`<div class="cm"><span>${t}</span><b>${fv(b,k)}</b><div class="cl"><small>${esc(R.ls)}: ${fv(a,k)}</small>${ch(a,b,k,inv)}</div>${R.both?`<div class="cl"><small>${esc(R.lf)}: ${fv(af,k)}</small>${ch(af,b,k,inv,1)}</div>`:''}</div>`}).join('');
+  el.innerHTML=`<div class="cmh"><div><h2>${esc(R.lc)} vs ${esc(R.lp)}</h2><p class="cap">${esc(R.rc)} compared with the same days last month (${esc(R.rp)})${R.both?' and with the full last month ('+esc(R.rf)+')':''}. For counts, the full-month line shows how much of last month’s total is already reached. Follows the Area, Hub, Ship Mode and Customer filters; From / To do not apply. Use the “vs Last month” view below for each ${esc((DIMS[S.dim]||'Hub').toLowerCase())}.${!R.pFull?` <b>No ${esc(R.lp)} data is loaded or archived.</b>`:''}</p></div></div><div class="cms">${cards}</div>`;
 }
 function cmpTable(f,DM,kf,tfor){
   const R=cmpRanges();if(!R)return null;
   const rows=DM==='cour'?D.B:D.A,mk=r=>r?agg(rows,{...f,from:r[0],to:r[1]},kf):new Map();
-  const mp=mk(R.p),mc=mk(R.c),names=new Set([...mp.keys(),...mc.keys()]);
+  const mp=mk(R.p),mf=R.both?mk(R.pFull):new Map(),mc=mk(R.c),names=new Set([...mp.keys(),...mf.keys(),...mc.keys()]);
   const cls=o=>o.d1+o.d2+o.d3,rt=o=>o.del?o.col/o.del:null,d1=o=>cls(o)?o.d1/cls(o):null;
   const tg=(m,o)=>{if(!(DM==='hub'||DM==='area')||f.cust!==''||f.ship==='1')return null;const T=tgMonth(m),v=DM==='hub'?T.hubs[nk(o.name)]:T.areas[o.name];return v?v[f.ship==='0'?1:0]:null};
-  const rr=o=>f.ship==='0'?(o.l?o.lc/o.l:null):rt(o);
-  const list=[...names].map(n=>{const p=mp.get(n)||Object.assign(Z(),{name:n}),c=mc.get(n)||Object.assign(Z(),{name:n});return{name:n,p,c,del:c.del,col:c.col}});
+  const rr=o=>f.ship==='0'?(o.l?o.lc/o.l:null):rt(o),gap=(o,m)=>{const t=tg(m,o),r=rr(o);return t==null||r==null||!o.del?null:(r-t)*100};
+  const z=n=>Object.assign(Z(),{name:n});
+  const list=[...names].map(n=>{const p=mp.get(n)||z(n),pf_=mf.get(n)||z(n),c=mc.get(n)||z(n);return{name:n,p,pf:pf_,c,del:c.del,col:c.col}});
   const df=(a,b)=>a==null||b==null?null:(b-a)*100;
-  const lp=R.lp,lc=R.lc;
-  const C=[
-    ['p_del','Out '+lp,o=>o.p.del,'n'],['c_del','Out '+lc,o=>o.c.del,'n'],['v_del','Out change',o=>o.p.del?(o.c.del-o.p.del)/o.p.del:null,'gv'],
-    ['p_col','Signed '+lp,o=>o.p.col,'n'],['c_col','Signed '+lc,o=>o.c.col,'n'],
-    ['p_rate','Delivery rate '+lp,o=>rt(o.p),'p'],['c_rate','Delivery rate '+lc,o=>rt(o.c),'p'],['g_rate','Rate change (pp)',o=>df(rt(o.p),rt(o.c)),'g'],
-    ['p_d1p','D1 rate '+lp,o=>d1(o.p),'p'],['c_d1p','D1 rate '+lc,o=>d1(o.c),'p'],['g_d1p','D1 change (pp)',o=>df(d1(o.p),d1(o.c)),'g']];
-  if(DM==='hub'||DM==='area')C.push(['g_tp','vs Target '+lp+' (pp)',o=>{const t=tg(R.pm,o.p),r=rr(o.p);return t==null||r==null||!o.p.del?null:(r-t)*100},'g'],['g_tc','vs Target '+lc+' (pp)',o=>{const t=tg(R.cm,o.c),r=rr(o.c);return t==null||r==null||!o.c.del?null:(r-t)*100},'g']);
-  return{C,rows:list.filter(o=>o.p.del+o.p.col+o.c.del+o.c.col>0),R};
+  const S1=R.ls,F1=R.lf,lc=R.lc,B=R.both;
+  const C=[['p_del','Out '+S1,o=>o.p.del,'n']];
+  if(B)C.push(['f_del','Out '+F1,o=>o.pf.del,'n']);
+  C.push(['c_del','Out '+lc,o=>o.c.del,'n'],['v_del','Out change vs '+S1,o=>o.p.del?(o.c.del-o.p.del)/o.p.del:null,'gv']);
+  if(B)C.push(['v_delf','Out reached of '+F1,o=>o.pf.del?o.c.del/o.pf.del:null,'p']);
+  C.push(['p_col','Signed '+S1,o=>o.p.col,'n']);if(B)C.push(['f_col','Signed '+F1,o=>o.pf.col,'n']);C.push(['c_col','Signed '+lc,o=>o.c.col,'n']);
+  C.push(['p_rate','Delivery rate '+S1,o=>rt(o.p),'p']);if(B)C.push(['f_rate','Delivery rate '+F1,o=>rt(o.pf),'p']);
+  C.push(['c_rate','Delivery rate '+lc,o=>rt(o.c),'p'],['g_rate','Rate change vs '+S1+' (pp)',o=>df(rt(o.p),rt(o.c)),'g']);if(B)C.push(['g_ratef','Rate change vs '+F1+' (pp)',o=>df(rt(o.pf),rt(o.c)),'g']);
+  C.push(['p_d1p','D1 rate '+S1,o=>d1(o.p),'p']);if(B)C.push(['f_d1p','D1 rate '+F1,o=>d1(o.pf),'p']);
+  C.push(['c_d1p','D1 rate '+lc,o=>d1(o.c),'p'],['g_d1p','D1 change vs '+S1+' (pp)',o=>df(d1(o.p),d1(o.c)),'g']);if(B)C.push(['g_d1pf','D1 change vs '+F1+' (pp)',o=>df(d1(o.pf),d1(o.c)),'g']);
+  if(DM==='hub'||DM==='area'){C.push(['g_tp','vs Target '+S1+' (pp)',o=>gap(o.p,R.pm),'g']);if(B)C.push(['g_tf','vs Target '+F1+' (pp)',o=>gap(o.pf,R.pm),'g']);C.push(['g_tc','vs Target '+lc+' (pp)',o=>gap(o.c,R.cm),'g'])}
+  return{C,rows:list.filter(o=>o.p.del+o.p.col+o.pf.del+o.pf.col+o.c.del+o.c.col>0),R};
 }
-
 /* ---------- Google Sheet (Apps Script) connection, login, last-update indicator ---------- */
 const fdt=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function asof(){
