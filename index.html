@@ -564,7 +564,7 @@ function parseTarget(a){
   let hr=-1;for(let i=0;i<Math.min(a.length,6);i++){if(a[i].some(c=>nrm(c)==='hub')){hr=i;break}}
   if(hr<0)return null;
   const H=a[hr].map(nrm),iH=H.indexOf('hub'),iA2=H.indexOf('area',iH+1);
-  const num=v=>{if(v==null||v==='')return null;const pct=typeof v==='string'&&v.includes('%');const s=typeof v==='number'?v:parseFloat(String(v).replace('%','').replace(',','.'));if(isNaN(s))return null;return pct||s>1.5?s/100:s};
+  const num=v=>{if(v==null||v==='')return null;let t=typeof v==='number'?null:String(v).replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0);const pct=t!=null&&/[%\u066A]/.test(t);const s=typeof v==='number'?v:parseFloat(t.replace(/[%\u066A\s\u00A0\u066C]/g,'').replace(/[\u066B,\u060C]/g,'.'));if(isNaN(s))return null;return pct||s>1.5?s/100:s};
   const out={hubs:{},areas:{},total:null,nh:0,na:0,hubMap:{}};
   /* unified layout: A=Hub/Area/Total name, B=Target All, C=Local target; F=Area, G=Hub (which hubs belong to which Area) */
   if(iA2>=0&&H[iA2+1]==='hub'){
