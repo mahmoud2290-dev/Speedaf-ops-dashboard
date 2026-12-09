@@ -138,6 +138,21 @@ td.pt{font-variant-numeric:tabular-nums;color:var(--mut)}
 #pdfMenu{min-width:270px}
 .menu button{white-space:nowrap}
 #printMeta{display:none}
+#iss[hidden],#charts[hidden]{display:none!important}
+#iss .ihead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#iss .ihead .grow{flex:1}
+#iss .cap{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.5}
+#iss .acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+#iss .acard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}#iss .acard.main{border:2px solid var(--acc)}
+#iss .acard h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}#iss .acard .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+#iss .acard .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}#iss .acard .row b{color:var(--ink);font-weight:600}
+#iss .ih{font-size:15px;margin:18px 0 6px}
+#iss table.it{min-width:0}#iss .it th{cursor:default;text-align:center}#iss .it th.l,#iss .it td.name{text-align:left}
+#iss .it td{text-align:center;font-variant-numeric:tabular-nums}#iss .it td.n{text-align:right}#iss .it td small{display:block;font-size:11px;color:var(--mut)}
+#iss .it td.sm{font-size:12.5px;color:var(--mut);white-space:normal;min-width:180px;max-width:380px}
+#iss .ibar{display:inline-block;height:8px;width:calc(var(--w) * .6px);background:var(--acc);border-radius:4px;margin-right:6px;vertical-align:middle;opacity:.75}
+#iss .i2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+#iss .warnbox{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
+#iss .it td.name{white-space:normal;max-width:none;overflow:visible;text-overflow:clip;min-width:200px}#iss a.ihub{color:var(--acc);font-weight:600;text-decoration:none}#iss a.ihub:hover{text-decoration:underline}
 .filters .dhid{display:none}
 .per{position:relative;display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
 .perbtn{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;min-width:210px;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left}
@@ -315,6 +330,7 @@ html.drOpen{overflow:hidden}
 </div>
 <div class="wrap"><table><thead id="thead"><tr><th>Hub</th><th data-s="del" class="on">Out for delivery ▼</th><th data-s="share" class="">% of total out</th><th data-s="col" class="">Signed</th><th data-s="rate" class="">Delivery rate</th><th data-s="l" class="">Local out</th><th data-s="lc" class="">Local Signed</th><th data-s="lr" class="">Local rate</th><th data-s="f" class="">Fulfillment out</th><th data-s="fc" class="">Fulfillment Signed</th><th data-s="fr" class="">Fulfillment rate</th></tr></thead><tbody id="tbody"><tr><td class="name" title="Nasr City-F">Nasr City-F</td><td class="n">6,612</td><td class="p2" style="--p:18.797441364605543">18.8%</td><td class="n">3,886</td><td class="p" style="--p:58.77192982456141">58.8%</td><td class="n">5,279</td><td class="n">3,517</td><td class="p" style="--p:66.62246637620761">66.6%</td><td class="n">1,333</td><td class="n">369</td><td class="p" style="--p:27.68192048012003">27.7%</td></tr><tr><td class="name" title="New Cairo-F">New Cairo-F</td><td class="n">6,539</td><td class="p2" style="--p:18.589907604832977">18.6%</td><td class="n">4,377</td><td class="p" style="--p:66.93684049548861">66.9%</td><td class="n">5,606</td><td class="n">4,094</td><td class="p" style="--p:73.02889760970389">73.0%</td><td class="n">933</td><td class="n">283</td><td class="p" style="--p:30.332261521972132">30.3%</td></tr><tr><td class="name" title="AinShams-F">AinShams-F</td><td class="n">5,573</td><td class="p2" style="--p:15.84363894811656">15.8%</td><td class="n">3,144</td><td class="p" style="--p:56.41485734792751">56.4%</td><td class="n">4,142</td><td class="n">2,727</td><td class="p" style="--p:65.83775953645582">65.8%</td><td class="n">1,431</td><td class="n">417</td><td class="p" style="--p:29.140461215932913">29.1%</td></tr><tr><td class="name" title="Zayton-F">Zayton-F</td><td class="n">4,908</td><td class="p2" style="--p:13.953091684434968">14.0%</td><td class="n">2,701</td><td class="p" style="--p:55.03259983700082">55.0%</td><td class="n">3,725</td><td class="n">2,343</td><td class="p" style="--p:62.8993288590604">62.9%</td><td class="n">1,183</td><td class="n">358</td><td class="p" style="--p:30.26204564666103">30.3%</td></tr><tr><td class="name" title="Downtown2-F">Downtown2-F</td><td class="n">4,768</td><td class="p2" style="--p:13.555081734186212">13.6%</td><td class="n">2,408</td><td class="p" style="--p:50.50335570469798">50.5%</td><td class="n">3,402</td><td class="n">2,061</td><td class="p" style="--p:60.58201058201058">60.6%</td><td class="n">1,366</td><td class="n">347</td><td class="p" style="--p:25.402635431918007">25.4%</td></tr><tr><td class="name" title="Shorouk-F">Shorouk-F</td><td class="n">4,101</td><td class="p2" style="--p:11.658848614072495">11.7%</td><td class="n">2,444</td><td class="p" style="--p:59.59522067788344">59.6%</td><td class="n">3,396</td><td class="n">2,270</td><td class="p" style="--p:66.84334511189634">66.8%</td><td class="n">705</td><td class="n">174</td><td class="p" style="--p:24.680851063829788">24.7%</td></tr><tr><td class="name" title="Mokattam-F">Mokattam-F</td><td class="n">2,674</td><td class="p2" style="--p:7.601990049751244">7.6%</td><td class="n">1,537</td><td class="p" style="--p:57.4794315632012">57.5%</td><td class="n">2,070</td><td class="n">1,381</td><td class="p" style="--p:66.71497584541063">66.7%</td><td class="n">604</td><td class="n">156</td><td class="p" style="--p:25.82781456953642">25.8%</td></tr></tbody></table></div>
 <section id="asr" hidden aria-label="ASR% Bonus"></section>
+<section id="iss" hidden aria-label="Issue parcels"></section>
 <button class="more" id="more" hidden="">Show all (7)</button>
 <p class="note" id="note">Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). Rows: 7</p>
 <section class="charts" id="charts" aria-label="Charts"><div class="cgrid">
@@ -345,7 +361,7 @@ opts($('fCust'),D.customers.map((c,i)=>[i,c]),1);
 opts($('fFrom'),D.days.map((d,i)=>[i,dl(i)]));opts($('fTo'),D.days.map((d,i)=>[i,dl(i)]));
 $('fTo').value=D.days.length-1;if(D._arch&&D.days.length){const cm=D.days[D.days.length-1].slice(0,7);$('fFrom').value=D.days.findIndex(d=>d.startsWith(cm))}$('fShip').value='';S.q='';$('q').value='';S.lim=100;}
 initUI();
-$('tabs').innerHTML=Object.entries(DIMS).map(([k,t])=>`<button data-d="${k}">${t}</button>`).join('')+'<button data-d="asr">ASR% Bonus</button>';
+$('tabs').innerHTML=Object.entries(DIMS).map(([k,t])=>`<button data-d="${k}">${t}</button>`).join('')+'<button data-d="asr">ASR% Bonus</button><button data-d="iss">Issues</button>';
 $('views').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
 const F=()=>({area:$('fArea').value,hub:$('fHub').value,ship:$('fShip').value,cust:$('fCust').value,from:+$('fFrom').value,to:+$('fTo').value});
 const Z=()=>({del:0,col:0,l:0,lc:0,f:0,fc:0,d1:0,d2:0,d3:0,u:0});
@@ -385,7 +401,7 @@ function agg(rows,f,keyFn){
 }
 const gap=(r,t)=>t==null?null:(r-t)*100,ach=(r,t)=>t?r/t:null;
 function render(){
-  const f=F(),DM=S.dim==='asr'?'hub':S.dim;
+  const f=F(),DM=(S.dim==='asr'||S.dim==='iss')?'hub':S.dim;
   if(f.from>f.to){$('fTo').value=f.from;f.to=f.from}
   perSync();
   const TGC=tgFor(f);
@@ -468,7 +484,7 @@ function render(){
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
   $('note').textContent=(DM==='cour'?'Note: the Customer filter does not affect the Courier table. ':'')+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with the same days last month ('+CT.R.rp+')'+(CT.R.both?' and with the full last month ('+CT.R.rf+'); “reached” = this month ÷ last month’s full total':''):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills (not available for archived months). ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
   drawCharts();
-  asrToggle();
+  asrToggle();issToggle();
 }
 /* ---------- Period picker: one box + two-month calendar + quick chips (drives the hidden From / To selects) ---------- */
 const PER={view:null,a:null,pend:false};
@@ -933,7 +949,7 @@ document.addEventListener('click',()=>{$('expMenu').hidden=true;$('pdfMenu').hid
 $('expMenu').onclick=e=>{if(e.target.dataset.k)exportData(e.target.dataset.k)};
 const qv=v=>'"'+String(v).replace(/"/g,'""')+'"';
 const cellCsv=c=>!c||c.v==null?'':c.k==='s'?qv(c.v):c.k==='n'?String(Math.round(c.v)):c.k==='p'?(c.v*100).toFixed(1)+'%':c.k==='p2'?(c.v*100).toFixed(2)+'%':c.k==='g2'?c.v.toFixed(2)+'%':c.k==='gp'?(c.v*100).toFixed(1)+'%':c.v.toFixed(1);
-const cellX=c=>c.k==='s'?{v:c.v,t:'s'}:{v:c.v,t:'n',z:{n:'#,##0',p:'0.0%',g:'+0.0;-0.0;0.0',p2:'0.00%',g2:'+0.00"%";-0.00"%";0.00"%"',gp:'+0.0%;-0.0%;0.0%',gi:'+0.0;-0.0;0.0'}[c.k]};
+const cellX=c=>c.k==='s'?{v:c.v,t:'s'}:{v:c.v,t:'n',z:{n:'#,##0',p:'0.0%',g:'+0.0;-0.0;0.0',p2:'0.00%',g2:'+0.00"%";-0.00"%";0.00"%"',gp:'+0.0%;-0.0%;0.0%',gi:'+0.0;-0.0;0.0',n1:'0.0'}[c.k]};
 function dlCsv(lines,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function tableWs(L,head,body){
   const ws=XL.utils.aoa_to_sheet([head].concat(body));
@@ -996,7 +1012,7 @@ function saveBlob(blob,name){
 /* Visual template (from the reference report): Calibri 12 bold, centred, thin black borders;
    orange F79646 = titles, light blue 8EB4E3 = labels/info, dark teal 215968 + white text = column headers */
 const XS={org:'FFF79646',lb:'FF8EB4E3',dk:'FF215968',blk:'FF000000',wh:'FFFFFFFF'};
-const XFMT={n:'#,##0',p:'0.0%',g:'+0.0;-0.0;0.0',p2:'0.00%',g2:'+0.00"%";-0.00"%";0.00"%"',gp:'+0.0%;-0.0%;0.0%',gi:'+0.0;-0.0;0.0'};
+const XFMT={n:'#,##0',p:'0.0%',g:'+0.0;-0.0;0.0',p2:'0.00%',g2:'+0.00"%";-0.00"%";0.00"%"',gp:'+0.0%;-0.0%;0.0%',gi:'+0.0;-0.0;0.0',n1:'0.0'};
 function xStyle(c,fill,white){
   c.font={name:'Calibri',size:12,bold:true,color:{argb:white?XS.wh:XS.blk}};
   if(fill)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:fill}};
@@ -1077,7 +1093,12 @@ function asrReport(){
   const cols=['Hub'].concat(trio,trio,['Change'],trio,trio,['Change'],trio,trio,['vs '+mnm(pm)],['Target','vs Target','Achievement']);
   const rows=keys.map(k=>line(nameOf(k),get(k),tgtHub(k)));
   const total=keys.length>1?line('Total',T,tTot):null;
-  return{title:[s('ASR% Bonus Report'),s(scope)],info,summary,target,groups,subs,cols,rows,total};
+  const out={title:[s('ASR% Bonus Report'),s(scope)],info,summary,target,groups,subs,cols,rows,total};
+  /* all ship modes selected: add the Local tables under the main ones (same as filtering on Local and exporting again) */
+  if($('fShip').value===''&&!asrReport._inner){const sv=$('fShip').value;asrReport._inner=true;
+    try{$('fShip').value='0';const L=asrReport();if(L){out.local=L;out.info=out.info.concat([[s('Local tables'),s('Below the main tables: the same comparison for Ship Mode = Local (Local target)')]])}}
+    finally{$('fShip').value=sv;asrReport._inner=false}}
+  return out;
 }
 function xAsr(wb,R){
   const ws=wb.addWorksheet('ASR% Bonus');
@@ -1087,16 +1108,22 @@ function xAsr(wb,R){
   R.info.forEach(rw=>{xPut(ws,y,1,rw[0],XS.lb);ws.mergeCells(y,2,y,W);xPut(ws,y,2,rw[1],XS.lb).alignment={horizontal:'center',vertical:'middle',wrapText:true};for(let j=3;j<=W;j++)xStyle(ws.getCell(y,j),XS.lb);if(rw[0].v==='Note')ws.getRow(y).height=34;y++});
   const sec=(title,span)=>{y++;for(let j=1;j<=span;j++)xStyle(ws.getCell(y,j),XS.org);ws.getCell(y,1).value=title;if(span>1)ws.mergeCells(y,1,y,span);y++};
   const table=rows=>{rows.forEach((rw,i)=>{rw.forEach((c,j)=>i===0?xPut(ws,y,j+1,c,XS.dk,true):xPut(ws,y,j+1,c,XS.lb));y++})};
+  const hubTable=(Q,title)=>{
+  sec(title,Q.cols.length);
+  let x=2;xPut(ws,y,1,{v:'',k:'s'},XS.org);Q.groups.forEach(([t,sp])=>{for(let j=0;j<sp;j++)xStyle(ws.getCell(y,x+j),XS.org);ws.getCell(y,x).value=t;ws.mergeCells(y,x,y,x+sp-1);x+=sp});y++;
+  x=2;xStyle(ws.getCell(y,1),XS.lb);Q.subs.forEach(([t,sp])=>{for(let j=0;j<sp;j++)xStyle(ws.getCell(y,x+j),XS.lb);ws.getCell(y,x).value=t;if(sp>1)ws.mergeCells(y,x,y,x+sp-1);x+=sp});
+  ws.mergeCells(y-1,1,y,1);ws.getCell(y-1,1).value=null;y++;
+  Q.cols.forEach((t,j)=>xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true));y++;
+  if(!Q.rows.length){xPut(ws,y,1,{v:'No hubs for this selection',k:'s'},XS.lb);y++}
+  Q.rows.forEach(rw=>{rw.forEach((c,j)=>xPut(ws,y,j+1,c,j===0?XS.lb:null));y++});
+  if(Q.total){Q.total.forEach((c,j)=>xPut(ws,y,j+1,c,XS.lb));y++}
+  };
   sec('Summary — this month vs last month',R.summary[0].length);table(R.summary);
   sec('Full month vs target',2);table(R.target);
-  sec('Hub comparison',R.cols.length);
-  let x=2;xPut(ws,y,1,{v:'',k:'s'},XS.org);R.groups.forEach(([t,sp])=>{for(let j=0;j<sp;j++)xStyle(ws.getCell(y,x+j),XS.org);ws.getCell(y,x).value=t;ws.mergeCells(y,x,y,x+sp-1);x+=sp});y++;
-  x=2;xStyle(ws.getCell(y,1),XS.lb);R.subs.forEach(([t,sp])=>{for(let j=0;j<sp;j++)xStyle(ws.getCell(y,x+j),XS.lb);ws.getCell(y,x).value=t;if(sp>1)ws.mergeCells(y,x,y,x+sp-1);x+=sp});
-  ws.mergeCells(y-1,1,y,1);ws.getCell(y-1,1).value=null;y++;
-  R.cols.forEach((t,j)=>xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true));y++;
-  if(!R.rows.length){xPut(ws,y,1,{v:'No hubs for this selection',k:'s'},XS.lb);y++}
-  R.rows.forEach(rw=>{rw.forEach((c,j)=>xPut(ws,y,j+1,c,j===0?XS.lb:null));y++});
-  if(R.total){R.total.forEach((c,j)=>xPut(ws,y,j+1,c,XS.lb));y++}
+  hubTable(R,'Hub comparison');
+  if(R.local){y++;sec('LOCAL — Summary, this month vs last month',R.local.summary[0].length);table(R.local.summary);
+    sec('LOCAL — Full month vs Local target',2);table(R.local.target);
+    hubTable(R.local,'LOCAL — Hub comparison');}
   ws.getColumn(1).width=34;for(let j=2;j<=R.cols.length;j++)ws.getColumn(j).width=j<=7?24:13;
   ws.views=[{state:'normal',showGridLines:true}];
   return ws;
@@ -1107,6 +1134,61 @@ function asrAoa(R){
   const g=[s('')];R.groups.forEach(([t,sp])=>{g.push(s(t));for(let j=1;j<sp;j++)g.push(s(''))});
   const sb=[s('')];R.subs.forEach(([t,sp])=>{sb.push(s(t));for(let j=1;j<sp;j++)sb.push(s(''))});
   out.push(g,sb,R.cols.map(s),...R.rows);if(R.total)out.push(R.total);
+  if(R.local){const Q=R.local;out.push([],[s('LOCAL — Summary, this month vs last month')],...Q.summary,[],[s('LOCAL — Full month vs Local target')],...Q.target,[],[s('LOCAL — Hub comparison')]);
+    const g2=[s('')];Q.groups.forEach(([t,sp])=>{g2.push(s(t));for(let j=1;j<sp;j++)g2.push(s(''))});
+    const s2=[s('')];Q.subs.forEach(([t,sp])=>{s2.push(s(t));for(let j=1;j<sp;j++)s2.push(s(''))});
+    out.push(g2,s2,Q.cols.map(s),...Q.rows);if(Q.total)out.push(Q.total)}
+  return out;
+}
+/* ---------- "Issues" sheet for the exported report (same numbers as the Issues tab, with its current settings) ---------- */
+function issReport(){
+  if(!ISS)return null;
+  const A=issCalc(),s=v=>({v:v==null?'':String(v),k:'s'}),n=v=>({v:v||0,k:'n'}),p=(a,b)=>b?{v:a/b,k:'p'}:s('—'),f=F();
+  const nd=ISSV.mode==='nd',U=nd?'Waybills':'Issue records',tot=A.n;
+  const sel=i=>$(i).selectedOptions[0].text;
+  const scope=(f.hub!==''?'Hub: '+sel('fHub'):f.area?'Area: '+f.area:'All hubs')+(f.cust!==''?' · Customer: '+sel('fCust'):'');
+  const info=[[s('Issue file'),s((ISS.file||'')+' — registrations '+ISS.first+' to '+ISS.last+', '+fmt(ISS.w.length)+' records')],
+    [s('Counting'),s(nd?'Not delivered now: waybills whose status in the file is not Signed; each waybill once, with its latest issue as the reason and its Registration Site as the hub':'All issue records: every registration counted')],
+    [s('Dates'),s(ISSV.period==='filter'?'Registration dates '+D.days[f.from]+' to '+D.days[f.to]+' (Period filter)':'Whole file')],
+    [s('Generated'),s(new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))]];
+  const st=k=>A.stat.get(k)||0;
+  const summary=[[s('Metric'),s('Value'),s('Share')],[s(nd?'Not delivered, with an issue':'Issue records'),n(tot),s('')],
+    ...(nd?[[s('COD value'),n(Math.round(A.cod)),s('')]]:[]),
+    [s('Average times registered'),{v:tot?Math.round(A.nSum/tot*10)/10:0,k:'n1'},s('')],
+    ...['To Deliver','Delivering','In Transit','Return Collection'].map(k=>[s('Status now: '+k),n(st(k)),p(st(k),tot)]),
+    ...(A.reasons[0]?[[s('Top reason: '+A.reasons[0][0]),n(A.reasons[0][1].n),p(A.reasons[0][1].n,tot)]]:[])];
+  const reasons={title:'Reasons '+(nd?'shipments are not delivered':'registered'),cols:['Reason (type — detail)','Group',U,'Share','Top hubs'],
+    rows:A.reasons.map(([k,o])=>[s(k),s(ISS_GN[o.g]),n(o.n),p(o.n,tot),s([...o.hubs].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([h,x])=>h+' ('+x+')').join(', '))])};
+  const SG=['To Deliver','Delivering','In Transit','Return Collection'];
+  const hubCols=['Hub','Area',U].concat(...ISS_GN.map(g=>[g,g+' %']),nd?[].concat(...SG.map(k=>[k,k+' %'])):[],['Avg times','Top reason']);
+  const hubs={title:'By hub',cols:hubCols,rows:A.hubs.map(([h,o])=>[s(h),s(issAreaOf(h)),n(o.n)].concat(...o.g.map(x=>[n(x),p(x,o.n)]),nd?[].concat(...SG.map(k=>{const x=o.st.get(k)||0;return[n(x),p(x,o.n)]})):[],[{v:Math.round(o.ns/o.n*10)/10,k:'n1'},s(A.top(o.det)||'')]))};
+  const tg=Array(ISS_GN.length).fill(0);A.hubs.forEach(([,o])=>o.g.forEach((x,i)=>tg[i]+=x));
+  hubs.total=[s('Total'),s(''),n(tot)].concat(...tg.map(x=>[n(x),p(x,tot)]),nd?[].concat(...SG.map(k=>[n(st(k)),p(st(k),tot)])):[],[{v:tot?Math.round(A.nSum/tot*10)/10:0,k:'n1'},s(A.reasons[0]?A.reasons[0][0]:'')]);
+  const custs={title:'Customers with the most '+U.toLowerCase(),cols:['Customer',U,'Share','Top reason'],rows:A.custs.slice(0,50).map(([c,o])=>[s(c),n(o.n),p(o.n,tot),s(A.top(o.det)||'')])};
+  const ops={title:'Couriers who registered the most',cols:['Courier (Operator)','Hub',U,'Phone unreachable %'],rows:A.ops.slice(0,50).map(([c,o])=>[s(c),s(A.top(o.hub)||''),n(o.n),p(o.ph,o.n)])};
+  return{title:[s('Issue Parcels Report'),s(scope)],info,summary,tables:[reasons,hubs,custs,ops]};
+}
+function xIss(wb,R){
+  const ws=wb.addWorksheet('Issues');let y=1;
+  R.title.forEach((c,j)=>xPut(ws,y,j+1,c,XS.org));y++;
+  const IW=7;
+  R.info.forEach(rw=>{xPut(ws,y,1,rw[0],XS.lb);ws.mergeCells(y,2,y,IW);xPut(ws,y,2,rw[1],XS.lb).alignment={horizontal:'center',vertical:'middle',wrapText:true};for(let j=3;j<=IW;j++)xStyle(ws.getCell(y,j),XS.lb);if(String(rw[1].v).length>90)ws.getRow(y).height=34;y++});
+  const sec=(t,span)=>{y++;for(let j=1;j<=span;j++)xStyle(ws.getCell(y,j),XS.org);ws.getCell(y,1).value=t;if(span>1)ws.mergeCells(y,1,y,span);y++};
+  sec('Summary',3);R.summary.forEach((rw,i)=>{rw.forEach((c,j)=>i===0?xPut(ws,y,j+1,c,XS.dk,true):xPut(ws,y,j+1,c,XS.lb));y++});
+  let W=3;
+  for(const T of R.tables){W=Math.max(W,T.cols.length);sec(T.title,T.cols.length);
+    T.cols.forEach((t,j)=>{xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true).alignment={horizontal:'center',vertical:'middle',wrapText:true}});ws.getRow(y).height=30;y++;
+    if(!T.rows.length){xPut(ws,y,1,{v:'No rows for this selection',k:'s'},XS.lb);y++}
+    T.rows.forEach(rw=>{rw.forEach((c,j)=>{const cell=xPut(ws,y,j+1,c,j===0?XS.lb:null);if(c&&c.k==='s'&&j>0&&String(c.v).length>30)cell.alignment={horizontal:'left',vertical:'middle',wrapText:true}});y++});
+    if(T.total){T.total.forEach((c,j)=>xPut(ws,y,j+1,c,XS.lb));y++}}
+  ws.getColumn(1).width=46;ws.getColumn(2).width=22;for(let j=3;j<=W;j++)ws.getColumn(j).width=14;ws.getColumn(5).width=Math.max(14,ws.getColumn(5).width||0);
+  ws.views=[{state:'normal',showGridLines:true}];
+  return ws;
+}
+function issAoa(R){
+  const s=v=>({v,k:'s'}),out=[R.title];R.info.forEach(r=>out.push(r));
+  out.push([],[s('Summary')],...R.summary);
+  for(const T of R.tables){out.push([],[s(T.title)],T.cols.map(s),...T.rows);if(T.total)out.push(T.total)}
   return out;
 }
 /* ---------- "vs Last month" sheet for the exported report (same numbers as the vs Last month view and cards) ---------- */
@@ -1200,6 +1282,7 @@ async function hubXlsxStyled(M,L,head,body,base){
   xList(wb,'Customers',cu.h,cu.r);xList(wb,'Couriers',co.h,co.r);
   const AR=asrReport();if(AR)xAsr(wb,AR);
   const CR=cmpReport();if(CR)xCmp(wb,CR);
+  const IR=issReport();if(IR)xIss(wb,IR);
   const th=head.map(h=>({v:h,k:'s'})),tr=body.map(r=>r.map((v,j)=>j===0?{v,k:'s'}:v==null?null:{v,k:L.C[j-1][3]==='n'?'n':L.C[j-1][3]==='g'?'g':'p'}));
   xList(wb,'Table',th,tr);
   const buf=await wb.xlsx.writeBuffer();
@@ -1217,6 +1300,7 @@ async function hubExport(kind,L,head,body,f,day){
     XL.utils.book_append_sheet(wb,sh(M.cour,[36,14,12,13,12,13,12,15,16,16,12,18]),'Couriers');
     {const AR=asrReport();if(AR)XL.utils.book_append_sheet(wb,sh(asrAoa(AR),[34].concat(Array(24).fill(14))),'ASR% Bonus')}
     {const CR=cmpReport();if(CR)XL.utils.book_append_sheet(wb,sh(cmpAoa(CR),[34,24,24,24,24,24].concat(Array(18).fill(14))),'vs Last month')}
+    {const IR=issReport();if(IR)XL.utils.book_append_sheet(wb,sh(issAoa(IR),[46,22].concat(Array(24).fill(14))),'Issues')}
     XL.utils.book_append_sheet(wb,tableWs(L,head,body),'Table');
     XL.writeFile(wb,base+'.xlsx');
   }else{
@@ -1227,6 +1311,7 @@ async function hubExport(kind,L,head,body,f,day){
     lines.push('');lines.push(qv('Courier Performance'));M.cour.forEach(r=>lines.push(r.map(cellCsv).join(',')));
     {const AR=asrReport();if(AR){lines.push('');lines.push(qv('ASR% Bonus'));asrAoa(AR).forEach(r=>lines.push(r.map(cellCsv).join(',')))}}
     {const CR=cmpReport();if(CR){lines.push('');lines.push(qv('vs Last month'));cmpAoa(CR).forEach(r=>lines.push(r.map(cellCsv).join(',')))}}
+    {const IR=issReport();if(IR){lines.push('');lines.push(qv('Issues'));issAoa(IR).forEach(r=>lines.push(r.map(cellCsv).join(',')))}}
     lines.push('');lines.push(qv('Table data ('+(DIMS[L.dim]||'Hub')+' / '+VIEWS[L.view]+')'));tableLines(L,head,body).forEach(x=>lines.push(x));
     dlCsv(lines,base+'.csv');
   }
@@ -2007,7 +2092,7 @@ function cmpRanges(){
 function cmpStrip(f){
   const el=$('cmp');if(!el)return;
   const R=cmpRanges();
-  if(!R||S.dim==='asr'){el.hidden=true;return}
+  if(!R||S.dim==='asr'||S.dim==='iss'){el.hidden=true;return}
   el.hidden=false;
   const one=r=>r?([...agg(D.A,{...f,from:r[0],to:r[1]},()=>'t').values()][0]||Z()):null;
   const P=one(R.p),PF=R.both?one(R.pFull):null,C=one(R.c);
@@ -2045,6 +2130,142 @@ function cmpTable(f,DM,kf,tfor){
   if(DM==='hub'||DM==='area'){C.push(['g_tp','vs Target '+S1+' (pp)',o=>gap(o.p,R.pm),'g']);if(B)C.push(['g_tf','vs Target '+F1+' (pp)',o=>gap(o.pf,R.pm),'g']);C.push(['g_tc','vs Target '+lc+' (pp)',o=>gap(o.c,R.cm),'g'])}
   return{C,rows:list.filter(o=>o.p.del+o.p.col+o.pf.del+o.pf.col+o.c.del+o.c.col>0),R};
 }
+/* ---------- Issue parcels tab: reads the BL-Issue Parcel Entry Search export in the browser (it never goes to the Google Sheet) ----------
+   The file is grouped into compact columns and kept in this browser (IndexedDB). "Share with the team" makes issues.dat,
+   encrypted with the dashboard password like archive.dat: upload it next to index.html and everyone who signs in sees it. */
+const ISS_FILE='issues.dat',ISS_DONE=/^(signed|abnormal signed)$/i;
+let ISS=null,ISS_INFO={state:'none'};
+const ISSV={mode:'nd',period:'filter'};
+const ISS_TYPES=[['Phone unreachable',/phone cannot be reached/i],['Rejected',/rejected/i],['Rescheduled',/rescheduled/i],['Wrong sorting',/wrong sorting/i],['Change address',/change address/i]];
+const issGroup=t=>{for(let i=0;i<ISS_TYPES.length;i++)if(ISS_TYPES[i][1].test(t))return i;return ISS_TYPES.length};
+const ISS_GN=ISS_TYPES.map(x=>x[0]).concat('Other');
+function issTime(v){                       /* -> 'yyyy-mm-dd hh:mm:ss' */
+  if(v==null||v==='')return'';
+  if(typeof v==='number'&&window.XLSX&&XLSX.SSF){const p=XLSX.SSF.parse_date_code(v);if(p){const z=n=>String(n).padStart(2,'0');return`${p.y}-${z(p.m)}-${z(p.d)} ${z(p.H)}:${z(p.M)}:${z(Math.floor(p.S))}`}}
+  const s=String(v).trim();let m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  const z=n=>String(n||0).padStart(2,'0');
+  if(m)return`${m[1]}-${z(m[2])}-${z(m[3])} ${z(m[4])}:${z(m[5])}:${z(m[6])}`;
+  m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m){let d=+m[1],mo=+m[2];if(mo>12){const x=d;d=mo;mo=x}return`${m[3]}-${z(mo)}-${z(d)} ${z(m[4])}:${z(m[5])}:${z(m[6])}`}
+  return'';
+}
+function issParse(aoa,name){
+  const nrm=v=>String(v==null?'':v).trim().toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  let hr=-1;for(let i=0;i<Math.min(aoa.length,8);i++)if(aoa[i].some(c=>/^waybill no/.test(nrm(c)))){hr=i;break}
+  if(hr<0)throw new Error('This is not the Issue Parcel Entry Search export (no “Waybill No.” column).');
+  const H=aoa[hr].map(nrm),col=(...n)=>{for(const x of n){const i=H.indexOf(x);if(i>=0)return i}return -1};
+  const I={w:col('waybill no'),c:col('customer'),t:col('issue parcel type'),de:col('issue parcel detail'),h:col('registration site'),sc:col('site of last scan'),o:col('operator'),rt:col('registration time'),s:col('waybill status'),r:col('return status'),n:col('the n times issue parcel'),cod:col('cod')};
+  if(I.t<0||I.h<0||I.s<0)throw new Error('The file needs the columns Issue Parcel Type, Registration Site and Waybill Status.');
+  const dict={},mk=k=>{dict[k]=[];const m=new Map();return v=>{v=String(v==null?'':v).trim()||'(blank)';let i=m.get(v);if(i==null){i=dict[k].length;dict[k].push(v);m.set(v,i)}return i}};
+  const fh=mk('hub'),fc=mk('cust'),ft=mk('type'),fd=mk('det'),fo=mk('op'),fs=mk('st'),fr=mk('ret'),fy=mk('day');
+  const o={w:[],d:[],h:[],c:[],t:[],de:[],op:[],s:[],r:[],n:[],cod:[],tm:[]};
+  for(let i=hr+1;i<aoa.length;i++){const x=aoa[i],w=String(x[I.w]==null?'':x[I.w]).trim();if(!w)continue;
+    const tm=issTime(x[I.rt]);o.w.push(w);o.tm.push(tm);o.d.push(fy(tm?tm.slice(0,10):'(blank)'));o.h.push(fh(x[I.h]));o.c.push(fc(I.c>=0?x[I.c]:''));o.t.push(ft(x[I.t]));
+    o.de.push(fd(I.de>=0?x[I.de]:''));o.op.push(fo(I.o>=0?x[I.o]:''));o.s.push(fs(x[I.s]));o.r.push(fr(I.r>=0?x[I.r]:''));
+    o.n.push(I.n>=0?(+x[I.n]||1):1);o.cod.push(I.cod>=0?(+String(x[I.cod]).replace(/,/g,'')||0):0)}
+  if(!o.w.length)throw new Error('No rows found in the file.');
+  /* latest issue of each waybill = its current reason */
+  const best=new Map();o.w.forEach((w,i)=>{const b=best.get(w);if(b==null||o.tm[i]>o.tm[b])best.set(w,i)});
+  const L=new Array(o.w.length).fill(0);for(const i of best.values())L[i]=1;
+  const ds=dict.day.filter(d=>d!=='(blank)').sort();
+  return Object.assign({v:1,at:Date.now(),file:name,first:ds[0]||'',last:ds[ds.length-1]||'',dict,L},o);
+}
+async function issFromFile(file){
+  if(!await loadXL())throw new Error('The Excel reader (SheetJS) could not be loaded. Check the internet connection and try again.');
+  const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array',dense:true});
+  const ws=wb.Sheets[wb.SheetNames[0]],aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  return issParse(aoa,file.name);
+}
+async function issLoad(pass){
+  let site=null,local=null;
+  try{if(pass){const r=await fetch(ISS_FILE+'?v='+Date.now(),{cache:'no-store'});if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(new TextDecoder().decode(u.slice(0,ARCH_MAGIC.length))===ARCH_MAGIC)site=await archDecrypt(u,pass)}}}catch(e){ISS_INFO={state:'err',msg:String(e.message||e)}}
+  try{local=await idbGet('issues')}catch(e){}
+  const pick=site&&local?(site.at>=local.at?site:local):site||local;
+  if(pick){ISS=pick;ISS_INFO={state:'ok',from:pick===site?'site':'browser'}}
+  return ISS;
+}
+function issAreaOf(h){const k=nk(h),i=D.hubs.indexOf(h);return(TG.hubMap&&TG.hubMap[k])||(i>=0?D.hubArea[i]:'')||(typeof ASR_AREA!=='undefined'&&ASR_AREA[k])||'Unassigned'}
+/* rows of the current selection */
+function issSel(){
+  const X=ISS,f=F(),dh=X.dict.hub,dc=X.dict.cust,ds=X.dict.st,dy=X.dict.day;
+  const hubN=f.hub!==''?D.hubs[+f.hub]:null,custN=f.cust!==''?D.customers[+f.cust]:null;
+  const from=ISSV.period==='filter'?D.days[f.from]:null,to=ISSV.period==='filter'?D.days[f.to]:null;
+  const areaC=new Map(),out=[];
+  for(let i=0;i<X.w.length;i++){
+    if(ISSV.mode==='nd'&&(!X.L[i]||ISS_DONE.test(ds[X.s[i]])))continue;
+    if(from){const d=dy[X.d[i]];if(d<from||d>to)continue}
+    const h=dh[X.h[i]];if(hubN&&h!==hubN)continue;
+    if(f.area){let a=areaC.get(h);if(a==null){a=issAreaOf(h);areaC.set(h,a)}if(a!==f.area)continue}
+    if(custN&&dc[X.c[i]]!==custN)continue;
+    out.push(i);
+  }
+  return out;
+}
+function issCalc(){
+  const X=ISS,sel=issSel(),D_=X.dict,G=ISS_GN.length;
+  const reasons=new Map(),hubs=new Map(),custs=new Map(),ops=new Map(),stat=new Map();let nSum=0,cod=0;
+  const bump=(m,k,init)=>{let o=m.get(k);if(!o){o=init();m.set(k,o)}return o};
+  for(const i of sel){
+    const ty=D_.type[X.t[i]],de=D_.det[X.de[i]],g=issGroup(ty),h=D_.hub[X.h[i]],st=D_.st[X.s[i]],rk=ty+(de&&de!=='(blank)'?' — '+de:'');
+    nSum+=X.n[i];cod+=X.cod[i];stat.set(st,(stat.get(st)||0)+1);
+    const r=bump(reasons,rk,()=>({n:0,g,hubs:new Map()}));r.n++;r.hubs.set(h,(r.hubs.get(h)||0)+1);
+    const o=bump(hubs,h,()=>({n:0,g:new Array(G).fill(0),st:new Map(),ns:0,det:new Map()}));o.n++;o.g[g]++;o.ns+=X.n[i];o.st.set(st,(o.st.get(st)||0)+1);o.det.set(rk,(o.det.get(rk)||0)+1);
+    const c=bump(custs,D_.cust[X.c[i]],()=>({n:0,det:new Map()}));c.n++;c.det.set(rk,(c.det.get(rk)||0)+1);
+    const p=bump(ops,D_.op[X.op[i]],()=>({n:0,ph:0,hub:new Map()}));p.n++;if(g===0)p.ph++;p.hub.set(h,(p.hub.get(h)||0)+1);
+  }
+  const top=m=>{let b=null,v=-1;for(const[k,x]of m)if(x>v){v=x;b=k}return b};
+  return{sel,n:sel.length,nSum,cod,stat,reasons:[...reasons].sort((a,b)=>b[1].n-a[1].n),hubs:[...hubs].sort((a,b)=>b[1].n-a[1].n),custs:[...custs].sort((a,b)=>b[1].n-a[1].n),ops:[...ops].sort((a,b)=>b[1].n-a[1].n),top};
+}
+function renderIss(){
+  const box=$('iss');
+  const head=`<div class="ihead"><div class="seg" id="issMode"><button data-m="nd" class="${ISSV.mode==='nd'?'on':''}">Not delivered now</button><button data-m="all" class="${ISSV.mode==='all'?'on':''}">All issue records</button></div>
+  <div class="seg" id="issPer"><button data-p="filter" class="${ISSV.period==='filter'?'on':''}">Period filter</button><button data-p="file" class="${ISSV.period==='file'?'on':''}">Whole file</button></div>
+  <span class="grow"></span><button type="button" class="upbtn alt" id="issLoadBtn">Load issue file…</button>${ISS?'<button type="button" class="upbtn alt" id="issCsv">Download waybill list</button><button type="button" class="upbtn alt" id="issShare">Share with the team</button>':''}<input type="file" id="issFile" accept=".xlsx,.xls,.csv" hidden></div>`;
+  if(!ISS){box.innerHTML=head+`<div class="warnbox">No issue file yet. Export <b>BL-Issue Parcel Entry Search</b> and press <b>Load issue file…</b>. The file is read here in the browser and is not uploaded to the Google Sheet.</div>`;issWire();return}
+  const A=issCalc(),U=ISSV.mode==='nd'?'waybills':'issue records',pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
+  const g=[...ISS_GN],tot=A.n||0;
+  const info=`<p class="cap">Issue file <b>${esc(ISS.file||'')}</b>: registrations ${esc(ISS.first)} to ${esc(ISS.last)}, ${fmt(ISS.w.length)} records, loaded ${esc(fdt(ISS.at))}${ISS_INFO.from==='site'?' (shared file)':' (this browser)'}. ${ISSV.mode==='nd'?'“Not delivered now” = waybills whose Waybill Status in the file is not Signed; each waybill counted once, with its latest issue as the reason and its Registration Site as the hub.':'Every issue registration is counted.'} ${ISSV.period==='filter'?'Registration dates follow the Period filter.':'All dates in the file.'} Area, Hub and Customer filters apply. Click a hub to filter on it.</p>`;
+  const st=k=>A.stat.get(k)||0,topR=A.reasons[0];
+  const cards=`<div class="acards"><div class="acard main"><h3>${ISSV.mode==='nd'?'Not delivered, with an issue':'Issue records'}</h3><div class="big">${fmt(tot)}</div><div class="row"><span>${ISSV.mode==='nd'?'COD value':'Waybills'}</span><b>${ISSV.mode==='nd'?fmt(Math.round(A.cod)):fmt(new Set(A.sel.map(i=>ISS.w[i])).size)}</b></div></div>
+  <div class="acard"><h3>Top reason</h3><div class="big" style="font-size:16px">${topR?esc(topR[0]):'—'}</div><div class="row"><span>Share</span><b>${topR?pc(topR[1].n,tot):'—'}</b></div></div>
+  <div class="acard"><h3>Status now</h3>${['To Deliver','Delivering','In Transit','Return Collection'].map(k=>`<div class="row"><span>${k}</span><b>${fmt(st(k))} · ${pc(st(k),tot)}</b></div>`).join('')}</div>
+  <div class="acard"><h3>Attempts with an issue</h3><div class="big">${tot?(A.nSum/tot).toFixed(1):'—'}</div><div class="row"><span>average times registered</span><b></b></div></div></div>`;
+  const rs=A.reasons.slice(0,25).map(([k,o])=>{const th=[...o.hubs].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([h,n])=>`${esc(h)} (${fmt(n)})`).join(', ');return`<tr><td class="name" title="${esc(k)}">${esc(k)}</td><td>${esc(ISS_GN[o.g])}</td><td class="n">${fmt(o.n)}</td><td class="n"><span class="ibar" style="--w:${tot?Math.round(o.n/A.reasons[0][1].n*100):0}"></span>${pc(o.n,tot)}</td><td class="name sm">${th}</td></tr>`}).join('');
+  const rt=`<h3 class="ih">Reasons ${ISSV.mode==='nd'?'shipments are not delivered':'registered'} (top 25)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Reason (type — detail)</th><th>Group</th><th>${U}</th><th>Share</th><th class="l">Top hubs</th></tr></thead><tbody>${rs||'<tr><td colspan="5">No rows for this selection.</td></tr>'}</tbody></table></div>`;
+  const hs=A.hubs.map(([h,o])=>{const td=A.top(o.det);return`<tr><td class="name"><a href="#" class="ihub" data-h="${esc(h)}">${esc(h)}</a></td><td>${esc(issAreaOf(h))}</td><td class="n"><b>${fmt(o.n)}</b></td>${o.g.map(x=>`<td class="n">${x?fmt(x)+'<small>'+pc(x,o.n)+'</small>':'—'}</td>`).join('')}${ISSV.mode==='nd'?['To Deliver','Delivering','In Transit','Return Collection'].map(k=>{const x=o.st.get(k)||0;return`<td class="n">${x?fmt(x)+'<small>'+pc(x,o.n)+'</small>':'—'}</td>`}).join(''):''}<td class="n">${(o.ns/o.n).toFixed(1)}</td><td class="name sm" title="${esc(td||'')}">${esc(td||'')}</td></tr>`}).join('');
+  const ht=`<h3 class="ih">By hub</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Hub</th><th>Area</th><th>${U}</th>${g.map(x=>`<th>${x}</th>`).join('')}${ISSV.mode==='nd'?'<th>To Deliver</th><th>Delivering</th><th>In Transit</th><th>Return Collection</th>':''}<th>Avg times</th><th class="l">Top reason</th></tr></thead><tbody>${hs||'<tr><td colspan="14">No rows for this selection.</td></tr>'}</tbody></table></div>`;
+  const cs=A.custs.slice(0,20).map(([c,o])=>`<tr><td class="name">${esc(c)}</td><td class="n">${fmt(o.n)}</td><td class="n">${pc(o.n,tot)}</td><td class="name sm">${esc(A.top(o.det)||'')}</td></tr>`).join('');
+  const os=A.ops.slice(0,20).map(([p,o])=>`<tr><td class="name">${esc(p)}</td><td>${esc(A.top(o.hub)||'')}</td><td class="n">${fmt(o.n)}</td><td class="n">${pc(o.ph,o.n)}</td></tr>`).join('');
+  const two=`<div class="i2"><div><h3 class="ih">Customers with the most ${U} (top 20)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Customer</th><th>${U}</th><th>Share</th><th class="l">Top reason</th></tr></thead><tbody>${cs}</tbody></table></div></div>
+  <div><h3 class="ih">Couriers who registered the most (top 20)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Courier (Operator)</th><th>Hub</th><th>${U}</th><th>Phone unreachable</th></tr></thead><tbody>${os}</tbody></table></div></div></div>`;
+  box.innerHTML=head+info+cards+rt+ht+two;issWire();
+}
+function issWire(){
+  $('issMode').onclick=e=>{const m=e.target.dataset.m;if(m){ISSV.mode=m;renderIss()}};
+  $('issPer').onclick=e=>{const p=e.target.dataset.p;if(p){ISSV.period=p;renderIss()}};
+  $('issLoadBtn').onclick=()=>$('issFile').click();
+  $('issFile').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const b=$('issLoadBtn');b.disabled=true;b.textContent='Reading the file …';
+    try{const o=await issFromFile(fl);ISS=o;ISS_INFO={state:'ok',from:'browser'};await idbSet('issues',o);say('Issue file loaded: '+fmt(o.w.length)+' records ('+o.first+' to '+o.last+'). It is kept in this browser; press “Share with the team” to make issues.dat for GitHub.');renderIss()}
+    catch(err){say('Issue file: '+(err.message||err),1);b.disabled=false;b.textContent='Load issue file…'}};
+  const sh=$('issShare');if(sh)sh.onclick=async()=>{const pass=ssGet('dash-pass');if(!pass||META.demo){say('Sign in first: the shared file is locked with the dashboard password.',1);return}
+    sh.disabled=true;try{const u=await archEncrypt(ISS,pass);saveBlob(new Blob([u],{type:'application/octet-stream'}),ISS_FILE);say('issues.dat created ('+(u.length/1048576).toFixed(1)+' MB). Upload it to GitHub next to index.html; everyone who signs in then sees this issue file.')}catch(err){say('Could not create issues.dat: '+(err.message||err),1)}finally{sh.disabled=false}};
+  const cv=$('issCsv');if(cv)cv.onclick=()=>{const X=ISS,Dd=X.dict,sel=issSel(),q=v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    const lines=[['Waybill No.','Registration time','Hub (Registration Site)','Area','Customer','Issue type','Issue detail','Times registered','Courier (Operator)','Waybill Status','Return Status','COD'].join(',')];
+    for(const i of sel)lines.push([X.w[i],X.tm[i],Dd.hub[X.h[i]],issAreaOf(Dd.hub[X.h[i]]),Dd.cust[X.c[i]],Dd.type[X.t[i]],Dd.det[X.de[i]]==='(blank)'?'':Dd.det[X.de[i]],X.n[i],Dd.op[X.op[i]],Dd.st[X.s[i]],Dd.ret[X.r[i]]==='(blank)'?'':Dd.ret[X.r[i]],X.cod[i]].map(q).join(','));
+    saveBlob(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),'issue-parcels-'+(ISSV.mode==='nd'?'not-delivered':'all')+'.csv');say('Waybill list downloaded ('+fmt(sel.length)+' rows).')};
+  $('iss').querySelectorAll('a.ihub').forEach(a=>a.onclick=e=>{e.preventDefault();const i=D.hubs.indexOf(a.dataset.h);if(i<0){say('That hub is not in the delivery data, so it cannot be set as a filter.',1);return}const ar=D.hubArea[i];if($('fArea').value&&$('fArea').value!==ar){$('fArea').value='';fillHubs()}$('fHub').value=String(i);render()});
+}
+function issToggle(){
+  const on=S.dim==='iss',w=$('thead').closest('.wrap');
+  $('iss').hidden=!on;$('charts').hidden=on;
+  if(!on)return;
+  w.hidden=true;$('views').hidden=true;$('q').hidden=true;$('asr').hidden=true;$('more').hidden=true;
+  const c=$('cmp');if(c)c.hidden=true;
+  $('note').textContent='Issue parcels come from the BL-Issue Parcel Entry Search export, loaded here in the browser (not from the Google Sheet).';
+  renderIss();
+}
+
+issLoad('').then(()=>{if(S.dim==='iss')renderIss()});
 /* ---------- Google Sheet (Apps Script) connection, login, last-update indicator ---------- */
 const fdt=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function asof(){
@@ -2213,6 +2434,7 @@ async function loadFromApi(opt){
     const snap=opt.keep&&!META.demo?snapFilters():null;
     TG=r.targets||{hubs:{},areas:{},total:null,nh:0,na:0};
     if(!ARCH||!opt.silent)await archLoad(opt.pass||ssGet('dash-pass')||'');
+    if(!opt.silent||ISS_INFO.from!=='site')await issLoad(opt.pass||ssGet('dash-pass')||'');
     LIVE=r.data;D=withArchive(LIVE);
     META={demo:false,src:'api',name:'Google Sheet',at:Date.now(),updatedAt:meta.updatedAt};
     if(j&&j.cube&&j.wparts)loadWaybills(j.wparts,opt.pass||ssGet('dash-pass')||'',D,String(j.updatedAt||''));
