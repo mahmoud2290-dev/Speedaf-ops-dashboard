@@ -152,7 +152,11 @@ td.pt{font-variant-numeric:tabular-nums;color:var(--mut)}
 #iss .ibar{display:inline-block;height:8px;width:calc(var(--w) * .6px);background:var(--acc);border-radius:4px;margin-right:6px;vertical-align:middle;opacity:.75}
 #iss .i2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
 #iss .warnbox{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
-#iss .it td.name{white-space:normal;max-width:none;overflow:visible;text-overflow:clip;min-width:200px}#iss a.ihub{color:var(--acc);font-weight:600;text-decoration:none}#iss a.ihub:hover{text-decoration:underline}
+#iss .it td.name{white-space:normal;max-width:none;overflow:visible;text-overflow:clip;min-width:200px}#iss tr.ity{cursor:pointer}#iss tr.ity td{font-weight:700;background:color-mix(in srgb,var(--acc) 7%,transparent)}#iss tr.ity:hover td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#iss .itg{font:inherit;border:0;background:transparent;color:var(--acc);cursor:pointer;width:22px;padding:0;margin-right:4px}#iss .idc{display:inline;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:6px}
+#iss tr.idt td.name{padding-left:38px;color:var(--ink);font-weight:400}#iss tr.idt td{font-size:13px}
+#iss .ihrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}#iss .ihrow .ih{margin:0}
+#iss a.ihub{color:var(--acc);font-weight:600;text-decoration:none}#iss a.ihub:hover{text-decoration:underline}
 .filters .dhid{display:none}
 .per{position:relative;display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
 .perbtn{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;min-width:210px;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left}
@@ -307,6 +311,7 @@ html.drOpen{overflow:hidden}
 <label>Area<select id="fArea" fdprocessedid="grxl6n"><option value="">All</option><option value="0">0</option><option value="Area 01">Area 01</option><option value="Area 02">Area 02</option><option value="Area 03">Area 03</option><option value="Area 04">Area 04</option><option value="Area 05">Area 05</option><option value="Area 06">Area 06</option><option value="Area 07">Area 07</option><option value="Area 08">Area 08</option><option value="Area 09">Area 09</option><option value="Area 10">Area 10</option><option value="Area 12">Area 12</option></select></label>
 <label>Hub<select id="fHub" fdprocessedid="fl3466"><option value="">All</option><option value="0">AinShams-F</option><option value="16">Downtown2-F</option><option value="42">Mokattam-F</option><option value="45">Nasr City-F</option><option value="46">New Cairo-F</option><option value="54">Shorouk-F</option><option value="62">Zayton-F</option></select></label>
 <label>Ship Mode<select id="fShip" fdprocessedid="r6v0h"><option value="">All</option><option value="0">Local</option><option value="1">Fulfillment Delivery</option></select></label>
+<label>Courier<select id="fCour"></select></label>
 <label>Customer<select id="fCust" fdprocessedid="cstaof"><option value="">All</option><option value="0">#ONE</option><option value="1">(blank)</option><option value="2">2 Direction</option><option value="3">2 way</option><option value="4">24 Offers</option><option value="5">3 packages</option><option value="6">3A Store</option><option value="7">7agat BanaT</option><option value="8">90 VIRAL</option><option value="9">A&amp;H</option><option value="10">A&amp;Y Fashion</option><option value="11">A.T</option><option value="12">A.T Brand</option><option value="13">A2</option><option value="14">A2M</option><option value="15">ABO ZAID EGYPT</option><option value="16">AEVRO</option><option value="17">AHMED AD</option><option value="18">AK Brand</option><option value="19">AL Tawfiqia</option><option value="20">AL WAKEEL</option><option value="21">ALBA PHARMA</option><option value="22">ALMUTAWAKIL</option><option value="23">AMER COFFEE</option><option value="24">ARA CLOTHES</option><option value="25">ARTAYA</option><option value="26">AS SHOOP</option><option value="27">ASIA STORE</option><option value="28">AUTO CAR CONCILIATION</option><option value="29">Abayata ElSoltana</option><option value="30">Abderhman elkalig</option><option value="31">Abodeef.com</option><option value="32">Abtakarat Bazil</option><option value="33">Ahmed Faloca</option><option value="34">Al Amin</option><option value="35">Al Beit Beitak</option><option value="36">Al WESAM</option><option value="37">Al mostafa group</option><option value="38">Alenza Pharma</option><option value="39">Alhamd</option><option value="40">Alma Egypt</option><option value="41">Almasa Foods</option><option value="42">Alrehany Store</option><option value="43">Alto Scarpa</option><option value="44">Altra store</option><option value="45">Amoura Glow</option><option value="46">Argento</option><option value="47">Arowr Almahla</option><option value="48">Art Store</option><option value="49">Art Zone</option><option value="50">Aurora</option><option value="51">Ayaa Store</option><option value="52">Aysel hijab</option><option value="53">Azaa gassar</option><option value="54">B asal</option><option value="55">BANANNA</option><option value="56">BBRUNH</option><option value="57">BIJOUX BOUTIQUE</option><option value="58">BLAACK</option><option value="59">BOOKBEE</option><option value="60">BOXER</option><option value="61">BR STOCK</option><option value="62">BSM</option><option value="63">BWS GROUP</option><option value="64">BWS GROUP 2</option><option value="65">Baby Hous</option><option value="66">Bakhit</option><option value="67">Bananna 2</option><option value="68">Barbie N&amp;S</option><option value="69">Basant  store</option><option value="70">Basant store</option><option value="71">Batool Naturals</option><option value="72">Batoott Store</option><option value="73">Bayern Natûrlich</option><option value="74">Bazar store - Mohamed</option><option value="75">Be Princess</option><option value="76">Be-Thour</option><option value="77">Beet Elhana</option><option value="78">Bekia shop</option><option value="79">Best for eve</option><option value="80">Biba Vibe</option><option value="81">Bid Muscle</option><option value="82">Big Khalaf</option><option value="83">Bigo Store</option><option value="84">Biotics Laboratories</option><option value="85">Bisan Store</option><option value="86">Black Shark</option><option value="87">Blessing Mart</option><option value="88">Blue store</option><option value="89">Bo store</option><option value="90">Bokrashop</option><option value="91">Bon Al Husseiny</option><option value="92">Bonay</option><option value="93">Botanika glow</option><option value="94">Brand Musk for veiled women's</option><option value="95">Brand store</option><option value="96">Brand store "Ibrahim Sayed "</option><option value="97">Brandy EGY</option><option value="98">Brilliance Pharmacutical</option><option value="99">Brown Hills</option><option value="100">Buy Backet</option><option value="101">By bas</option><option value="102">C.Y GROUP</option><option value="103">CAIRO STORE</option><option value="104">CHAPEAU</option><option value="105">CHT</option><option value="106">CLICK</option><option value="107">COCO LAND</option><option value="108">COTOMIX</option><option value="109">Canto Market</option><option value="110">Caramella Fashion</option><option value="111">Cezma</option><option value="112">Cezma EG</option><option value="113">Charming Cosmetics</option><option value="114">Cheetah</option><option value="115">Chic Angel</option><option value="116">Coco4happiness</option><option value="117">Collection</option><option value="118">Cu style</option><option value="119">DARKOVIDA</option><option value="120">DFC</option><option value="121">DM</option><option value="122">DOTT</option><option value="123">Dahab Store-Heba Sabet</option><option value="124">Dalal lingerie</option><option value="125">Dar Al Rahma</option><option value="126">Dar Irshad</option><option value="127">Dawaa</option><option value="128">Day Z Egypt</option><option value="129">Denora</option><option value="130">Dethar Store</option><option value="131">Diamond 009</option><option value="132">Diamond stooore</option><option value="133">Dija</option><option value="134">Dobby store</option><option value="135">Doctor Ashraf Elhassan</option><option value="136">Dokan 3zoz</option><option value="137">Dokan K &amp; N</option><option value="138">Done</option><option value="139">Donia cosmetic</option><option value="140">Donia cosmetic 2</option><option value="141">Dopaless</option><option value="142">Double Effect</option><option value="143">Dr. Salem Store</option><option value="144">Dr.Gold</option><option value="145">Dream Ex</option><option value="146">Dream Shop</option><option value="147">Dream shoping</option><option value="148">Dreams store</option><option value="149">Dreamtech</option><option value="150">Due eg</option><option value="151">E.M Medical</option><option value="152">EG elnegm</option><option value="153">EL prince</option><option value="154">ELSHIMAA HIJAB</option><option value="155">ENK Fashion</option><option value="156">EVERYTHING</option><option value="157">EZZ NATURAL</option><option value="158">Eagle</option><option value="159">Ebdaa NurseryBooksأبداع للكتب</option><option value="160">Edaa Store</option><option value="161">Eg Supplements</option><option value="162">Egypt socks</option><option value="163">El Pasha</option><option value="164">El Sahm El Sultani</option><option value="165">El Sayaad</option><option value="166">El doctor optics</option><option value="167">El farouk electronics</option><option value="168">El general</option><option value="169">ElPharaohs</option><option value="170">Elle Glams</option><option value="171">Elmatgar</option><option value="172">Elnakheel Tex</option><option value="173">Elnegma store</option><option value="174">Elnorag</option><option value="175">Elnorage Store 2</option><option value="176">Elshemy</option><option value="177">Elshenawy</option><option value="178">Elshrkawy</option><option value="179">Eltsabeh brand</option><option value="180">Elva</option><option value="181">Elysian</option><option value="182">Enty Ela7la</option><option value="183">Eshraqa book</option><option value="184">Esraa's gallery</option><option value="185">Essam Asal Company</option><option value="186">Extra Plus</option><option value="187">F.M</option><option value="188">F.turboscar</option><option value="189">FEELINGS PHARMA</option><option value="190">FLOWERS</option><option value="191">FOX KAGWAL</option><option value="192">FRAME VIBE VIP</option><option value="193">Farida</option><option value="194">Fashionista Style Enas</option><option value="195">Fatma Store</option><option value="196">Fatma Store " Fatma Ali "</option><option value="197">Faydety Insurance</option><option value="198">Flafelo</option><option value="199">Fly&amp;buy</option><option value="200">Flyer</option><option value="201">Frawla sweets</option><option value="202">G- Marketing 2</option><option value="203">GARKO</option><option value="204">GH Hope</option><option value="205">GHARIBOU</option><option value="206">GLORY SHOP</option><option value="207">GO Stylish</option><option value="208">GO wide EX</option><option value="209">GOLD WITE</option><option value="210">GS SPORTSWEAR</option><option value="211">GT-Market</option><option value="212">Galaria M</option><option value="213">Gammal afflite</option><option value="214">Gawad Store</option><option value="215">Gear Cruz</option><option value="216">Gemini</option><option value="217">Gerachic</option><option value="218">Gift Shop</option><option value="219">Gifts Shop</option><option value="220">Gigi design</option><option value="221">Glasses</option><option value="222">Global technology</option><option value="223">GoGo factory</option><option value="224">Golden store</option><option value="225">Gomla filter</option><option value="226">Good Night</option><option value="227">Goolink</option><option value="228">H&amp;H</option><option value="229">H&amp;N</option><option value="230">H.M</option><option value="231">H2H</option><option value="232">H2medical trading</option><option value="233">HARES</option><option value="234">HP Sport</option><option value="235">Habar Vape Stire</option><option value="236">Hadya Store</option><option value="237">Hamada Supplements</option><option value="238">Hamam Al Attar</option><option value="239">Hamoza store</option><option value="240">Havo trade هافو تريد</option><option value="241">Hayaa Clothing Brand</option><option value="242">Hekaya Scarf</option><option value="243">HellVape</option><option value="244">Henna night dresses.</option><option value="245">Hm Cars</option><option value="246">Hm store</option><option value="247">Holder-Vendoor</option><option value="248">Hook Gear</option><option value="249">Hot lips</option><option value="250">IMPORTER STORE</option><option value="251">IRIS studios</option><option value="252">IRSHAD</option><option value="253">Infinity mall</option><option value="254">Insight Cover</option><option value="255">JANA BRAND</option><option value="256">JO</option><option value="257">JOX shoes</option><option value="258">JUKA</option><option value="259">Jassar Shoes-جسار ستور</option><option value="260">Joan Store</option><option value="261">Joe's parrot</option><option value="262">Joker store</option><option value="263">Joon</option><option value="264">Joy CO</option><option value="265">Jozour Oil</option><option value="266">Just Doll</option><option value="267">KARIMM</option><option value="268">KGM spare parts</option><option value="269">KH Store</option><option value="270">KM Company</option><option value="271">KOTOB</option><option value="272">KZA MIZA</option><option value="273">Kandel For Shoes</option><option value="274">Kangs World Egypt</option><option value="275">Kayan Online Store</option><option value="276">Kenz tex</option><option value="277">Keswa - mahmoud ali</option><option value="278">King Store</option><option value="279">Kingdom of beauty</option><option value="280">KolHaga</option><option value="281">LALA DAN</option><option value="282">LAZAR</option><option value="283">LECH-SHOP</option><option value="284">LOLO STORE-Hasan Nasser</option><option value="285">La perle for accessories</option><option value="286">Larin</option><option value="287">Lascent perfumes</option><option value="288">Lavia Fashion</option><option value="289">Lavol</option><option value="290">Leen Store</option><option value="291">Leil store</option><option value="292">Leo store " Hasan "</option><option value="293">Light Pro Max</option><option value="294">Light Store</option><option value="295">Lily chic</option><option value="296">Line</option><option value="297">LittleBee</option><option value="298">Lky Cosmetics</option><option value="299">Lolo store</option><option value="300">Lomond</option><option value="301">Luna store</option><option value="302">Luz cosmetics</option><option value="303">Lyora</option><option value="304">M and M</option><option value="305">M&amp;M Store</option><option value="306">M&amp;O store</option><option value="307">M&amp;S brand</option><option value="308">M.A Shein</option><option value="309">M.S MEDICAL</option><option value="310">M3 store</option><option value="311">MA store</option><option value="312">MAHER</option><option value="313">MARIAM BRAND</option><option value="314">MARYAM KOKO MALON</option><option value="315">MF Market</option><option value="316">MOH</option><option value="317">MOMO GALLERY</option><option value="318">MOSTAFA</option><option value="319">MR BRAND STORE</option><option value="320">MR. OMAR</option><option value="321">MS Misk</option><option value="322">MS production.eg</option><option value="323">Maged Clothes</option><option value="324">Magnificent store</option><option value="325">Maica</option><option value="326">Makeup House</option><option value="327">Makka</option><option value="328">Makkah Co.</option><option value="329">Makkah Store</option><option value="330">Maktabaty</option><option value="331">Maktabet Genan</option><option value="332">Manaf3</option><option value="333">Manar Company</option><option value="334">Marks Shop</option><option value="335">Maverix</option><option value="336">Medalet Alakrab</option><option value="337">Meem store</option><option value="338">Mien</option><option value="339">Milano</option><option value="340">Mirzzam</option><option value="341">Mix store abdallah</option><option value="342">Miza</option><option value="343">Mn feen</option><option value="344">Mobi X</option><option value="345">Mohamed Aliiii</option><option value="346">Mohamed Mohy</option><option value="347">Monster Supplements</option><option value="348">Morales</option><option value="349">Morex</option><option value="350">Mostawrad.com</option><option value="351">Mostwrad.Online</option><option value="352">Moustafa store</option><option value="353">Mova Alex</option><option value="354">Move</option><option value="355">Mulan</option><option value="356">Muscle Pump Store</option><option value="357">Mystery Box</option><option value="358">N&amp;N&amp;F</option><option value="359">NABD store</option><option value="360">NADA Group</option><option value="361">NEXT</option><option value="362">NINE WES</option><option value="363">NOH group</option><option value="364">NOUR ELMOSTAFA</option><option value="365">N_accessories73</option><option value="366">Nader Coffee بن نادر</option><option value="367">NasoBazzar</option><option value="368">National center legal publicat</option><option value="369">Negma ElShahad</option><option value="370">New Vision</option><option value="371">No Dogs</option><option value="372">Nooour</option><option value="373">NovaStore-Athar</option><option value="374">NovaTex</option><option value="375">Nuqta</option><option value="376">Nuqta.Zosar</option><option value="377">OPN-VR</option><option value="378">Oamr Store</option><option value="379">Oh My Bag</option><option value="380">Online Xo</option><option value="381">Online store</option><option value="382">Online store One</option><option value="383">Orla</option><option value="384">Ozo Parrots</option><option value="385">PART</option><option value="386">PHARAOH</option><option value="387">PHARMAH</option><option value="388">PRAND</option><option value="389">PRAXO PH</option><option value="390">PRZM</option><option value="391">Parmoga store</option><option value="392">Pay store</option><option value="393">Pharaohs Club</option><option value="394">Pinky.club</option><option value="395">Piperona</option><option value="396">Poddaa</option><option value="397">Print Zone</option><option value="398">Printrest</option><option value="399">Promo tech</option><option value="400">QHitsh</option><option value="401">QUEEN OF</option><option value="402">Qbaa</option><option value="403">Qundeel Fragrance</option><option value="404">R.E</option><option value="405">RAHITM SHOES</option><option value="406">ROJOO</option><option value="407">ROMA</option><option value="408">RUN STORE</option><option value="409">Rahma</option><option value="410">Rahtak in hand</option><option value="411">Rapid Joe</option><option value="412">Ravin</option><option value="413">Ravix</option><option value="414">Rayan Kids fashion</option><option value="415">Reach Cairo</option><option value="416">Ready</option><option value="417">Red Basket</option><option value="418">Reform</option><option value="419">Rich Black 22</option><option value="420">Robaa Store</option><option value="421">Rocket Runner</option><option value="422">Rodyy shop</option><option value="423">Roka desgin</option><option value="424">Rokn el amira</option><option value="425">Roody lingerie</option><option value="426">Royal-Store</option><option value="427">Roza</option><option value="428">Rustic</option><option value="429">S&amp;M STORE</option><option value="430">S.A store</option><option value="431">SAFE POINT</option><option value="432">SANABLE</option><option value="433">SENTO STORE</option><option value="434">SITTIRAH</option><option value="435">SNDR</option><option value="436">SNTR MOSTAFA HASEM</option><option value="437">ST</option><option value="438">STARTDATA</option><option value="439">SUPER NANOFLOW</option><option value="440">Salah El-Din</option><option value="441">Salma elngar</option><option value="442">Saqr " mohamed khamis"</option><option value="443">Scarpe shoes</option><option value="444">Sedra foods</option><option value="445">Sellion Store</option><option value="446">Semo.storee</option><option value="447">Sera Sport</option><option value="448">Serix Egypt</option><option value="449">Shahd Ahmed</option><option value="450">Shawqi Store</option><option value="451">Shroo</option><option value="452">Shutbli</option><option value="453">SiLvo</option><option value="454">Silvo store</option><option value="455">Sky booom</option><option value="456">Smarthub Store</option><option value="457">Snack fruits</option><option value="458">Snacks roz</option><option value="459">Socks_eg</option><option value="460">Sokara</option><option value="461">Solare sunglasses</option><option value="462">Soull - قٌطْن</option><option value="463">Special Gift</option><option value="464">Speedaf Internal shipment</option><option value="465">Spikes Kingdom</option><option value="466">Storage Station</option><option value="467">Story BLoom</option><option value="468">Style Queen</option><option value="469">Sukoon</option><option value="470">Sultan abayas</option><option value="471">Suzey store</option><option value="472">SwiftiyGo</option><option value="473">TANTASTE</option><option value="474">TEMU-DELIVERY</option><option value="475">THE PEST</option><option value="476">TOP Shoses</option><option value="477">TP</option><option value="478">Tablohat Online</option><option value="479">Tala &amp; Dumar</option><option value="480">Tantawy</option><option value="481">Taraa3a</option><option value="482">Tasalyko</option><option value="483">Tegara Shatara</option><option value="484">Tek-Helaqa</option><option value="485">The latest model</option><option value="486">Thrift Hunter</option><option value="487">Time-وقت</option><option value="488">Tommornaa</option><option value="489">Tornado gold</option><option value="490">Touch Beauty</option><option value="491">Toyztoon</option><option value="492">Track print</option><option value="493">Trend &amp; Style</option><option value="494">Trendy Shoes</option><option value="495">Turbine</option><option value="496">Turinto</option><option value="497">Two Flowers</option><option value="498">Ultra Brand</option><option value="499">Urbanista</option><option value="500">VALUT STORE</option><option value="501">VAXIL</option><option value="502">VEXO STORE</option><option value="503">VGR</option><option value="504">VTMS</option><option value="505">Vape station</option><option value="506">Velvo perfume</option><option value="507">Vented</option><option value="508">Verko</option><option value="509">Vertex</option><option value="510">Vigor</option><option value="511">Vittorio E Vani</option><option value="512">Viva women</option><option value="513">Volt Lite</option><option value="514">WATED Misr</option><option value="515">WIJHA</option><option value="516">WIS</option><option value="517">Waad Watches Collection</option><option value="518">Wakzit</option><option value="519">Waleed academy</option><option value="520">Wefa store</option><option value="521">Whites Pharma Ceuticals</option><option value="522">Wow Egypt</option><option value="523">Yamash Store</option><option value="524">Youshe-In</option><option value="525">Z store</option><option value="526">ZENO</option><option value="527">ZIZ Store</option><option value="528">ZM Store</option><option value="529">Zain coffee</option><option value="530">Zaina Pharaonic</option><option value="531">Zawad Academy</option><option value="532">Zee Kids</option><option value="533">Zee store</option><option value="534">Zeina store</option><option value="535">al fahd</option><option value="536">al zahraa</option><option value="537">altibe darea amn smaei</option><option value="538">art stock</option><option value="539">bags stars</option><option value="540">bait elhadaya</option><option value="541">beit el arousa</option><option value="542">blackk store</option><option value="543">boraq</option><option value="544">brandaty</option><option value="545">byglo</option><option value="546">caballero</option><option value="547">chico store</option><option value="548">coffee Effendi</option><option value="549">cotton online store</option><option value="550">coursat online</option><option value="551">curvy station</option><option value="552">diva online store</option><option value="553">dosa</option><option value="554">el rwad power safe</option><option value="555">el sherif EG</option><option value="556">elbeit beitk</option><option value="557">elsafwa pharma</option><option value="558">elshabrawy store</option><option value="559">everything store</option><option value="560">ezz store</option><option value="561">facto shop</option><option value="562">fashionista style</option><option value="563">flexbox</option><option value="564">food and healing</option><option value="565">foodica store</option><option value="566">forsa.com</option><option value="567">genia</option><option value="568">golden fashion</option><option value="569">gonzo</option><option value="570">hassan clothes</option><option value="571">hebaa store</option><option value="572">hegaby</option><option value="573">hkaya-w-bedaya</option><option value="574">hoor store</option><option value="575">hoppy for all</option><option value="576">ios world</option><option value="577">itsyourdeer</option><option value="578">jasymine</option><option value="579">jowala</option><option value="580">kadry store</option><option value="581">kaream valcon</option><option value="582">kewii</option><option value="583">khatwa_10</option><option value="584">khtowat</option><option value="585">kings affiliate</option><option value="586">kmbrand</option><option value="587">kosh</option><option value="588">languages home</option><option value="589">little and baby</option><option value="590">m-group</option><option value="591">magic gift shop</option><option value="592">mahmod store</option><option value="593">maka store</option><option value="594">maktba Elsaada</option><option value="595">mared store</option><option value="596">maria jewerly</option><option value="597">mashd</option><option value="598">masn3 hareer</option><option value="599">master med pharma</option><option value="600">matgar masr</option><option value="601">medo store</option><option value="602">mixa</option><option value="603">moda</option><option value="604">modern</option><option value="605">monaliza</option><option value="606">mooi Gourmet</option><option value="607">my way</option><option value="608">naqaa</option><option value="609">nasm pharma</option><option value="610">nazih fashion</option><option value="611">non stop</option><option value="612">nox</option><option value="613">on time</option><option value="614">osman store</option><option value="615">pink&amp;blue</option><option value="616">plindaya - Eslam</option><option value="617">plus and Pretty</option><option value="618">prime minister</option><option value="619">riva bags</option><option value="620">roon store</option><option value="621">ryhana &amp; zahra</option><option value="622">s.lepy shoes</option><option value="623">sailor</option><option value="624">sanws pharma</option><option value="625">shaykhoun</option><option value="626">sheein</option><option value="627">sherry store</option><option value="628">shoply zone</option><option value="629">shopping shop</option><option value="630">skin serenity</option><option value="631">sofia store</option><option value="632">solemar</option><option value="633">spark express</option><option value="634">srour</option><option value="635">store-88</option><option value="636">sumbel</option><option value="637">tab3a</option><option value="638">taktoka</option><option value="639">taswiq com</option><option value="640">the books planet</option><option value="641">tomn dastet sharabat</option><option value="642">under500</option><option value="643">vellora</option><option value="644">volo</option><option value="645">wael store</option><option value="646">wovenly</option><option value="647">yara khaled</option><option value="648">احلى براند ملابس</option><option value="649">الجمل للأقمشة والملابس</option><option value="650">السمرى</option><option value="651">الصقر</option><option value="652">القلم العربى للنشر</option><option value="653">الملاح</option><option value="654">ايجي تك لانظمه الباركود والكاش</option><option value="655">بحر البنات _girls sea</option><option value="656">براند سبورت</option><option value="657">بص وطل ستور</option><option value="658">بن ابوهمدان</option><option value="659">بيبي ستور</option><option value="660">جاي من اسطنبول</option><option value="661">حبة فن</option><option value="662">دار رواء</option><option value="663">رواء حجاب-HIJAB</option><option value="664">ريل سوفت</option><option value="665">شاي سناء</option><option value="666">شركة الحمد</option><option value="667">شركة النخبه ميديكال</option><option value="668">شركة جمهورية مصر العربية للتجا</option><option value="669">شغف</option><option value="670">صيدلية د اسلام</option><option value="671">علي سنه</option><option value="672">فولو</option><option value="673">لافيستا</option><option value="674">ليال</option><option value="675">مسار انتيرناشوينال</option><option value="676">مصنع لارين</option><option value="677">هامر</option><option value="678">ورقة بلس</option><option value="679">يارتى</option></select></label>
 <label class="dhid">From<select id="fFrom"></select></label>
 <label class="dhid">To<select id="fTo"></select></label>
@@ -355,7 +360,10 @@ const S={dim:'hub',view:'rate',sort:'del',dir:-1,lim:100,q:''};
 const DIMS={hub:'Hub',area:'Area',cust:'Customer',cour:'Courier'};
 const VIEWS={rate:'Delivery rate',d12:'D1 / D2',tgt:'vs Target',cmp:'vs Last month'};
 function opts(el,list,all){el.innerHTML=(all?'<option value="">All</option>':'')+list.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}
-function fillHubs(){const a=$('fArea').value;const cur=$('fHub').value;opts($('fHub'),D.hubs.map((h,i)=>[i,h]).filter(x=>!a||D.hubArea[x[0]]===a),1);$('fHub').value=[...$('fHub').options].some(o=>o.value===cur)?cur:''}
+function fillHubs(){const a=$('fArea').value;const cur=$('fHub').value;opts($('fHub'),D.hubs.map((h,i)=>[i,h]).filter(x=>!a||D.hubArea[x[0]]===a),1);$('fHub').value=[...$('fHub').options].some(o=>o.value===cur)?cur:'';fillCours()}
+function fillCours(){const el=$('fCour');if(!el||!D.B)return;const a=$('fArea').value,h=$('fHub').value,cur=el.value,set=new Set();for(const r of D.B){if(h!==''&&r[1]!=h)continue;if(a&&D.hubArea[r[1]]!==a)continue;set.add(r[3])}opts(el,[...set].map(k=>[k,D.couriers[k]]).sort((x,y)=>String(x[1]).localeCompare(String(y[1]))),1);el.value=[...el.options].some(o=>o.value===cur)?cur:''}
+/* the courier filter needs the courier cube (D.B): customers are not in it, so the Customer tab keeps the customer cube */
+const hasCour=f=>f.cour!=null&&f.cour!=='',cubeFor=(f,DM)=>DM==='cour'?D.B:(hasCour(f)&&DM!=='cust')?D.B:D.A;
 function initUI(){const areas=[...new Set(D.hubArea)].sort();opts($('fArea'),areas.map(a=>[a,a]),1);fillHubs();
 opts($('fCust'),D.customers.map((c,i)=>[i,c]),1);
 opts($('fFrom'),D.days.map((d,i)=>[i,dl(i)]));opts($('fTo'),D.days.map((d,i)=>[i,dl(i)]));
@@ -363,7 +371,7 @@ $('fTo').value=D.days.length-1;if(D._arch&&D.days.length){const cm=D.days[D.days
 initUI();
 $('tabs').innerHTML=Object.entries(DIMS).map(([k,t])=>`<button data-d="${k}">${t}</button>`).join('')+'<button data-d="asr">ASR% Bonus</button><button data-d="iss">Issues</button>';
 $('views').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
-const F=()=>({area:$('fArea').value,hub:$('fHub').value,ship:$('fShip').value,cust:$('fCust').value,from:+$('fFrom').value,to:+$('fTo').value});
+const F=()=>({area:$('fArea').value,hub:$('fHub').value,ship:$('fShip').value,cust:$('fCust').value,cour:$('fCour')?$('fCour').value:'',from:+$('fFrom').value,to:+$('fTo').value});
 const Z=()=>({del:0,col:0,l:0,lc:0,f:0,fc:0,d1:0,d2:0,d3:0,u:0});
 function agg(rows,f,keyFn){
   const m=new Map();
@@ -373,6 +381,7 @@ function agg(rows,f,keyFn){
     if(f.area&&D.hubArea[r[1]]!==f.area)continue;
     if(f.ship!==''&&r[2]!=f.ship)continue;
     if(rows===D.A&&f.cust!==''&&r[3]!=f.cust)continue;
+    if(rows===D.B&&hasCour(f)&&r[3]!=f.cour)continue;
     const k=keyFn(r);let o=m.get(k);
     if(!o){o=Z();o.name=k;m.set(k,o)}
     o.del+=r[4];o.col+=r[5];
@@ -384,7 +393,7 @@ function agg(rows,f,keyFn){
   if((isA||isB)&&D.XW){for(const a of D.XW){let cnt=null;
     for(let j=0;j<a.length;j+=5){const d=a[j],h=a[j+1],s=a[j+2],c=a[j+3],k=a[j+4];
       if(d<f.from||d>f.to)continue;if(f.hub!==''&&h!=f.hub)continue;if(f.area&&D.hubArea[h]!==f.area)continue;
-      if(f.ship!==''&&s!=f.ship)continue;if(isA&&f.cust!==''&&c!=f.cust)continue;
+      if(f.ship!==''&&s!=f.ship)continue;if(isA&&f.cust!==''&&c!=f.cust)continue;if(isB&&hasCour(f)&&k!=f.cour)continue;
       const key=keyFn([d,h,s,isA?c:k]);if(!cnt)cnt=new Map();let q=cnt.get(key);if(!q){q=[0,0,0];cnt.set(key,q)}q[0]++;q[s==1?2:1]++}
     if(cnt)for(const[key,q]of cnt){const o=m.get(key);if(!o)continue;if(q[0]>1)o.del-=q[0]-1;if(q[1]>1)o.l-=q[1]-1;if(q[2]>1)o.f-=q[2]-1}}}
   const X=D.XW?null:rows===D.A?D.XA:rows===D.B?D.XB:null;
@@ -393,6 +402,7 @@ function agg(rows,f,keyFn){
     if(f.area&&D.hubArea[x[0]]!==f.area)continue;
     if(f.ship!==''&&x[1]!=f.ship)continue;
     if(rows===D.A&&f.cust!==''&&x[2]!=f.cust)continue;
+    if(rows===D.B&&hasCour(f)&&x[2]!=f.cour)continue;
     let cnt=null;
     for(const d of x[3]){if(d<f.from||d>f.to)continue;const k=keyFn([d,x[0],x[1],x[2]]);if(!cnt)cnt=new Map();cnt.set(k,(cnt.get(k)||0)+1)}
     if(cnt)for(const[k,c]of cnt)if(c>1){const o=m.get(k);if(o){o.del-=c-1;if(x[1]==0)o.l-=c-1;else o.f-=c-1}}
@@ -406,7 +416,7 @@ function render(){
   perSync();
   const TGC=tgFor(f);
   $('range').textContent='— '+dl(f.from)+' to '+dl(f.to);
-  const tot=[...agg(D.A,f,()=>'t').values()][0]||Z();
+  const tot=[...agg(cubeFor(f),f,()=>'t').values()][0]||Z();
   const cl=tot.d1+tot.d2+tot.d3;
   const K=[['Out for delivery',fmt(tot.del),'Delivery sheet',1],['Signed',fmt(tot.col),'Signed sheet'],['Delivery rate',pf(pc(tot.col,tot.del)),'Signed ÷ out',1],['Local delivery rate',pf(pc(tot.lc,tot.l)),fmt(tot.lc)+' of '+fmt(tot.l)+' out'],['Fulfillment delivery rate',pf(pc(tot.fc,tot.f)),fmt(tot.fc)+' of '+fmt(tot.f)+' out'],['D1 rate',pf(pc(tot.d1,cl)),'of classified Signed'],['D2 rate',pf(pc(tot.d2,cl)),'of classified Signed'],['Over 2 days',pf(pc(tot.d3,cl)),'of classified Signed']];
   const ft=f.cust!==''?null:f.hub!==''?(TGC.hubs[nk(D.hubs[f.hub])]||null):f.area?(TGC.areas[f.area]||null):TGC.total;
@@ -415,7 +425,7 @@ function render(){
   const cg=g=>g==null?'':g>=0?'pos':'neg';
   const gA=gap(rA,tA),gL=gap(rL,tL),aA=ach(rA,tA),aL=ach(rL,tL);
   K.push(['All: gap to target',gs(gA),sb(rA,tA),0,cg(gA)],['Local: gap to target',gs(gL),sb(rL,tL),0,cg(gL)],['Achievement rate (All)',aA==null?'—':pf(aA),'achieved ÷ target',1,aA==null?'':aA>=1?'pos':'neg'],['Achievement rate (Local)',aL==null?'—':pf(aL),'achieved ÷ target',0,aL==null?'':aL>=1?'pos':'neg']);
-  const dm=agg(D.A,f,r=>r[0]),dd=[...dm.keys()].sort((a,b)=>a-b);
+  const dm=agg(cubeFor(f),f,r=>r[0]),dd=[...dm.keys()].sort((a,b)=>a-b);
   const tipR=(name,v,tg,extra)=>{const a=[name,'Value: '+pf(v)];if(extra)a.push(extra);if(tg!=null)a.push('Target: '+pf(tg)+' · gap '+sgn((v-tg)*100));return a};
   const rF=pc(tot.fc,tot.f),pD1=pc(tot.d1,cl),pD2=pc(tot.d2,cl),pD3=pc(tot.d3,cl);
   const SP=[
@@ -454,7 +464,7 @@ function render(){
     n.addEventListener('pointermove',show);n.addEventListener('pointerdown',show);
     n.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hideTip();m.setAttribute('visibility','hidden')}})});
   const kf={hub:r=>D.hubs[r[1]],area:r=>D.hubArea[r[1]],cust:r=>D.customers[r[3]],cour:r=>D.couriers[r[3]]}[DM];
-  const m=agg(DM==='cour'?D.B:D.A,f,kf);
+  const m=agg(cubeFor(f,DM),f,kf);
   const dt=[...m.values()].reduce((a,o)=>a+o.del,0);
   const cls=o=>o.d1+o.d2+o.d3;
   const tfor=(o,k)=>{if(f.cust!==''||(k===0&&f.ship!=='')||(k===1&&f.ship==='1'))return null;if(k===1&&!o.l)return null;if(k===0&&!o.del)return null;const v=DM==='hub'?TGC.hubs[nk(o.name)]:DM==='area'?TGC.areas[o.name]:null;return v?v[k]:null};
@@ -482,7 +492,7 @@ function render(){
   $('more').hidden=n<=S.lim;$('more').textContent='Show all ('+n+')';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===S.dim));
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
-  $('note').textContent=(DM==='cour'?'Note: the Customer filter does not affect the Courier table. ':'')+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with the same days last month ('+CT.R.rp+')'+(CT.R.both?' and with the full last month ('+CT.R.rf+'); “reached” = this month ÷ last month’s full total':''):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills (not available for archived months). ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
+  $('note').textContent=(hasCour(f)?(DM==='cust'?'Courier filter: the Customer table does not use it (courier and customer are not linked in the data). ':'Courier filter on: numbers are that courier’s shipments'+(f.cust!==''?'; the Customer filter is not combined with it':'')+'. '):'')+(DM==='cour'?'Note: the Customer filter does not affect the Courier table. ':'')+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with the same days last month ('+CT.R.rp+')'+(CT.R.both?' and with the full last month ('+CT.R.rf+'); “reached” = this month ÷ last month’s full total':''):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills (not available for archived months). ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
   drawCharts();
   asrToggle();issToggle();
 }
@@ -538,7 +548,7 @@ $('perAll').onclick=e=>{e.stopPropagation();perSet(0,D.days.length-1);perClose()
 $('perChips').onclick=e=>{const t=e.target.closest('button');if(!t)return;const r=perPreset(t.dataset.p);if(r)perSet(r[0],r[1]);else say('No data for that period.',1)};
 document.addEventListener('click',e=>{if(!$('perPop').hidden&&!e.target.closest('#per'))perClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('perPop').hidden)perClose()});
-['fArea','fHub','fShip','fCust','fFrom','fTo'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='fArea')fillHubs();S.lim=100;render()}));
+['fArea','fHub','fShip','fCust','fCour','fFrom','fTo'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='fArea')fillHubs();if(i==='fHub')fillCours();S.lim=100;render()}));
 $('tabs').onclick=e=>{if(e.target.dataset.d){S.dim=e.target.dataset.d;S.lim=100;render()}};
 $('views').onclick=e=>{if(e.target.dataset.v){S.view=e.target.dataset.v;S.sort=S.view==='rate'?'del':S.view==='tgt'?'ga':S.view==='cmp'?'c_del':'col';S.dir=S.view==='tgt'?1:-1;render()}};
 $('thead').onclick=e=>{const s=e.target.dataset.s;if(s){S.dir=S.sort===s?-S.dir:-1;S.sort=s;render()}};
@@ -696,7 +706,7 @@ function wire(el,sel,fn){el.querySelectorAll(sel).forEach(n=>{const i=+n.dataset
   n.addEventListener('focus',()=>{const r=n.getBoundingClientRect();showTip({clientX:r.left+r.width/2,clientY:r.top},fn(i))});
   n.addEventListener('blur',hideTip)})}
 function trendChart(){
-  const el=$('c-trend'),m=agg(D.A,CH.f,r=>r[0]),days=[...m.keys()].sort((a,b)=>a-b);
+  const el=$('c-trend'),m=agg(cubeFor(CH.f),CH.f,r=>r[0]),days=[...m.keys()].sort((a,b)=>a-b);
   if(!days.length){el.innerHTML=empty();return}
   const W=Math.max(300,el.clientWidth||600),H=PR?190:260,L=46,R=44,T=12,B=28,iw=W-L-R,ih=H-T-B;
   const mx=nice(Math.max(1,...days.map(d=>Math.max(m.get(d).del,m.get(d).col))));
@@ -822,7 +832,7 @@ function printPrepare(mode){
   root.setAttribute('data-theme','light');root.setAttribute('data-print',mode);root.classList.add('printing');
   if(mode==='table')S.lim=1e9;
   render();
-  const f=F(),parts=['Area: '+sel('fArea'),'Hub: '+sel('fHub'),'Ship Mode: '+sel('fShip'),'Customer: '+sel('fCust'),'Days: '+dl(f.from)+' to '+dl(f.to)];
+  const f=F(),parts=['Area: '+sel('fArea'),'Hub: '+sel('fHub'),'Ship Mode: '+sel('fShip'),'Customer: '+sel('fCust'),'Courier: '+sel('fCour'),'Days: '+dl(f.from)+' to '+dl(f.to)];
   if(S.q)parts.push('Search: '+S.q);
   $('printMeta').textContent='Filters — '+parts.join(' · ')+'  |  Table: '+(DIMS[S.dim]||'Hub')+' ('+VIEWS[S.view]+', '+(mode==='table'?'all ':'first ')+Math.min(LAST?LAST.rows.length:0,mode==='table'?1e9:S.lim)+' rows)  |  Generated '+new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
 }
@@ -964,12 +974,12 @@ function hubModel(f){
   const sel=i=>$(i).selectedOptions[0].text;
   const isHub=f.hub!=='',isArea=!isHub&&f.area!=='',scope=isHub?'Hub':isArea?'Area':'Network';
   const hub=isHub?D.hubs[+f.hub]:isArea?f.area:'All hubs',area=isHub?D.hubArea[+f.hub]:isArea?f.area:'All';
-  const hm=agg(D.A,f,r=>D.hubs[r[1]]);
+  const hm=agg(cubeFor(f),f,r=>D.hubs[r[1]]);
   const s=v=>({v:v==null?'':String(v),k:'s'}),n=v=>({v,k:'n'});
   const rt=(a,b)=>b>0?a/b:null;
   const R=(v,k)=>v==null||!isFinite(v)?s('n/a'):{v,k};
   const one=(rows,ff)=>[...agg(rows,ff,()=>'t').values()][0]||Z();
-  const tot=one(D.A,f),both=one(D.A,{...f,ship:''});
+  const tot=one(cubeFor(f),f),both=one(cubeFor(f),{...f,ship:''});
   const cl=tot.d1+tot.d2+tot.d3,TGM=tgFor(f),tg=f.cust!==''?null:isHub?(TGM.hubs[nk(hub)]||null):isArea?(TGM.areas[f.area]||null):TGM.total;
   const tA=tg&&f.ship===''?tg[0]:null,tL=tg&&f.ship!=='1'?tg[1]:null,tLb=tg?tg[1]:null;
   const rA=rt(tot.col,tot.del),rL=rt(tot.lc,tot.l);
@@ -978,7 +988,7 @@ function hubModel(f){
   const ac=(r,t)=>{const a=r!=null&&t!=null?ach(r,t):null;return a==null?s('n/a'):{v:a,k:'p'}};
   const sum=[
     [s(scope+' Complete Report'),s(hub)],[s('Area'),s(area)],...(isHub?[]:[[s('Hubs in report'),n([...hm.values()].filter(o=>o.del+o.col>0).length)]]),[s('Period'),s(dl(f.from)+' to '+dl(f.to))],
-    [s('Ship Mode filter'),s(sel('fShip'))],[s('Customer filter'),s(sel('fCust'))],
+    [s('Ship Mode filter'),s(sel('fShip'))],[s('Customer filter'),s(sel('fCust'))],[s('Courier filter'),s(sel('fCour'))],
     [s('Generated'),s(new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))]];
   if(f.cust!=='')sum.push([s('Note'),s('The Courier table ignores the Customer filter; targets are not shown when a Customer is selected.')]);
   sum.push([],
@@ -1146,7 +1156,7 @@ function issReport(){
   const A=issCalc(),s=v=>({v:v==null?'':String(v),k:'s'}),n=v=>({v:v||0,k:'n'}),p=(a,b)=>b?{v:a/b,k:'p'}:s('—'),f=F();
   const nd=ISSV.mode==='nd',U=nd?'Waybills':'Issue records',tot=A.n;
   const sel=i=>$(i).selectedOptions[0].text;
-  const scope=(f.hub!==''?'Hub: '+sel('fHub'):f.area?'Area: '+f.area:'All hubs')+(f.cust!==''?' · Customer: '+sel('fCust'):'');
+  const scope=(f.hub!==''?'Hub: '+sel('fHub'):f.area?'Area: '+f.area:'All hubs')+(f.cust!==''?' · Customer: '+sel('fCust'):'')+(hasCour(f)?' · Courier: '+sel('fCour'):'');
   const info=[[s('Issue file'),s((ISS.file||'')+' — registrations '+ISS.first+' to '+ISS.last+', '+fmt(ISS.w.length)+' records')],
     [s('Counting'),s(nd?'Not delivered now: waybills whose status in the file is not Signed; each waybill once, with its latest issue as the reason and its Registration Site as the hub':'All issue records: every registration counted')],
     [s('Dates'),s(ISSV.period==='filter'?'Registration dates '+D.days[f.from]+' to '+D.days[f.to]+' (Period filter)':'Whole file')],
@@ -1156,15 +1166,17 @@ function issReport(){
     ...(nd?[[s('COD value'),n(Math.round(A.cod)),s('')]]:[]),
     [s('Average times registered'),{v:tot?Math.round(A.nSum/tot*10)/10:0,k:'n1'},s('')],
     ...['To Deliver','Delivering','In Transit','Return Collection'].map(k=>[s('Status now: '+k),n(st(k)),p(st(k),tot)]),
-    ...(A.reasons[0]?[[s('Top reason: '+A.reasons[0][0]),n(A.reasons[0][1].n),p(A.reasons[0][1].n,tot)]]:[])];
-  const reasons={title:'Reasons '+(nd?'shipments are not delivered':'registered'),cols:['Reason (type — detail)','Group',U,'Share','Top hubs'],
-    rows:A.reasons.map(([k,o])=>[s(k),s(ISS_GN[o.g]),n(o.n),p(o.n,tot),s([...o.hubs].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([h,x])=>h+' ('+x+')').join(', '))])};
+    ...(A.types[0]?[[s('Top issue type: '+A.types[0][0]),n(A.types[0][1].n),p(A.types[0][1].n,tot)]]:[]),...(A.types[0]&&A.types[0][1].dets[0]?[[s('   its top detail: '+A.types[0][1].dets[0][0]),n(A.types[0][1].dets[0][1].n),p(A.types[0][1].dets[0][1].n,A.types[0][1].n)]]:[])];
+  const t3=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([h,x])=>h+' ('+x+')').join(', ');
+  const trows=[];A.types.forEach(([k,o])=>{const r=[s(k),n(o.n),p(o.n,tot),s(''),s(t3(o.hubs))];r.head=true;trows.push(r);
+    o.dets.forEach(([d,x])=>trows.push([s('      '+d),n(x.n),p(x.n,tot),p(x.n,o.n),s(t3(x.hubs))]))});
+  const reasons={title:'Issue types '+(nd?'of shipments not delivered':'registered')+' (details under each type)',cols:['Issue type / detail',U,'Share of all','Share of the type','Top hubs'],rows:trows};
   const SG=['To Deliver','Delivering','In Transit','Return Collection'];
-  const hubCols=['Hub','Area',U].concat(...ISS_GN.map(g=>[g,g+' %']),nd?[].concat(...SG.map(k=>[k,k+' %'])):[],['Avg times','Top reason']);
-  const hubs={title:'By hub',cols:hubCols,rows:A.hubs.map(([h,o])=>[s(h),s(issAreaOf(h)),n(o.n)].concat(...o.g.map(x=>[n(x),p(x,o.n)]),nd?[].concat(...SG.map(k=>{const x=o.st.get(k)||0;return[n(x),p(x,o.n)]})):[],[{v:Math.round(o.ns/o.n*10)/10,k:'n1'},s(A.top(o.det)||'')]))};
+  const hubCols=['Hub','Area',U].concat(...ISS_GN.map(g=>[g,g+' %']),nd?[].concat(...SG.map(k=>[k,k+' %'])):[],['Avg times','Top issue type','Top detail']);
+  const hubs={title:'By hub',cols:hubCols,rows:A.hubs.map(([h,o])=>[s(h),s(issAreaOf(h)),n(o.n)].concat(...o.g.map(x=>[n(x),p(x,o.n)]),nd?[].concat(...SG.map(k=>{const x=o.st.get(k)||0;return[n(x),p(x,o.n)]})):[],[{v:Math.round(o.ns/o.n*10)/10,k:'n1'},s(A.top(o.ty)||''),s(A.top(o.det)||'')]))};
   const tg=Array(ISS_GN.length).fill(0);A.hubs.forEach(([,o])=>o.g.forEach((x,i)=>tg[i]+=x));
-  hubs.total=[s('Total'),s(''),n(tot)].concat(...tg.map(x=>[n(x),p(x,tot)]),nd?[].concat(...SG.map(k=>[n(st(k)),p(st(k),tot)])):[],[{v:tot?Math.round(A.nSum/tot*10)/10:0,k:'n1'},s(A.reasons[0]?A.reasons[0][0]:'')]);
-  const custs={title:'Customers with the most '+U.toLowerCase(),cols:['Customer',U,'Share','Top reason'],rows:A.custs.slice(0,50).map(([c,o])=>[s(c),n(o.n),p(o.n,tot),s(A.top(o.det)||'')])};
+  hubs.total=[s('Total'),s(''),n(tot)].concat(...tg.map(x=>[n(x),p(x,tot)]),nd?[].concat(...SG.map(k=>[n(st(k)),p(st(k),tot)])):[],[{v:tot?Math.round(A.nSum/tot*10)/10:0,k:'n1'},s(A.types[0]?A.types[0][0]:''),s(A.reasons[0]?A.reasons[0][0]:'')]);
+  const custs={title:'Customers with the most '+U.toLowerCase(),cols:['Customer',U,'Share','Top issue type','Top detail'],rows:A.custs.slice(0,50).map(([c,o])=>[s(c),n(o.n),p(o.n,tot),s(A.top(o.ty)||''),s(A.top(o.det)||'')])};
   const ops={title:'Couriers who registered the most',cols:['Courier (Operator)','Hub',U,'Phone unreachable %'],rows:A.ops.slice(0,50).map(([c,o])=>[s(c),s(A.top(o.hub)||''),n(o.n),p(o.ph,o.n)])};
   return{title:[s('Issue Parcels Report'),s(scope)],info,summary,tables:[reasons,hubs,custs,ops]};
 }
@@ -1179,7 +1191,7 @@ function xIss(wb,R){
   for(const T of R.tables){W=Math.max(W,T.cols.length);sec(T.title,T.cols.length);
     T.cols.forEach((t,j)=>{xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true).alignment={horizontal:'center',vertical:'middle',wrapText:true}});ws.getRow(y).height=30;y++;
     if(!T.rows.length){xPut(ws,y,1,{v:'No rows for this selection',k:'s'},XS.lb);y++}
-    T.rows.forEach(rw=>{rw.forEach((c,j)=>{const cell=xPut(ws,y,j+1,c,j===0?XS.lb:null);if(c&&c.k==='s'&&j>0&&String(c.v).length>30)cell.alignment={horizontal:'left',vertical:'middle',wrapText:true}});y++});
+    T.rows.forEach(rw=>{rw.forEach((c,j)=>{const cell=xPut(ws,y,j+1,c,j===0||rw.head?XS.lb:null);if(c&&c.k==='s'&&j>0&&String(c.v).length>30)cell.alignment={horizontal:'left',vertical:'middle',wrapText:true}});y++});
     if(T.total){T.total.forEach((c,j)=>xPut(ws,y,j+1,c,XS.lb));y++}}
   ws.getColumn(1).width=46;ws.getColumn(2).width=22;for(let j=3;j<=W;j++)ws.getColumn(j).width=14;ws.getColumn(5).width=Math.max(14,ws.getColumn(5).width||0);
   ws.views=[{state:'normal',showGridLines:true}];
@@ -1196,7 +1208,7 @@ function cmpReport(){
   const R=cmpRanges();if(!R||!R.c)return null;
   const f=F(),s=v=>({v:v==null?'':String(v),k:'s'}),n=v=>({v:v||0,k:'n'}),NA=s('n/a');
   const sel=i=>$(i).selectedOptions[0].text;
-  const scope=(f.hub!==''?'Hub: '+sel('fHub'):f.area?'Area: '+f.area:'All hubs')+(f.ship!==''?' · '+sel('fShip'):'')+(f.cust!==''?' · Customer: '+sel('fCust'):'');
+  const scope=(f.hub!==''?'Hub: '+sel('fHub'):f.area?'Area: '+f.area:'All hubs')+(f.ship!==''?' · '+sel('fShip'):'')+(f.cust!==''?' · Customer: '+sel('fCust'):'')+(hasCour(f)?' · Courier: '+sel('fCour'):'');
   const mk=(rows,r,kf)=>r?agg(rows,{...f,from:r[0],to:r[1]},kf):new Map();
   const one=(rows,r)=>[...mk(rows,r,()=>'t').values()][0]||Z();
   const cls=o=>o.d1+o.d2+o.d3,rt=o=>o&&o.del?o.col/o.del:null,d1=o=>o&&cls(o)?o.d1/cls(o):null,rr=o=>!o?null:f.ship==='0'?(o.l?o.lc/o.l:null):rt(o);
@@ -1208,7 +1220,7 @@ function cmpReport(){
   const gapV=(o,t)=>{const r=rr(o);return r==null||t==null||!o||!o.del?null:Math.round((r-t)*1000)/10};
   const G=v=>v==null?NA:{v,k:'g'},GD=(a,b)=>a==null||b==null?NA:{v:Math.round((b-a)*10)/10,k:'g'};
   const B=R.both,lc=R.lc,S1=R.ls,F1=R.lf;
-  const tp=R.p?one(D.A,R.p):null,tf=B?one(D.A,R.pFull):null,tc=one(D.A,R.c),Tp=tgScope(R.pm),Tc=tgScope(R.cm);
+  const CB=cubeFor(f),tp=R.p?one(CB,R.p):null,tf=B?one(CB,R.pFull):null,tc=one(CB,R.c),Tp=tgScope(R.pm),Tc=tgScope(R.cm);
   const met=[['Out for delivery',o=>o.del,'n'],['Signed',o=>o.col,'n'],['Delivery rate',rt,'p'],['Local rate',o=>o.l?o.lc/o.l:null,'p'],['Fulfillment rate',o=>o.f?o.fc/o.f:null,'p'],['D1 rate',d1,'p'],['D2 rate',o=>cls(o)?o.d2/cls(o):null,'p'],['Over 2 days',o=>cls(o)?o.d3/cls(o):null,'p',1]];
   const head=[s('Metric'),s(R.ls),...(B?[s(R.rf)]:[]),s(R.rc),s('Change vs '+S1),...(B?[s('vs '+F1+' (counts: % reached)')]:[])];
   const summary=[head].concat(met.map(([t,fn,k,inv])=>{const a=tp?fn(tp):null,af=tf?fn(tf):null,b=fn(tc);
@@ -1234,8 +1246,8 @@ function cmpReport(){
     return{title,groups,cols:[title.replace(/ comparison.*$/,'')].concat(subs),rows:rws,total};
   };
   const tables=[];
-  if(f.hub===''&&!f.area)tables.push(ent('Area comparison',D.A,r=>D.hubArea[r[1]],'area'));
-  if(f.hub==='')tables.push(ent('Hub comparison',D.A,r=>D.hubs[r[1]],'hub'));
+  if(f.hub===''&&!f.area)tables.push(ent('Area comparison',cubeFor(f),r=>D.hubArea[r[1]],'area'));
+  if(f.hub==='')tables.push(ent('Hub comparison',cubeFor(f),r=>D.hubs[r[1]],'hub'));
   tables.push(ent('Customer comparison',D.A,r=>D.customers[r[3]],'cust'));
   tables.push(ent('Courier comparison'+(f.cust!==''?' (Customer filter does not apply)':''),D.B,r=>D.couriers[r[3]],'cour'));
   const info=[[s('This month'),s(R.rc)],[s('Same days last month'),s(R.p?R.rp:'No data')],...(B?[[s('Full last month'),s(R.rf)]]:[]),[s('Data up to'),s(dl(D.days.length-1))],
@@ -1325,7 +1337,7 @@ async function exportData(kind){
   const day=new Date().toISOString().slice(0,10);
   const base='dashboard_'+L.dim+'_'+({rate:'delivery-rate',d12:'d1-d2',tgt:'vs-target',cmp:'vs-last-month'}[L.view])+'_'+day;
   const sel=i=>{const s=$(i);return s.selectedOptions[0].text};
-  const info=[['Filter','Value'],['Area',sel('fArea')],['Hub',sel('fHub')],['Ship Mode',sel('fShip')],['Customer',sel('fCust')],['From',sel('fFrom')],['To',sel('fTo')],['Search',S.q||'—'],['View',VIEWS[L.view]],['Rows',body.length]];
+  const info=[['Filter','Value'],['Area',sel('fArea')],['Hub',sel('fHub')],['Ship Mode',sel('fShip')],['Customer',sel('fCust')],['Courier',sel('fCour')],['From',sel('fFrom')],['To',sel('fTo')],['Search',S.q||'—'],['View',VIEWS[L.view]],['Rows',body.length]];
   const ej=kind==='xlsx'&&await loadEJ();
   if(kind==='xlsx'&&!ej&&!await loadXL()){kind='csv';say('Excel export needs the ExcelJS / SheetJS libraries, which could not be loaded, so a CSV was exported instead.',1)}
   await hubExport(kind,L,head,body,f,day);return;
@@ -1849,6 +1861,7 @@ function drPass(src,i,s){
   if(f.area&&D.hubArea[h]!==f.area)return false;
   const sh=s.ship!=null?s.ship:f.ship;if(sh!==''&&src.ship[i]!=sh)return false;
   if(s.dim!=='cour'&&f.cust!==''&&src.cust[i]!=f.cust)return false;
+  if(s.dim!=='cust'&&hasCour(f)&&src.cour[i]!=f.cour)return false;
   if(s.dim&&s.name!=null){const v=s.dim==='hub'?D.hubs[h]:s.dim==='area'?D.hubArea[h]:s.dim==='cust'?D.customers[src.cust[i]]:D.couriers[src.cour[i]];if(v!==s.name)return false}
   return true;
 }
@@ -2094,7 +2107,7 @@ function cmpStrip(f){
   const R=cmpRanges();
   if(!R||S.dim==='asr'||S.dim==='iss'){el.hidden=true;return}
   el.hidden=false;
-  const one=r=>r?([...agg(D.A,{...f,from:r[0],to:r[1]},()=>'t').values()][0]||Z()):null;
+  const one=r=>r?([...agg(cubeFor(f),{...f,from:r[0],to:r[1]},()=>'t').values()][0]||Z()):null;
   const P=one(R.p),PF=R.both?one(R.pFull):null,C=one(R.c);
   const tgOf=m=>{if(f.cust!==''||f.ship==='1')return null;const T=tgMonth(m),v=f.hub!==''?T.hubs[nk(D.hubs[f.hub])]:f.area?T.areas[f.area]:T.total;return v?v[f.ship==='0'?1:0]:null};
   const cls=o=>o.d1+o.d2+o.d3;
@@ -2109,7 +2122,7 @@ function cmpStrip(f){
 }
 function cmpTable(f,DM,kf,tfor){
   const R=cmpRanges();if(!R)return null;
-  const rows=DM==='cour'?D.B:D.A,mk=r=>r?agg(rows,{...f,from:r[0],to:r[1]},kf):new Map();
+  const rows=cubeFor(f,DM),mk=r=>r?agg(rows,{...f,from:r[0],to:r[1]},kf):new Map();
   const mp=mk(R.p),mf=R.both?mk(R.pFull):new Map(),mc=mk(R.c),names=new Set([...mp.keys(),...mf.keys(),...mc.keys()]);
   const cls=o=>o.d1+o.d2+o.d3,rt=o=>o.del?o.col/o.del:null,d1=o=>cls(o)?o.d1/cls(o):null;
   const tg=(m,o)=>{if(!(DM==='hub'||DM==='area')||f.cust!==''||f.ship==='1')return null;const T=tgMonth(m),v=DM==='hub'?T.hubs[nk(o.name)]:T.areas[o.name];return v?v[f.ship==='0'?1:0]:null};
@@ -2135,7 +2148,7 @@ function cmpTable(f,DM,kf,tfor){
    encrypted with the dashboard password like archive.dat: upload it next to index.html and everyone who signs in sees it. */
 const ISS_FILE='issues.dat',ISS_DONE=/^(signed|abnormal signed)$/i;
 let ISS=null,ISS_INFO={state:'none'};
-const ISSV={mode:'nd',period:'filter'};
+const ISSV={mode:'nd',period:'filter',open:new Set()};
 const ISS_TYPES=[['Phone unreachable',/phone cannot be reached/i],['Rejected',/rejected/i],['Rescheduled',/rescheduled/i],['Wrong sorting',/wrong sorting/i],['Change address',/change address/i]];
 const issGroup=t=>{for(let i=0;i<ISS_TYPES.length;i++)if(ISS_TYPES[i][1].test(t))return i;return ISS_TYPES.length};
 const ISS_GN=ISS_TYPES.map(x=>x[0]).concat('Other');
@@ -2189,6 +2202,7 @@ function issAreaOf(h){const k=nk(h),i=D.hubs.indexOf(h);return(TG.hubMap&&TG.hub
 function issSel(){
   const X=ISS,f=F(),dh=X.dict.hub,dc=X.dict.cust,ds=X.dict.st,dy=X.dict.day;
   const hubN=f.hub!==''?D.hubs[+f.hub]:null,custN=f.cust!==''?D.customers[+f.cust]:null;
+  const courN=hasCour(f)?String(D.couriers[+f.cour]).trim().toLowerCase():null,opOk=courN?X.dict.op.map(o=>String(o).trim().toLowerCase()===courN):null;
   const from=ISSV.period==='filter'?D.days[f.from]:null,to=ISSV.period==='filter'?D.days[f.to]:null;
   const areaC=new Map(),out=[];
   for(let i=0;i<X.w.length;i++){
@@ -2197,24 +2211,26 @@ function issSel(){
     const h=dh[X.h[i]];if(hubN&&h!==hubN)continue;
     if(f.area){let a=areaC.get(h);if(a==null){a=issAreaOf(h);areaC.set(h,a)}if(a!==f.area)continue}
     if(custN&&dc[X.c[i]]!==custN)continue;
+    if(opOk&&!opOk[X.op[i]])continue;
     out.push(i);
   }
   return out;
 }
 function issCalc(){
   const X=ISS,sel=issSel(),D_=X.dict,G=ISS_GN.length;
-  const reasons=new Map(),hubs=new Map(),custs=new Map(),ops=new Map(),stat=new Map();let nSum=0,cod=0;
+  const reasons=new Map(),types=new Map(),hubs=new Map(),custs=new Map(),ops=new Map(),stat=new Map();let nSum=0,cod=0;
   const bump=(m,k,init)=>{let o=m.get(k);if(!o){o=init();m.set(k,o)}return o};
   for(const i of sel){
     const ty=D_.type[X.t[i]],de=D_.det[X.de[i]],g=issGroup(ty),h=D_.hub[X.h[i]],st=D_.st[X.s[i]],rk=ty+(de&&de!=='(blank)'?' — '+de:'');
     nSum+=X.n[i];cod+=X.cod[i];stat.set(st,(stat.get(st)||0)+1);
     const r=bump(reasons,rk,()=>({n:0,g,hubs:new Map()}));r.n++;r.hubs.set(h,(r.hubs.get(h)||0)+1);
-    const o=bump(hubs,h,()=>({n:0,g:new Array(G).fill(0),st:new Map(),ns:0,det:new Map()}));o.n++;o.g[g]++;o.ns+=X.n[i];o.st.set(st,(o.st.get(st)||0)+1);o.det.set(rk,(o.det.get(rk)||0)+1);
-    const c=bump(custs,D_.cust[X.c[i]],()=>({n:0,det:new Map()}));c.n++;c.det.set(rk,(c.det.get(rk)||0)+1);
+    const T=bump(types,ty,()=>({n:0,g,hubs:new Map(),det:new Map()}));T.n++;T.hubs.set(h,(T.hubs.get(h)||0)+1);const dk=de&&de!=='(blank)'?de:'(no detail)',Dt=bump(T.det,dk,()=>({n:0,hubs:new Map()}));Dt.n++;Dt.hubs.set(h,(Dt.hubs.get(h)||0)+1);
+    const o=bump(hubs,h,()=>({n:0,g:new Array(G).fill(0),st:new Map(),ns:0,det:new Map(),ty:new Map()}));o.n++;o.g[g]++;o.ns+=X.n[i];o.st.set(st,(o.st.get(st)||0)+1);o.det.set(rk,(o.det.get(rk)||0)+1);o.ty.set(ty,(o.ty.get(ty)||0)+1);
+    const c=bump(custs,D_.cust[X.c[i]],()=>({n:0,det:new Map(),ty:new Map()}));c.n++;c.det.set(rk,(c.det.get(rk)||0)+1);c.ty.set(ty,(c.ty.get(ty)||0)+1);
     const p=bump(ops,D_.op[X.op[i]],()=>({n:0,ph:0,hub:new Map()}));p.n++;if(g===0)p.ph++;p.hub.set(h,(p.hub.get(h)||0)+1);
   }
   const top=m=>{let b=null,v=-1;for(const[k,x]of m)if(x>v){v=x;b=k}return b};
-  return{sel,n:sel.length,nSum,cod,stat,reasons:[...reasons].sort((a,b)=>b[1].n-a[1].n),hubs:[...hubs].sort((a,b)=>b[1].n-a[1].n),custs:[...custs].sort((a,b)=>b[1].n-a[1].n),ops:[...ops].sort((a,b)=>b[1].n-a[1].n),top};
+  return{sel,n:sel.length,nSum,cod,stat,types:[...types].sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>[k,Object.assign(o,{dets:[...o.det].sort((a,b)=>b[1].n-a[1].n)})]),reasons:[...reasons].sort((a,b)=>b[1].n-a[1].n),hubs:[...hubs].sort((a,b)=>b[1].n-a[1].n),custs:[...custs].sort((a,b)=>b[1].n-a[1].n),ops:[...ops].sort((a,b)=>b[1].n-a[1].n),top};
 }
 function renderIss(){
   const box=$('iss');
@@ -2224,19 +2240,23 @@ function renderIss(){
   if(!ISS){box.innerHTML=head+`<div class="warnbox">No issue file yet. Export <b>BL-Issue Parcel Entry Search</b> and press <b>Load issue file…</b>. The file is read here in the browser and is not uploaded to the Google Sheet.</div>`;issWire();return}
   const A=issCalc(),U=ISSV.mode==='nd'?'waybills':'issue records',pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
   const g=[...ISS_GN],tot=A.n||0;
-  const info=`<p class="cap">Issue file <b>${esc(ISS.file||'')}</b>: registrations ${esc(ISS.first)} to ${esc(ISS.last)}, ${fmt(ISS.w.length)} records, loaded ${esc(fdt(ISS.at))}${ISS_INFO.from==='site'?' (shared file)':' (this browser)'}. ${ISSV.mode==='nd'?'“Not delivered now” = waybills whose Waybill Status in the file is not Signed; each waybill counted once, with its latest issue as the reason and its Registration Site as the hub.':'Every issue registration is counted.'} ${ISSV.period==='filter'?'Registration dates follow the Period filter.':'All dates in the file.'} Area, Hub and Customer filters apply. Click a hub to filter on it.</p>`;
+  const info=`<p class="cap">Issue file <b>${esc(ISS.file||'')}</b>: registrations ${esc(ISS.first)} to ${esc(ISS.last)}, ${fmt(ISS.w.length)} records, loaded ${esc(fdt(ISS.at))}${ISS_INFO.from==='site'?' (shared file)':' (this browser)'}. ${ISSV.mode==='nd'?'“Not delivered now” = waybills whose Waybill Status in the file is not Signed; each waybill counted once, with its latest issue as the reason and its Registration Site as the hub.':'Every issue registration is counted.'} ${ISSV.period==='filter'?'Registration dates follow the Period filter.':'All dates in the file.'} Area, Hub, Courier (= Operator in the file) and Customer filters apply. Click a hub to filter on it.</p>`;
   const st=k=>A.stat.get(k)||0,topR=A.reasons[0];
   const cards=`<div class="acards"><div class="acard main"><h3>${ISSV.mode==='nd'?'Not delivered, with an issue':'Issue records'}</h3><div class="big">${fmt(tot)}</div><div class="row"><span>${ISSV.mode==='nd'?'COD value':'Waybills'}</span><b>${ISSV.mode==='nd'?fmt(Math.round(A.cod)):fmt(new Set(A.sel.map(i=>ISS.w[i])).size)}</b></div></div>
-  <div class="acard"><h3>Top reason</h3><div class="big" style="font-size:16px">${topR?esc(topR[0]):'—'}</div><div class="row"><span>Share</span><b>${topR?pc(topR[1].n,tot):'—'}</b></div></div>
+  <div class="acard"><h3>Top issue type</h3><div class="big" style="font-size:16px">${A.types[0]?esc(A.types[0][0]):'—'}</div><div class="row"><span>Share</span><b>${A.types[0]?pc(A.types[0][1].n,tot):'—'}</b></div><div class="row"><span>Top detail</span><b>${A.types[0]&&A.types[0][1].dets[0]?esc(A.types[0][1].dets[0][0]):'—'}</b></div></div>
   <div class="acard"><h3>Status now</h3>${['To Deliver','Delivering','In Transit','Return Collection'].map(k=>`<div class="row"><span>${k}</span><b>${fmt(st(k))} · ${pc(st(k),tot)}</b></div>`).join('')}</div>
   <div class="acard"><h3>Attempts with an issue</h3><div class="big">${tot?(A.nSum/tot).toFixed(1):'—'}</div><div class="row"><span>average times registered</span><b></b></div></div></div>`;
-  const rs=A.reasons.slice(0,25).map(([k,o])=>{const th=[...o.hubs].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([h,n])=>`${esc(h)} (${fmt(n)})`).join(', ');return`<tr><td class="name" title="${esc(k)}">${esc(k)}</td><td>${esc(ISS_GN[o.g])}</td><td class="n">${fmt(o.n)}</td><td class="n"><span class="ibar" style="--w:${tot?Math.round(o.n/A.reasons[0][1].n*100):0}"></span>${pc(o.n,tot)}</td><td class="name sm">${th}</td></tr>`}).join('');
-  const rt=`<h3 class="ih">Reasons ${ISSV.mode==='nd'?'shipments are not delivered':'registered'} (top 25)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Reason (type — detail)</th><th>Group</th><th>${U}</th><th>Share</th><th class="l">Top hubs</th></tr></thead><tbody>${rs||'<tr><td colspan="5">No rows for this selection.</td></tr>'}</tbody></table></div>`;
-  const hs=A.hubs.map(([h,o])=>{const td=A.top(o.det);return`<tr><td class="name"><a href="#" class="ihub" data-h="${esc(h)}">${esc(h)}</a></td><td>${esc(issAreaOf(h))}</td><td class="n"><b>${fmt(o.n)}</b></td>${o.g.map(x=>`<td class="n">${x?fmt(x)+'<small>'+pc(x,o.n)+'</small>':'—'}</td>`).join('')}${ISSV.mode==='nd'?['To Deliver','Delivering','In Transit','Return Collection'].map(k=>{const x=o.st.get(k)||0;return`<td class="n">${x?fmt(x)+'<small>'+pc(x,o.n)+'</small>':'—'}</td>`}).join(''):''}<td class="n">${(o.ns/o.n).toFixed(1)}</td><td class="name sm" title="${esc(td||'')}">${esc(td||'')}</td></tr>`}).join('');
-  const ht=`<h3 class="ih">By hub</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Hub</th><th>Area</th><th>${U}</th>${g.map(x=>`<th>${x}</th>`).join('')}${ISSV.mode==='nd'?'<th>To Deliver</th><th>Delivering</th><th>In Transit</th><th>Return Collection</th>':''}<th>Avg times</th><th class="l">Top reason</th></tr></thead><tbody>${hs||'<tr><td colspan="14">No rows for this selection.</td></tr>'}</tbody></table></div>`;
-  const cs=A.custs.slice(0,20).map(([c,o])=>`<tr><td class="name">${esc(c)}</td><td class="n">${fmt(o.n)}</td><td class="n">${pc(o.n,tot)}</td><td class="name sm">${esc(A.top(o.det)||'')}</td></tr>`).join('');
+  const top3=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([h,n])=>`${esc(h)} (${fmt(n)})`).join(', ');
+  const maxT=A.types[0]?A.types[0][1].n:1,allOpen=A.types.every(([k])=>ISSV.open.has(k));
+  const rs=A.types.map(([k,o])=>{const op=ISSV.open.has(k);
+    return`<tr class="ity" data-ty="${esc(k)}"><td class="name"><button type="button" class="itg" aria-expanded="${op}">${op?'▾':'▸'}</button>${esc(k)} <small class="idc">${o.dets.length} detail${o.dets.length===1?'':'s'}</small></td><td class="n">${fmt(o.n)}</td><td class="n"><span class="ibar" style="--w:${Math.round(o.n/maxT*100)}"></span>${pc(o.n,tot)}</td><td class="n">—</td><td class="name sm">${top3(o.hubs)}</td></tr>`
+     +(op?o.dets.map(([d,x])=>`<tr class="idt"><td class="name">${esc(d)}</td><td class="n">${fmt(x.n)}</td><td class="n">${pc(x.n,tot)}</td><td class="n">${pc(x.n,o.n)}</td><td class="name sm">${top3(x.hubs)}</td></tr>`).join(''):'')}).join('');
+  const rt=`<div class="ihrow"><h3 class="ih">Issue types ${ISSV.mode==='nd'?'of shipments not delivered':'registered'}</h3><button type="button" class="ghost" id="issAll">${allOpen?'Collapse all':'Show all details'}</button></div><p class="cap">Click an issue type to see its details (Issue Parcel - Detail) under it.</p><div class="wrap"><table class="it"><thead><tr><th class="l">Issue type / detail</th><th>${U}</th><th>Share of all</th><th>Share of the type</th><th class="l">Top hubs</th></tr></thead><tbody>${rs||'<tr><td colspan="5">No rows for this selection.</td></tr>'}</tbody></table></div>`;
+  const hs=A.hubs.map(([h,o])=>{const td=A.top(o.det),tt=A.top(o.ty);return`<tr><td class="name"><a href="#" class="ihub" data-h="${esc(h)}">${esc(h)}</a></td><td>${esc(issAreaOf(h))}</td><td class="n"><b>${fmt(o.n)}</b></td>${o.g.map(x=>`<td class="n">${x?fmt(x)+'<small>'+pc(x,o.n)+'</small>':'—'}</td>`).join('')}${ISSV.mode==='nd'?['To Deliver','Delivering','In Transit','Return Collection'].map(k=>{const x=o.st.get(k)||0;return`<td class="n">${x?fmt(x)+'<small>'+pc(x,o.n)+'</small>':'—'}</td>`}).join(''):''}<td class="n">${(o.ns/o.n).toFixed(1)}</td><td class="name sm">${esc(tt||'')}<small>${pc(o.ty.get(tt)||0,o.n)}</small></td><td class="name sm" title="${esc(td||'')}">${esc(td||'')}</td></tr>`}).join('');
+  const ht=`<h3 class="ih">By hub</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Hub</th><th>Area</th><th>${U}</th>${g.map(x=>`<th>${x}</th>`).join('')}${ISSV.mode==='nd'?'<th>To Deliver</th><th>Delivering</th><th>In Transit</th><th>Return Collection</th>':''}<th>Avg times</th><th class="l">Top issue type</th><th class="l">Top detail</th></tr></thead><tbody>${hs||'<tr><td colspan="14">No rows for this selection.</td></tr>'}</tbody></table></div>`;
+  const cs=A.custs.slice(0,20).map(([c,o])=>`<tr><td class="name">${esc(c)}</td><td class="n">${fmt(o.n)}</td><td class="n">${pc(o.n,tot)}</td><td class="name sm">${esc(A.top(o.ty)||'')}<small>${esc(A.top(o.det)||'')}</small></td></tr>`).join('');
   const os=A.ops.slice(0,20).map(([p,o])=>`<tr><td class="name">${esc(p)}</td><td>${esc(A.top(o.hub)||'')}</td><td class="n">${fmt(o.n)}</td><td class="n">${pc(o.ph,o.n)}</td></tr>`).join('');
-  const two=`<div class="i2"><div><h3 class="ih">Customers with the most ${U} (top 20)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Customer</th><th>${U}</th><th>Share</th><th class="l">Top reason</th></tr></thead><tbody>${cs}</tbody></table></div></div>
+  const two=`<div class="i2"><div><h3 class="ih">Customers with the most ${U} (top 20)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Customer</th><th>${U}</th><th>Share</th><th class="l">Top issue type / detail</th></tr></thead><tbody>${cs}</tbody></table></div></div>
   <div><h3 class="ih">Couriers who registered the most (top 20)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Courier (Operator)</th><th>Hub</th><th>${U}</th><th>Phone unreachable</th></tr></thead><tbody>${os}</tbody></table></div></div></div>`;
   box.innerHTML=head+info+cards+rt+ht+two;issWire();
 }
@@ -2244,6 +2264,8 @@ function issWire(){
   $('issMode').onclick=e=>{const m=e.target.dataset.m;if(m){ISSV.mode=m;renderIss()}};
   $('issPer').onclick=e=>{const p=e.target.dataset.p;if(p){ISSV.period=p;renderIss()}};
   $('issLoadBtn').onclick=()=>$('issFile').click();
+  $('iss').querySelectorAll('tr.ity').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.ty;ISSV.open.has(k)?ISSV.open.delete(k):ISSV.open.add(k);renderIss()});
+  const ia=$('issAll');if(ia)ia.onclick=()=>{const ks=[...$('iss').querySelectorAll('tr.ity')].map(t=>t.dataset.ty);if(ks.every(k=>ISSV.open.has(k)))ISSV.open.clear();else ks.forEach(k=>ISSV.open.add(k));renderIss()};
   $('issFile').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const b=$('issLoadBtn');b.disabled=true;b.textContent='Reading the file …';
     try{const o=await issFromFile(fl);ISS=o;ISS_INFO={state:'ok',from:'browser'};await idbSet('issues',o);say('Issue file loaded: '+fmt(o.w.length)+' records ('+o.first+' to '+o.last+'). It is kept in this browser; press “Share with the team” to make issues.dat for GitHub.');renderIss()}
     catch(err){say('Issue file: '+(err.message||err),1);b.disabled=false;b.textContent='Load issue file…'}};
@@ -2387,11 +2409,12 @@ function apiSheets(j){
   return{sheets,meta};
 }
 /* keep the user's filters across an automatic / manual refresh */
-function snapFilters(){const f=F();return{area:f.area,hub:f.hub!==''?D.hubs[+f.hub]:'',cust:f.cust!==''?D.customers[+f.cust]:'',ship:f.ship,from:D.days[f.from],to:D.days[f.to],toLast:f.to===D.days.length-1,q:S.q}}
+function snapFilters(){const f=F();return{area:f.area,hub:f.hub!==''?D.hubs[+f.hub]:'',cust:f.cust!==''?D.customers[+f.cust]:'',cour:hasCour(f)?D.couriers[+f.cour]:'',ship:f.ship,from:D.days[f.from],to:D.days[f.to],toLast:f.to===D.days.length-1,q:S.q}}
 function applyFilters(s){
   if([...$('fArea').options].some(o=>o.value===s.area))$('fArea').value=s.area;fillHubs();
   const h=D.hubs.indexOf(s.hub);if(s.hub!==''&&h>=0&&[...$('fHub').options].some(o=>o.value==h))$('fHub').value=h;
   const c=D.customers.indexOf(s.cust);if(s.cust!==''&&c>=0)$('fCust').value=c;
+  fillCours();{const k=D.couriers.indexOf(s.cour);if(s.cour&&k>=0&&[...$('fCour').options].some(o=>o.value==k))$('fCour').value=k}
   $('fShip').value=s.ship;
   const a=D.days.indexOf(s.from);$('fFrom').value=a>=0?a:0;
   const b=D.days.indexOf(s.to);$('fTo').value=s.toLast||b<0?D.days.length-1:b;
