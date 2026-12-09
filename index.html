@@ -152,7 +152,10 @@ td.pt{font-variant-numeric:tabular-nums;color:var(--mut)}
 #iss .ibar{display:inline-block;height:8px;width:calc(var(--w) * .6px);background:var(--acc);border-radius:4px;margin-right:6px;vertical-align:middle;opacity:.75}
 #iss .i2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
 #iss .warnbox{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
-#iss .it td.name{white-space:normal;max-width:none;overflow:visible;text-overflow:clip;min-width:200px}#iss tr.ity{cursor:pointer}#iss tr.ity td{font-weight:700;background:color-mix(in srgb,var(--acc) 7%,transparent)}#iss tr.ity:hover td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#iss .it td.name{white-space:normal;max-width:none;overflow:visible;text-overflow:clip;min-width:200px}#iss table.mx th[data-s]{cursor:pointer}#iss table.mx th.on{color:var(--acc)}#iss table.mx th{font-size:12px;white-space:normal;min-width:86px;vertical-align:bottom}
+#iss td.mc{cursor:pointer;text-align:center}#iss td.mc b{display:block;font-weight:700}#iss td.mc.on{outline:2px solid var(--acc);outline-offset:-2px}#iss td.mt{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+#iss .mxd{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:4px 10px 10px}#iss tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+#iss tr.ity{cursor:pointer}#iss tr.mxt{cursor:default}#iss tr.ity td{font-weight:700;background:color-mix(in srgb,var(--acc) 7%,transparent)}#iss tr.ity:hover td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 #iss .itg{font:inherit;border:0;background:transparent;color:var(--acc);cursor:pointer;width:22px;padding:0;margin-right:4px}#iss .idc{display:inline;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:6px}
 #iss tr.idt td.name{padding-left:38px;color:var(--ink);font-weight:400}#iss tr.idt td{font-size:13px}
 #iss .ihrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}#iss .ihrow .ih{margin:0}
@@ -1169,6 +1172,68 @@ function asrAoa(R){
     out.push(g2,s2,Q.cols.map(s),...Q.rows);if(Q.total)out.push(Q.total)}
   return out;
 }
+/* ---------- Issue breakdown matrix: rows = couriers (hub filter), hubs (area filter) or areas / hubs (no filter); columns = every issue type ---------- */
+function issMatrix(sel){
+  const X=ISS,Dd=X.dict,f=F();
+  const lvl=f.hub!==''||hasCour(f)?'cour':f.area?'hub':(ISSV.lvl||'area');
+  const keyOf=i=>{const h=Dd.hub[X.h[i]];return lvl==='cour'?Dd.op[X.op[i]]:lvl==='hub'?h:issAreaOf(h)};
+  const rows=new Map(),tt=new Map(),td=new Map();
+  for(const i of sel){const k=keyOf(i),ty=Dd.type[X.t[i]],de0=Dd.det[X.de[i]],de=de0&&de0!=='(blank)'?de0:'(no detail)';
+    let r=rows.get(k);if(!r){r={name:k,tot:0,ty:new Map(),det:new Map()};rows.set(k,r)}
+    r.tot++;r.ty.set(ty,(r.ty.get(ty)||0)+1);let dm=r.det.get(ty);if(!dm){dm=new Map();r.det.set(ty,dm)}dm.set(de,(dm.get(de)||0)+1);
+    tt.set(ty,(tt.get(ty)||0)+1);let tm=td.get(ty);if(!tm){tm=new Map();td.set(ty,tm)}tm.set(de,(tm.get(de)||0)+1)}
+  const types=[...tt].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const dets=types.map(t=>[t,[...td.get(t)].sort((a,b)=>b[1]-a[1]).map(x=>x[0])]);
+  return{lvl,label:{cour:'Courier',hub:'Hub',area:'Area'}[lvl],rows:[...rows.values()],types,dets,tt,td,tot:sel.length};
+}
+function mxHtml(M){
+  if(!M.rows.length)return'';
+  const sk=ISSV.mxSort||'tot',val=r=>sk==='tot'?r.tot:(r.ty.get(sk)||0);
+  const rows=M.rows.slice().sort((a,b)=>val(b)-val(a)||b.tot-a.tot);
+  const f=F(),canLvl=f.hub===''&&!hasCour(f)&&!f.area;
+  const cell=(r,t)=>{const v=r.ty.get(t)||0,p=r.tot?v/r.tot:0,on=ISSV.mxSel&&ISSV.mxSel.r===r.name&&ISSV.mxSel.t===t;
+    return`<td class="mc${on?' on':''}" data-r="${esc(r.name)}" data-t="${esc(t)}" style="${v?'background:color-mix(in srgb,var(--acc) '+Math.round(5+p*45)+'%,transparent)':''}">${v?'<b>'+fmt(v)+'</b><small>'+(p*100).toFixed(1)+'%</small>':'<small>—</small>'}</td>`};
+  const totRow={name:'Total',tot:M.tot,ty:M.tt};
+  const line=(r,cls)=>`<tr class="${cls||''}"><td class="name" title="${esc(r.name)}">${esc(r.name)}</td><td class="mc mt${ISSV.mxSel&&ISSV.mxSel.r===r.name&&!ISSV.mxSel.t?' on':''}" data-r="${esc(r.name)}" data-t=""><b>${fmt(r.tot)}</b><small>${M.tot?(r.tot/M.tot*100).toFixed(1)+'% of all':''}</small></td>${M.types.map(t=>cell(r,t)).join('')}</tr>`;
+  let h=`<div class="ihrow"><h3 class="ih">Issue types by ${M.label.toLowerCase()}</h3>${canLvl?`<div class="seg" id="mxLvl"><button data-l="area" class="${M.lvl==='area'?'on':''}">Areas</button><button data-l="hub" class="${M.lvl==='hub'?'on':''}">Hubs</button></div>`:''}</div>
+  <p class="cap">${M.lvl==='cour'?'Hub filter on: one row per courier (Operator in the file).':M.lvl==='hub'?'One row per hub.':'One row per area.'} Each cell = number, and below it its share of that row’s total; darker = bigger share. Click a cell for its details, a column title to sort.</p>
+  <div class="wrap"><table class="it mx"><thead><tr><th class="l">${M.label}</th><th data-s="tot" class="${sk==='tot'?'on':''}">Total${sk==='tot'?' ▼':''}</th>${M.types.map(t=>`<th data-s="${esc(t)}" class="${sk===t?'on':''}">${esc(t)}${sk===t?' ▼':''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>line(r)).join('')}${rows.length>1?line(totRow,'tot'):''}</tbody></table></div>`;
+  const S_=ISSV.mxSel;
+  if(S_){const r=S_.r==='Total'?{name:'Total',tot:M.tot,det:M.td,ty:M.tt}:M.rows.find(x=>x.name===S_.r);
+    if(r){const ts=S_.t?[S_.t]:M.types.filter(t=>r.ty.get(t));
+      h+=`<div class="mxd"><div class="ihrow"><h3 class="ih">${esc(r.name)}${S_.t?' — '+esc(S_.t):' — all issue types'}</h3><button type="button" class="ghost" id="mxClose">Close</button></div><div class="wrap"><table class="it"><thead><tr><th class="l">Issue type / detail</th><th>Count</th><th>Share of ${esc(r.name)} total</th><th>Share of the type</th></tr></thead><tbody>`
+        +ts.map(t=>{const n=r.ty.get(t)||0,dm=r.det.get(t)||new Map();return`<tr class="ity mxt"><td class="name">${esc(t)}</td><td class="n">${fmt(n)}</td><td class="n">${r.tot?(n/r.tot*100).toFixed(1)+'%':'—'}</td><td class="n">—</td></tr>`
+          +[...dm].sort((a,b)=>b[1]-a[1]).map(([d,x])=>`<tr class="idt"><td class="name">${esc(d)}</td><td class="n">${fmt(x)}</td><td class="n">${r.tot?(x/r.tot*100).toFixed(1)+'%':'—'}</td><td class="n">${n?(x/n*100).toFixed(1)+'%':'—'}</td></tr>`).join('')}).join('')+'</tbody></table></div></div>'}}
+  return h;
+}
+function mxWire(){
+  const b=$('iss');
+  b.querySelectorAll('table.mx th[data-s]').forEach(th=>th.onclick=()=>{ISSV.mxSort=th.dataset.s;renderIss()});
+  b.querySelectorAll('table.mx td.mc').forEach(td=>td.onclick=()=>{const r=td.dataset.r,t=td.dataset.t||null;ISSV.mxSel=ISSV.mxSel&&ISSV.mxSel.r===r&&ISSV.mxSel.t===t?null:{r,t};renderIss();const d=b.querySelector('.mxd');if(d)d.scrollIntoView({block:'nearest'})});
+  const c=$('mxClose');if(c)c.onclick=()=>{ISSV.mxSel=null;renderIss()};
+  const l=$('mxLvl');if(l)l.onclick=e=>{const v=e.target.dataset.l;if(v){ISSV.lvl=v;ISSV.mxSel=null;renderIss()}};
+}
+/* report: the matrix as count rows with a % row under each (types), and the same by detail */
+function mxReport(M){
+  const s=v=>({v:v==null?'':String(v),k:'s'}),n=v=>({v:v||0,k:'n'}),pp=(a,b)=>b?{v:a/b,k:'p'}:s('');
+  const rows=M.rows.slice().sort((a,b)=>b.tot-a.tot),all=rows.concat(rows.length>1?[{name:'Total',tot:M.tot,ty:M.tt,det:M.td}]:[]);
+  const types={title:'Issue types by '+M.label.toLowerCase()+' (number, and under it the share of the row’s total)',cols:[M.label,'Total'].concat(M.types),pairs:all.map(r=>({name:r.name,total:r.name==='Total',cnt:[s(r.name),n(r.tot)].concat(M.types.map(t=>n(r.ty.get(t)||0))),pct:[s(''),pp(r.tot,M.tot)].concat(M.types.map(t=>pp(r.ty.get(t)||0,r.tot)))}))};
+  const flat=[];M.dets.forEach(([t,ds])=>ds.forEach(d=>flat.push([t,d])));
+  const gd=(r,t,d)=>{const m=r.det.get(t);return m?m.get(d)||0:0};
+  const det={title:'Issue details by '+M.label.toLowerCase()+' (grouped under each issue type; share of the row’s total)',groups:[['',2]].concat(M.dets.map(([t,ds])=>[t,ds.length])),cols:[M.label,'Total'].concat(flat.map(x=>x[1])),
+    pairs:all.map(r=>({name:r.name,total:r.name==='Total',cnt:[s(r.name),n(r.tot)].concat(flat.map(([t,d])=>n(gd(r,t,d)))),pct:[s(''),pp(r.tot,M.tot)].concat(flat.map(([t,d])=>pp(gd(r,t,d),r.tot)))}))};
+  return[types,det];
+}
+function xMatrix(ws,y,T){
+  if(T.groups){let x=1;T.groups.forEach(([t,sp])=>{for(let j=0;j<sp;j++)xStyle(ws.getCell(y,x+j),XS.org);ws.getCell(y,x).value=t||null;if(sp>1)ws.mergeCells(y,x,y,x+sp-1);x+=sp});y++}
+  T.cols.forEach((t,j)=>{xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true).alignment={horizontal:'center',vertical:'middle',wrapText:true}});ws.getRow(y).height=44;y++;
+  const shade=p=>{const a=[255,255,255],b=[0x8E,0xB4,0xE3],c=a.map((v,i)=>Math.round(v+(b[i]-v)*Math.min(1,p*1.6)));return'FF'+c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};
+  T.pairs.forEach(P=>{
+    P.cnt.forEach((c,j)=>{const p=P.pct[j]&&P.pct[j].k==='p'?P.pct[j].v:0;xPut(ws,y,j+1,c,j<2||P.total?XS.lb:(c.v?shade(p):null))});
+    P.pct.forEach((c,j)=>{const cell=xPut(ws,y+1,j+1,c,j<2||P.total?XS.lb:null);cell.font={name:'Calibri',size:10,italic:true,bold:false,color:{argb:'FF595959'}}});
+    ws.mergeCells(y,1,y+1,1);y+=2});
+  return y;
+}
 /* ---------- "Issues" sheet for the exported report (same numbers as the Issues tab, with its current settings) ---------- */
 function issReport(){
   if(!ISS)return null;
@@ -1197,7 +1262,7 @@ function issReport(){
   hubs.total=[s('Total'),s(''),n(tot)].concat(...tg.map(x=>[n(x),p(x,tot)]),nd?[].concat(...SG.map(k=>[n(st(k)),p(st(k),tot)])):[],[{v:tot?Math.round(A.nSum/tot*10)/10:0,k:'n1'},s(A.types[0]?A.types[0][0]:''),s(A.reasons[0]?A.reasons[0][0]:'')]);
   const custs={title:'Customers with the most '+U.toLowerCase(),cols:['Customer',U,'Share','Top issue type','Top detail'],rows:A.custs.slice(0,50).map(([c,o])=>[s(c),n(o.n),p(o.n,tot),s(A.top(o.ty)||''),s(A.top(o.det)||'')])};
   const ops={title:'Couriers who registered the most',cols:['Courier (Operator)','Hub',U,'Phone unreachable %'],rows:A.ops.slice(0,50).map(([c,o])=>[s(c),s(A.top(o.hub)||''),n(o.n),p(o.ph,o.n)])};
-  return{title:[s('Issue Parcels Report'),s(scope)],info,summary,tables:[reasons,hubs,custs,ops]};
+  return{title:[s('Issue Parcels Report'),s(scope)],info,summary,tables:[reasons,hubs,custs,ops],matrix:mxReport(issMatrix(A.sel))};
 }
 function xIss(wb,R){
   const ws=wb.addWorksheet('Issues');let y=1;
@@ -1207,7 +1272,8 @@ function xIss(wb,R){
   const sec=(t,span)=>{y++;for(let j=1;j<=span;j++)xStyle(ws.getCell(y,j),XS.org);ws.getCell(y,1).value=t;if(span>1)ws.mergeCells(y,1,y,span);y++};
   sec('Summary',3);R.summary.forEach((rw,i)=>{rw.forEach((c,j)=>i===0?xPut(ws,y,j+1,c,XS.dk,true):xPut(ws,y,j+1,c,XS.lb));y++});
   let W=3;
-  for(const T of R.tables){W=Math.max(W,T.cols.length);sec(T.title,T.cols.length);
+  let first=true;
+  for(const T of R.tables){W=Math.max(W,T.cols.length);if(!first&&R.matrix&&!R._mx){R._mx=1;for(const MT of R.matrix){W=Math.max(W,MT.cols.length);y=xMatrix(ws,(sec(MT.title,MT.cols.length),y),MT)}}first=false;sec(T.title,T.cols.length);
     T.cols.forEach((t,j)=>{xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true).alignment={horizontal:'center',vertical:'middle',wrapText:true}});ws.getRow(y).height=30;y++;
     if(!T.rows.length){xPut(ws,y,1,{v:'No rows for this selection',k:'s'},XS.lb);y++}
     T.rows.forEach(rw=>{rw.forEach((c,j)=>{const cell=xPut(ws,y,j+1,c,j===0||rw.head?XS.lb:null);if(c&&c.k==='s'&&j>0&&String(c.v).length>30)cell.alignment={horizontal:'left',vertical:'middle',wrapText:true}});y++});
@@ -1219,7 +1285,8 @@ function xIss(wb,R){
 function issAoa(R){
   const s=v=>({v,k:'s'}),out=[R.title];R.info.forEach(r=>out.push(r));
   out.push([],[s('Summary')],...R.summary);
-  for(const T of R.tables){out.push([],[s(T.title)],T.cols.map(s),...T.rows);if(T.total)out.push(T.total)}
+  R.tables.forEach((T,ti)=>{out.push([],[s(T.title)],T.cols.map(s),...T.rows);if(T.total)out.push(T.total);
+    if(ti===0&&R.matrix)for(const M of R.matrix){out.push([],[s(M.title)]);if(M.groups){const g=[];M.groups.forEach(([t,sp])=>{g.push(s(t));for(let j=1;j<sp;j++)g.push(s(''))});out.push(g)}out.push(M.cols.map(s));M.pairs.forEach(P=>{out.push(P.cnt,P.pct)})}})
   return out;
 }
 /* ---------- "vs Last month" sheet for the exported report (same numbers as the vs Last month view and cards) ---------- */
@@ -2167,7 +2234,7 @@ function cmpTable(f,DM,kf,tfor){
    encrypted with the dashboard password like archive.dat: upload it next to index.html and everyone who signs in sees it. */
 const ISS_FILE='issues.dat',ISS_DONE=/^(signed|abnormal signed)$/i;
 let ISS=null,ISS_INFO={state:'none'};
-const ISSV={mode:'nd',period:'filter',open:new Set()};
+const ISSV={mode:'nd',period:'filter',open:new Set(),lvl:'area',mxSort:'tot',mxSel:null};
 const ISS_TYPES=[['Phone unreachable',/phone cannot be reached/i],['Rejected',/rejected/i],['Rescheduled',/rescheduled/i],['Wrong sorting',/wrong sorting/i],['Change address',/change address/i]];
 const issGroup=t=>{for(let i=0;i<ISS_TYPES.length;i++)if(ISS_TYPES[i][1].test(t))return i;return ISS_TYPES.length};
 const ISS_GN=ISS_TYPES.map(x=>x[0]).concat('Other');
@@ -2277,14 +2344,15 @@ function renderIss(){
   const os=A.ops.slice(0,20).map(([p,o])=>`<tr><td class="name">${esc(p)}</td><td>${esc(A.top(o.hub)||'')}</td><td class="n">${fmt(o.n)}</td><td class="n">${pc(o.ph,o.n)}</td></tr>`).join('');
   const two=`<div class="i2"><div><h3 class="ih">Customers with the most ${U} (top 20)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Customer</th><th>${U}</th><th>Share</th><th class="l">Top issue type / detail</th></tr></thead><tbody>${cs}</tbody></table></div></div>
   <div><h3 class="ih">Couriers who registered the most (top 20)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">Courier (Operator)</th><th>Hub</th><th>${U}</th><th>Phone unreachable</th></tr></thead><tbody>${os}</tbody></table></div></div></div>`;
-  box.innerHTML=head+info+cards+rt+ht+two;issWire();
+  const MX=issMatrix(A.sel);
+  box.innerHTML=head+info+cards+rt+mxHtml(MX)+ht+two;issWire();mxWire();
 }
 function issWire(){
   $('issMode').onclick=e=>{const m=e.target.dataset.m;if(m){ISSV.mode=m;renderIss()}};
   $('issPer').onclick=e=>{const p=e.target.dataset.p;if(p){ISSV.period=p;renderIss()}};
   $('issLoadBtn').onclick=()=>$('issFile').click();
-  $('iss').querySelectorAll('tr.ity').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.ty;ISSV.open.has(k)?ISSV.open.delete(k):ISSV.open.add(k);renderIss()});
-  const ia=$('issAll');if(ia)ia.onclick=()=>{const ks=[...$('iss').querySelectorAll('tr.ity')].map(t=>t.dataset.ty);if(ks.every(k=>ISSV.open.has(k)))ISSV.open.clear();else ks.forEach(k=>ISSV.open.add(k));renderIss()};
+  $('iss').querySelectorAll('tr.ity:not(.mxt)').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.ty;ISSV.open.has(k)?ISSV.open.delete(k):ISSV.open.add(k);renderIss()});
+  const ia=$('issAll');if(ia)ia.onclick=()=>{const ks=[...$('iss').querySelectorAll('tr.ity:not(.mxt)')].map(t=>t.dataset.ty);if(ks.every(k=>ISSV.open.has(k)))ISSV.open.clear();else ks.forEach(k=>ISSV.open.add(k));renderIss()};
   $('issFile').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const b=$('issLoadBtn');b.disabled=true;b.textContent='Reading the file …';
     try{const o=await issFromFile(fl);ISS=o;ISS_INFO={state:'ok',from:'browser'};await idbSet('issues',o);say('Issue file loaded: '+fmt(o.w.length)+' records ('+o.first+' to '+o.last+'). It is kept in this browser; press “Share with the team” to make issues.dat for GitHub.');renderIss()}
     catch(err){say('Issue file: '+(err.message||err),1);b.disabled=false;b.textContent='Load issue file…'}};
