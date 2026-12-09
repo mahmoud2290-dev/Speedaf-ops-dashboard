@@ -144,7 +144,7 @@ td.pt{font-variant-numeric:tabular-nums;color:var(--mut)}
 #send .pw{display:flex;flex-direction:column;gap:6px;font-size:13px;margin-top:12px}#send .pw input,#send .pw select,#send .pw textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 #send textarea{resize:vertical;min-height:180px;line-height:1.5;unicode-bidi:plaintext;text-align:start}
 #send .sto{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center}#send .chipx{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}#send .chipx button{border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:15px;line-height:1}
-#send .sadd{display:flex;gap:6px;flex-wrap:wrap}#send .sadd select,#send .sadd input{flex:1 1 200px}#send .sgo{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}#send .sgo .done{opacity:.6}#send a.golink{text-decoration:none;display:inline-flex;align-items:center}
+#send .sadd{display:flex;gap:6px;flex-wrap:wrap}#send .sadd select,#send .sadd input{flex:1 1 200px}#send .sgo{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}#send .sgo .done{opacity:.6}#send .smode{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--mut)}#send .smode .seg button{font-weight:600}#send a.golink{text-decoration:none;display:inline-flex;align-items:center}
 .sendhdr{border-color:#25a35a!important;color:#1f8f4e!important}[data-theme="dark"] .sendhdr{color:#4cd187!important;border-color:#4cd187!important}
 .sendbar{display:flex;justify-content:flex-end;margin:4px 0 6px}.sendbar[hidden]{display:none!important}
 .sendbtn{font:inherit;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid #25a35a;background:transparent;color:#1f8f4e;cursor:pointer}
@@ -2540,6 +2540,72 @@ function reportText(lang){
   lines.push('',L('التقرير الكامل في ملف الإكسل المرفق (كل الشيتات: الملخص، الكاستمر، المناديب، ASR، المقارنة بالشهر اللي فات، المشاكل).','The full report is in the attached Excel file (summary, customers, couriers, ASR, vs last month, issues).'));
   return lines.join('\n');
 }
+/* ---------- "Text only" messages: a complete summary written for WhatsApp, no file ---------- */
+const TXT_MAX=3800;   /* keep the message short enough for a wa.me link */
+function fitText(lines,more){let t=lines.join('\n');if(t.length<=TXT_MAX)return t;const out=[];let n=0;for(const l of lines){if((out.join('\n')+'\n'+l).length>TXT_MAX-80)break;out.push(l);n++}return out.join('\n')+'\n'+more(lines.length-n)}
+function rowsText(lang,tbl,max){
+  const ar=lang==='ar',L=(a,e)=>ar?a:e,T=tableRows(tbl),hd=T.head[T.head.length-1]||[],names=hd.map(c=>c.t);
+  const fv=c=>c.k==='p'?sP(c.v):c.k==='g'?sG(c.v):c.k==='n'?fmt(c.v):c.k==='n1'?String(c.v):String(c.v);
+  const isMx=!!tbl.closest('.wrap')&&tbl.classList.contains('mx');
+  const body=T.body.filter(r=>r.a[0]&&String(r.a[0].v)!=='');
+  const out=[];
+  body.slice(0,max).forEach((r,i)=>{
+    const nm=String(r.a[0].v),total=/^total$/i.test(nm);
+    if(isMx){/* courier / hub × issue type: total, then the biggest 3 types with their share */
+      const tot=r.a[1]?r.a[1].v:0,parts=[];for(let j=2;j<r.a.length;j++)if(r.a[j].k==='n'&&r.a[j].v)parts.push([names[j],r.a[j].v]);
+      parts.sort((a,b)=>b[1]-a[1]);
+      out.push((total?'*'+L('الإجمالي','Total')+'*':'*'+(i+1)+') '+nm+'*')+' — '+fmt(tot));
+      parts.slice(0,3).forEach(([n,v])=>out.push('   • '+n+': '+fmt(v)+' ('+sP(tot?v/tot:null)+')'));
+      return}
+    const parts=[];for(let j=1;j<r.a.length&&parts.length<6;j++){const c=r.a[j];if(c.v===''||c.k==='s')continue;parts.push(names[j]+': '+fv(c)+(r.b&&r.b[j]&&r.b[j].v!==''?' ('+fv(r.b[j])+')':''))}
+    out.push((total?'*'+L('الإجمالي','Total')+'*':'*'+(i+1)+') '+nm+'*'));
+    parts.forEach(p=>out.push('   • '+p));
+  });
+  return{lines:out,n:body.length};
+}
+function tableTextFull(lang,title,tbl){
+  const ar=lang==='ar',L=(a,e)=>ar?a:e,{scope,period}=sendScope();
+  const inIss=!!tbl.closest('#iss'),inAsr=!!tbl.closest('#asr');
+  const lines=['📊 *'+title+'*','📍 '+scope,'🗓 '+period,'','*'+L('الملخص','Summary')+'*'];
+  lines.push(...(inIss?sumIss(lang):inAsr?sumAsr(lang):sumMain(lang)).map(x=>x.replace(/^\s+/,'   ')));
+  const R=rowsText(lang,tbl,40);
+  if(R.lines.length)lines.push('','*'+L('التفاصيل','Details')+'* ('+fmt(R.n)+' '+L('صف','rows')+')',...R.lines);
+  return fitText(lines,k=>L(`… و${k} سطر كمان في الداشبورد.`,`… and ${k} more lines on the dashboard.`));
+}
+function reportTextFull(lang){
+  const ar=lang==='ar',L=(a,e)=>ar?a:e,{f,scope,period}=sendScope(),lines=['📊 *'+L('تقرير ','Report — ')+scope+'*','🗓 '+period,''];
+  /* performance */
+  lines.push('*'+L('📦 الأداء','📦 Performance')+'*',...sumMain(lang));
+  const R=cmpRanges();
+  if(R&&R.both){const one=r=>[...agg(cubeFor(f),{...f,from:r[0],to:r[1]},()=>'t').values()][0]||Z(),c=one(R.c),pf_=one(R.pFull),rc=c.del?c.col/c.del:null,rf=pf_.del?pf_.col/pf_.del:null;
+    lines.push(L('🔁 مقارنة بالشهر اللي فات كامل (','🔁 vs the full last month (')+R.rf+'): '+sP(rc)+L(' مقابل ',' vs ')+sP(rf)+' ('+sG(rc!=null&&rf!=null?(rc-rf)*100:null)+')')}
+  /* hubs of the area, or couriers of the hub */
+  const one=(m,k)=>m.get(k)||Z(),rate=o=>o.del?o.col/o.del:null;
+  if(f.hub===''&&!hasCour(f)){
+    const m=agg(cubeFor(f,'hub'),f,r=>D.hubs[r[1]]),TG_=tgFor(f),hs=[...m.entries()].filter(([,o])=>o.del>0);
+    if(hs.length>1){const tgOf=h=>{const v=TG_.hubs&&TG_.hubs[nk(h)];return v?v[f.ship==='0'?1:0]:null};
+      const gap=([h,o])=>{const t=tgOf(h),r=rate(o);return t==null||r==null?null:(r-t)*100};
+      const below=hs.filter(x=>gap(x)!=null&&gap(x)<0).sort((a,b)=>gap(a)-gap(b));
+      lines.push('','*'+L('🏢 الفروع','🏢 Hubs')+'* ('+hs.length+')');
+      hs.sort((a,b)=>rate(b[1])-rate(a[1])).slice(0,3).forEach(([h,o],i)=>lines.push(L('   🟢 الأعلى ','   🟢 Best ')+(i+1)+': '+h+' — '+sP(rate(o))+' ('+fmt(o.del)+')'));
+      hs.slice(-3).reverse().forEach(([h,o],i)=>lines.push(L('   🔴 الأقل ','   🔴 Lowest ')+(i+1)+': '+h+' — '+sP(rate(o))+' ('+fmt(o.del)+')'));
+      if(below.length)lines.push(L('   ⚠️ تحت التارجت: ','   ⚠️ Below target: ')+below.length+' — '+below.slice(0,5).map(x=>x[0]+' '+sG(gap(x))).join('، '))}}
+  {const m=agg(cubeFor(f,'cour'),f,r=>D.couriers[r[3]]),cs=[...m.entries()].filter(([,o])=>o.del>0);
+    if(cs.length>1){const minOut=Math.max(20,Math.round(cs.reduce((s,[,o])=>s+o.del,0)/cs.length*0.3));const ok=cs.filter(([,o])=>o.del>=minOut);
+      lines.push('','*'+L('🛵 المناديب','🛵 Couriers')+'* ('+cs.length+')');
+      ok.sort((a,b)=>rate(b[1])-rate(a[1])).slice(0,3).forEach(([k,o])=>lines.push('   🟢 '+k+' — '+sP(rate(o))+' ('+fmt(o.del)+')'));
+      ok.slice(-3).reverse().forEach(([k,o])=>lines.push('   🔴 '+k+' — '+sP(rate(o))+' ('+fmt(o.del)+')'));
+      lines.push(L(`   (المناديب اللي خرج معاهم ${minOut} شحنة أو أكتر)`,`   (couriers with ${minOut}+ shipments out)`))}}
+  /* ASR */
+  const a=sumAsr(lang);if(a.length){lines.push('','*🎯 ASR% Bonus*',...a.map(x=>'   '+x));
+    if($('fShip').value===''){const sv='';$('fShip').value='0';try{const l=sumAsr(lang);const last=l[l.length-1];if(last)lines.push('   Local — '+last.replace(/^ASR /,''))}finally{$('fShip').value=sv}}}
+  /* issues */
+  if(ISS){const A=issCalc();if(A.n){lines.push('','*'+L('⚠️ المشاكل','⚠️ Issues')+'*',L('   شحنات مااتسلمتش وعليها مشكلة: ','   Not delivered, with an issue: ')+fmt(A.n));
+    A.types.slice(0,5).forEach(([t,o],i)=>{lines.push('   '+(i+1)+') '+t+' — '+fmt(o.n)+' ('+sP(o.n/A.n)+')');const d=o.dets[0];if(d&&d[0]!=='(no detail)')lines.push('      ↳ '+d[0]+' ('+sP(d[1].n/o.n)+')')});
+    const rc=A.stat.get('Return Collection')||0;lines.push(L('   ↩️ في Return Collection: ','   ↩️ In Return Collection: ')+fmt(rc)+' ('+sP(rc/A.n)+')');
+    const ops=A.ops.slice(0,3);if(ops.length&&(f.hub!==''||hasCour(f)))lines.push(L('   أكتر مناديب سجّلوا مشاكل: ','   Couriers with the most issues: ')+ops.map(([k,o])=>k+' ('+fmt(o.n)+')').join('، '))}}
+  return fitText(lines,k=>L(`… و${k} سطر كمان في الداشبورد.`,`… and ${k} more lines on the dashboard.`));
+}
 let CAPTURE=null;
 function reportFile(){return new Promise((res,rej)=>{CAPTURE=res;exportData('xlsx').then(()=>{if(CAPTURE===res){CAPTURE=null;rej(new Error('The report could not be made.'))}},e=>{CAPTURE=null;rej(e)})}).finally(()=>{CAPTURE=null})}
 
@@ -2549,18 +2615,24 @@ const isPhone=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||
 function sendOpen(wrap){
   const canSh=isPhone()&&!!navigator.canShare;
   const isRep=wrap==='report',tbl=isRep?null:wrap.querySelector('table'),title=isRep?'Full report — '+sendScope().scope:sendTitle(wrap),mine=contactsFor();
-  SEND={tbl,title,lang:SEND&&SEND.lang||'ar',file:null,dl:false,to:mine.map(c=>CONTACTS.indexOf(c)),extra:[]};
+  SEND={tbl,title,lang:SEND&&SEND.lang||'ar',mode:SEND&&SEND.mode||'file',file:null,dl:false,to:mine.map(c=>CONTACTS.indexOf(c)),extra:[]};
   const opts=CONTACTS.map((x,i)=>`<option value="${i}">${esc(x.hub)}${x.name?' — '+esc(x.name):''}${x.group?' (group)':' ('+esc(x.phone)+')'}</option>`).join('');
   $('sendBox').innerHTML=`<h2>Send on WhatsApp</h2><p class="cap">${esc(title)}</p>
   <div class="pw">To<div id="sendTo" class="sto"></div>
   <div class="sadd">${CONTACTS.length?`<select id="sendWho"><option value="">+ add a manager…</option>${opts}</select>`:''}<input id="sendNum" placeholder="+ add a number, e.g. 01001234567"><button type="button" class="ghost" id="sendAdd">Add</button></div></div>
   ${CONTACTS.length?'':'<p class="cap">No “Contacts” tab found in the Google Sheet yet, so add numbers by hand. A tab named Contacts with the columns Hub · Name · Phone fills them in automatically (several rows, or several numbers in one cell, for several managers).</p>'}
+  <div class="smode"><span>Send</span><div class="seg" id="sendMode"><button data-m="file" class="${SEND.mode==='file'?'on':''}">With the Excel file</button><button data-m="text" class="${SEND.mode==='text'?'on':''}">Text only (full summary)</button></div></div>
   <div class="seg" id="sendLang" style="margin-top:10px"><button data-l="ar" class="${SEND.lang==='ar'?'on':''}">عربي</button><button data-l="en" class="${SEND.lang==='en'?'on':''}">English</button></div>
-  <label class="pw">Message (you can edit it)<textarea id="sendMsg" rows="12"></textarea></label>
+  <label class="pw">Message (you can edit it) <small id="sendLen" class="cap"></small><textarea id="sendMsg" rows="12"></textarea></label>
   <div class="btns"><button type="button" class="upbtn alt" id="sendFile">${canSh?'Share file + message…':isRep?'1. Download the report (Excel)':'1. Download the table (Excel)'}</button><button type="button" class="ghost" id="sendCopy">Copy message</button><button type="button" class="ghost" id="sendClose">Close</button></div>
   <div id="sendGoList" class="sgo"></div>
-  <ol class="cap">${canSh?'<li>Quickest on a phone: “Share file + message”, pick WhatsApp and tick all the managers (or the hub’s group) at once.</li><li>Or open each manager’s chat with the buttons above: the message is ready, attach the file and send.</li>':'<li><b>Download</b>: the Excel file '+(isRep?'of the whole report':'of this table')+' goes to your Downloads folder.</li><li><b>Open chat</b> for each manager: WhatsApp (Web or the desktop app) opens with the message ready. Press <b>Send</b>, then the paperclip (📎) → Document → choose the downloaded file → Send. Repeat for the next manager.</li>'}<li>For a WhatsApp group, put its invite link (chat.whatsapp.com/…) in the Phone column: the message is copied and the group opens, so you paste it once for everyone.</li></ol>`;
-  const msg=()=>{const t=$('sendMsg');t.value=isRep?reportText(SEND.lang):sendText(SEND.lang,title,tbl);t.dir='auto'};msg();
+  <ol class="cap" id="sendHelpT" hidden><li>The message alone carries the whole summary: press <b>Open chat</b> for each manager, then <b>Send</b> in WhatsApp. No file is downloaded.</li><li>For a WhatsApp group, the message is copied and the group opens: paste it once for everyone.</li></ol>
+  <ol class="cap" id="sendHelpF">${canSh?'<li>Quickest on a phone: “Share file + message”, pick WhatsApp and tick all the managers (or the hub’s group) at once.</li><li>Or open each manager’s chat with the buttons above: the message is ready, attach the file and send.</li>':'<li><b>Download</b>: the Excel file '+(isRep?'of the whole report':'of this table')+' goes to your Downloads folder.</li><li><b>Open chat</b> for each manager: WhatsApp (Web or the desktop app) opens with the message ready. Press <b>Send</b>, then the paperclip (📎) → Document → choose the downloaded file → Send. Repeat for the next manager.</li>'}<li>For a WhatsApp group, put its invite link (chat.whatsapp.com/…) in the Phone column: the message is copied and the group opens, so you paste it once for everyone.</li></ol>`;
+  const msg=()=>{const t=$('sendMsg'),txt=SEND.mode==='text';t.value=isRep?(txt?reportTextFull(SEND.lang):reportText(SEND.lang)):(txt?tableTextFull(SEND.lang,title,tbl):sendText(SEND.lang,title,tbl));t.dir='auto';
+    $('sendFile').hidden=txt;$('sendHelpF').hidden=txt;$('sendHelpT').hidden=!txt;$('sendLen').textContent=fmt(t.value.length)+' characters'};
+  $('sendMode').onclick=e=>{const m=e.target.dataset.m;if(m){SEND.mode=m;$('sendMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));msg();if(m==='file'&&!SEND.file&&!pre)pre=getFile().catch(()=>null)}};
+  $('sendMsg').oninput=()=>{$('sendLen').textContent=fmt($('sendMsg').value.length)+' characters'};
+  msg();
   const people=()=>SEND.to.map(i=>CONTACTS[i]).filter(Boolean).concat(SEND.extra.map(p=>({hub:'',name:'',phone:p,group:false})));
   const draw=()=>{
     const P=people();
@@ -2572,7 +2644,7 @@ function sendOpen(wrap){
     $('sendGoList').querySelectorAll('a[data-g]').forEach(a=>a.onclick=e=>{const c=L[+a.dataset.g],txt=$('sendMsg').value;
       if(c.group){a.href=/^https?:/i.test(c.phone)?c.phone:'https://'+c.phone;try{navigator.clipboard.writeText(txt)}catch(_){}}
       else{const n=c.any?'':waNum(c.phone);if(!c.any&&n.length<10){e.preventDefault();say('That phone number looks too short: '+c.phone,1);return}a.href='https://wa.me/'+n+'?text='+encodeURIComponent(txt)}
-      if(!canSh&&!SEND.dl&&SEND.file){saveBlob(SEND.file,SEND.file.name);SEND.dl=true}
+      if(SEND.mode==='file'&&!canSh&&!SEND.dl&&SEND.file){saveBlob(SEND.file,SEND.file.name);SEND.dl=true}
       a.classList.add('done');if(!a.textContent.startsWith('✓ '))a.textContent='✓ '+a.textContent;
       if(c.group)say('Message copied: paste it in the group, attach the file and send.');});
   };
@@ -2584,7 +2656,7 @@ function sendOpen(wrap){
   const base=('speedaf-'+title).toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
   const getFile=async()=>SEND.file||(SEND.file=isRep?await reportFile():await sendXlsx(tbl,title,sendScope().scope+' · '+sendScope().period,base));
   /* the file is made as soon as the dialog opens, so the phone share sheet still counts as a direct tap */
-  const pre=getFile().catch(()=>null);
+  let pre=SEND.mode==='file'?getFile().catch(()=>null):null;
   $('sendFile').onclick=async()=>{const b=$('sendFile');b.disabled=true;let file=null;
     try{file=SEND.file||await pre||await getFile()}catch(e){say('Could not make the file: '+(e.message||e),1);b.disabled=false;return}
     try{
