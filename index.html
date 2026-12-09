@@ -144,7 +144,7 @@ td.pt{font-variant-numeric:tabular-nums;color:var(--mut)}
 #send .pw{display:flex;flex-direction:column;gap:6px;font-size:13px;margin-top:12px}#send .pw input,#send .pw select,#send .pw textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 #send textarea{resize:vertical;min-height:180px;line-height:1.5;unicode-bidi:plaintext;text-align:start}
 #send .sto{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center}#send .chipx{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}#send .chipx button{border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:15px;line-height:1}
-#send .sadd{display:flex;gap:6px;flex-wrap:wrap}#send .sadd select,#send .sadd input{flex:1 1 200px}#send .sgo{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}#send .sgo .done{opacity:.6}
+#send .sadd{display:flex;gap:6px;flex-wrap:wrap}#send .sadd select,#send .sadd input{flex:1 1 200px}#send .sgo{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}#send .sgo .done{opacity:.6}#send a.golink{text-decoration:none;display:inline-flex;align-items:center}
 .sendhdr{border-color:#25a35a!important;color:#1f8f4e!important}[data-theme="dark"] .sendhdr{color:#4cd187!important;border-color:#4cd187!important}
 .sendbar{display:flex;justify-content:flex-end;margin:4px 0 6px}.sendbar[hidden]{display:none!important}
 .sendbtn{font:inherit;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid #25a35a;background:transparent;color:#1f8f4e;cursor:pointer}
@@ -2411,6 +2411,13 @@ function parseContacts(a){
   }
   return out;
 }
+function waNum(p){
+  let t=String(p||'').replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-0x6F0).replace(/[^\d+]/g,'');
+  if(t.startsWith('+'))t=t.slice(1);if(t.startsWith('00'))t=t.slice(2);
+  if(/^0\d{10}$/.test(t))t='2'+t;            /* Egyptian mobile 01xxxxxxxxx -> 201xxxxxxxxx */
+  if(/^1\d{9}$/.test(t))t='20'+t;
+  return t;
+}
 /* split a cell into numbers / links; a slash inside a link is not a separator */
 function splitNums(t){return String(t).split(/\s*[,;\n،]\s*|\s+\/\s+/).flatMap(x=>/https?:|whatsapp\.com/i.test(x)?[x]:x.split('/')).map(x=>x.trim()).filter(Boolean)}
 function contactsFor(){
@@ -2559,12 +2566,15 @@ function sendOpen(wrap){
     const P=people();
     $('sendTo').innerHTML=P.length?P.map((c,k)=>`<span class="chipx">${esc(c.name||c.hub||'Number')}${c.group?' · group':' · '+esc(c.phone)}<button type="button" data-k="${k}" aria-label="Remove">×</button></span>`).join(''):'<span class="cap">Nobody yet: add a manager or a number below (or open WhatsApp and choose there).</span>';
     $('sendTo').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k<SEND.to.length)SEND.to.splice(k,1);else SEND.extra.splice(k-SEND.to.length,1);draw()});
-    $('sendGoList').innerHTML=(P.length?P:[{name:'',phone:'',group:false,any:true}]).map((c,k)=>`<button type="button" class="upbtn" data-g="${k}">${c.any?'Open WhatsApp (choose the chat there)':c.group?'Open group: '+esc(c.name||c.hub)+' (message copied)':'Open chat: '+esc(c.name||c.phone)}</button>`).join('');
-    $('sendGoList').querySelectorAll('button[data-g]').forEach(b=>b.onclick=async()=>{const c=(P.length?P:[{any:true}])[+b.dataset.g],txt=$('sendMsg').value;
-      if(!canSh&&!SEND.dl){try{const file=await getFile();saveBlob(file,file.name);SEND.dl=true}catch(e){}}
-      if(c.group){try{await navigator.clipboard.writeText(txt)}catch(e){}window.open(c.phone.startsWith('http')?c.phone:'https://'+c.phone,'_blank','noopener');say('Message copied: paste it in the group, attach the file and send.');}
-      else{const n=c.any?'':waNum(c.phone);if(!c.any&&n.length<10){say('That phone number looks too short: '+c.phone,1);return}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener')}
-      b.classList.add('done');b.textContent='✓ '+b.textContent.replace(/^✓ /,'')});
+    /* real links (not window.open after a wait), so the browser never blocks them as pop-ups */
+    const L=P.length?P:[{name:'',phone:'',group:false,any:true}];
+    $('sendGoList').innerHTML=L.map((c,k)=>`<a class="upbtn golink" href="#" target="_blank" rel="noopener" data-g="${k}">${c.any?'Open WhatsApp (choose the chat there)':c.group?'Open group: '+esc(c.name||c.hub)+' (message copied)':'Open chat: '+esc(c.name||c.phone)}</a>`).join('');
+    $('sendGoList').querySelectorAll('a[data-g]').forEach(a=>a.onclick=e=>{const c=L[+a.dataset.g],txt=$('sendMsg').value;
+      if(c.group){a.href=/^https?:/i.test(c.phone)?c.phone:'https://'+c.phone;try{navigator.clipboard.writeText(txt)}catch(_){}}
+      else{const n=c.any?'':waNum(c.phone);if(!c.any&&n.length<10){e.preventDefault();say('That phone number looks too short: '+c.phone,1);return}a.href='https://wa.me/'+n+'?text='+encodeURIComponent(txt)}
+      if(!canSh&&!SEND.dl&&SEND.file){saveBlob(SEND.file,SEND.file.name);SEND.dl=true}
+      a.classList.add('done');if(!a.textContent.startsWith('✓ '))a.textContent='✓ '+a.textContent;
+      if(c.group)say('Message copied: paste it in the group, attach the file and send.');});
   };
   draw();
   const w=$('sendWho');if(w)w.onchange=()=>{const i=+w.value;if(w.value!==''&&!SEND.to.includes(i))SEND.to.push(i);w.value='';draw()};
