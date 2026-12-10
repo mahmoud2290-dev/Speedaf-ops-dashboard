@@ -2739,8 +2739,13 @@ const _render=render;render=function(){_render.apply(null,arguments);asof()};
 class ApiErr extends Error{constructor(code,msg){super(msg);this.code=code}}
 async function apiFetch(pass){
   let r,txt;
-  try{r=await fetch(CONFIG.API_URL+(CONFIG.API_URL.includes('?')?'&':'?')+'pass='+encodeURIComponent(pass),{redirect:'follow',cache:'no-store'});txt=await r.text()}
-  catch(e){throw new ApiErr('network','Could not reach the Google Sheet service. Check the internet connection, and that the Apps Script web app is deployed with “Who has access: Anyone”.')}
+  /* a failed request is tried again twice (Google sometimes drops a request, e.g. while the snapshot is being rewritten) */
+  let lastErr=null;
+  for(let k=0;k<3;k++){
+    try{r=await fetch(CONFIG.API_URL+(CONFIG.API_URL.includes('?')?'&':'?')+'pass='+encodeURIComponent(pass),{redirect:'follow',cache:'no-store'});txt=await r.text();lastErr=null;break}
+    catch(e){lastErr=e;if(k<2)await new Promise(res=>setTimeout(res,k?8000:3000))}
+  }
+  if(lastErr)throw new ApiErr('network','Could not reach the Google Sheet service (tried 3 times)'+(META&&META.src==='api'&&META.at?'; the numbers on screen are from the last good refresh, '+fdt(META.at):'')+'. Check the internet connection and press “Refresh data now” again; if it keeps failing, open Apps Script → Executions and look at the latest doGet.');
   const head=txt.slice(0,3000);
   if(/unauthori[sz]ed/i.test(head)&&txt.length<3000)throw new ApiErr('auth','Unauthorized');
   if(/^\s*</.test(txt))throw new ApiErr('access','The Google Apps Script link returned a web page instead of data. Re-deploy it as a Web app with “Execute as: Me” and “Who has access: Anyone”.');
