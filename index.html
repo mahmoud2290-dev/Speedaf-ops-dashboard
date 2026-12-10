@@ -138,6 +138,16 @@ td.pt{font-variant-numeric:tabular-nums;color:var(--mut)}
 #pdfMenu{min-width:270px}
 .menu button{white-space:nowrap}
 #printMeta{display:none}
+.ss{position:relative}.ssnative{display:none!important}
+.ssbtn{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:130px;max-width:210px;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left}
+.ssbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ssbtn svg{flex:none;color:var(--mut)}.ssbtn:hover,.ssbtn[aria-expanded="true"]{border-color:var(--acc)}.ssbtn.set{border-color:var(--acc)}
+.sspop{position:absolute;top:100%;left:0;margin-top:4px;z-index:85;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:max(100%,260px);padding:6px}
+.sspop[hidden]{display:none}
+.ssq{font:inherit;font-size:13.5px;width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-bottom:4px}
+.sslist{max-height:300px;overflow:auto}.sso{font-size:13.5px;padding:6px 8px;border-radius:5px;cursor:pointer;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sso.act{background:var(--bar)}.sso.sel{font-weight:700;color:var(--acc)}.sso mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:2px}
+.ssnone{font-size:12.5px;color:var(--mut);padding:6px 8px}
+@media (max-width:640px){.ssbtn{min-width:0;width:100%;max-width:none}}
 #send{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}#send[hidden]{display:none!important}
 #send .archbox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:92vh;overflow:auto;padding:16px 18px;font-size:14px}
 #send h2{margin:0 0 4px;font-size:18px}#send .btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#send ol{padding-left:18px;line-height:1.6}
@@ -449,7 +459,7 @@ const gap=(r,t)=>t==null?null:(r-t)*100,ach=(r,t)=>t?r/t:null;
 function render(){
   const f=F(),DM=(S.dim==='asr'||S.dim==='iss')?'hub':S.dim;
   if(f.from>f.to){$('fTo').value=f.from;f.to=f.from}
-  perSync();
+  perSync();ssSync();
   const TGC=tgFor(f);
   $('range').textContent='— '+dl(f.from)+' to '+dl(f.to);
   const tot=[...agg(cubeFor(f),f,()=>'t').values()][0]||Z();
@@ -532,6 +542,43 @@ function render(){
   drawCharts();
   asrToggle();issToggle();addSendBars();
 }
+/* ---------- Searchable filters: Area, Hub, Ship Mode, Courier, Customer ----------
+   The original <select> stays (hidden) and keeps the value; a button + search box shows over it. */
+const ssEsc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ssEnhance(id){
+  const esc=ssEsc;
+  const sel=$(id);if(!sel||sel.dataset.ss)return;sel.dataset.ss='1';
+  const wrap=document.createElement('div');wrap.className='ss';sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(sel);sel.classList.add('ssnative');
+  const btn=document.createElement('button');btn.type='button';btn.className='ssbtn';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+  const pop=document.createElement('div');pop.className='sspop';pop.hidden=true;
+  pop.innerHTML='<input type="search" class="ssq" placeholder="Search…" autocomplete="off" spellcheck="false"><div class="sslist" role="listbox"></div>';
+  wrap.append(btn,pop);
+  const q=pop.querySelector('.ssq'),list=pop.querySelector('.sslist');let items=[],act=0;
+  const hl=(t,s)=>{if(!s)return esc(t);const i=t.toLowerCase().indexOf(s);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+s.length))+'</mark>'+esc(t.slice(i+s.length))};
+  const label=()=>{const o=sel.selectedOptions[0];btn.innerHTML='<span>'+esc(o?o.text:'')+'</span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';btn.title=o?o.text:'';btn.classList.toggle('set',!!sel.value)};
+  const draw=()=>{const s=q.value.trim().toLowerCase();items=[...sel.options].filter(o=>!s||o.text.toLowerCase().includes(s));
+    act=s?0:Math.max(0,items.findIndex(o=>o.value===sel.value));const MAX=300;
+    list.innerHTML=items.length?items.slice(0,MAX).map((o,i)=>`<div class="sso${o.value===sel.value?' sel':''}${i===act?' act':''}" data-i="${i}" role="option" aria-selected="${o.value===sel.value}">${hl(o.text,s)}</div>`).join('')+(items.length>MAX?`<div class="ssnone">${items.length-MAX} more — keep typing</div>`:''):'<div class="ssnone">No match</div>';
+    const a=list.querySelector('.act');if(a)a.scrollIntoView({block:'nearest'})};
+  const close=()=>{pop.hidden=true;btn.setAttribute('aria-expanded','false')};
+  const open=()=>{document.querySelectorAll('.sspop').forEach(p=>{if(p!==pop)p.hidden=true});pop.hidden=false;btn.setAttribute('aria-expanded','true');q.value='';draw();q.focus()};
+  const pick=i=>{const o=items[i];if(!o)return;close();if(sel.value!==o.value){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}label();btn.focus()};
+  btn.onclick=e=>{e.preventDefault();e.stopPropagation();pop.hidden?open():close()};
+  btn.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='Enter'||(e.key.length===1&&!e.ctrlKey&&!e.metaKey)){e.preventDefault();open();if(e.key.length===1){q.value=e.key;draw()}}};
+  q.oninput=draw;
+  q.onkeydown=e=>{const n=Math.min(items.length,300);
+    if(e.key==='ArrowDown'){e.preventDefault();act=Math.min(n-1,act+1)}else if(e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,act-1)}
+    else if(e.key==='Enter'){e.preventDefault();pick(act);return}else if(e.key==='Escape'){e.preventDefault();close();btn.focus();return}else return;
+    list.querySelectorAll('.sso').forEach((d,i)=>d.classList.toggle('act',i===act));const a=list.querySelector('.act');if(a)a.scrollIntoView({block:'nearest'})};
+  list.onmousedown=e=>e.preventDefault();
+  list.onclick=e=>{const d=e.target.closest('.sso');if(d)pick(+d.dataset.i)};
+  pop.onclick=e=>e.stopPropagation();
+  sel.addEventListener('change',label);new MutationObserver(label).observe(sel,{childList:true});
+  sel._ss=label;label();
+}
+function ssSync(){['fArea','fHub','fShip','fCour','fCust'].forEach(id=>{const s=$(id);if(s&&s._ss)s._ss()})}
+['fArea','fHub','fShip','fCour','fCust'].forEach(ssEnhance);
+document.addEventListener('click',e=>{if(!e.target.closest('.ss'))document.querySelectorAll('.sspop').forEach(p=>p.hidden=true)});
 /* ---------- Period picker: one box + two-month calendar + quick chips (drives the hidden From / To selects) ---------- */
 const PER={view:null,a:null,pend:false};
 const perYm=i=>D.days[i].slice(0,7),perMonths=()=>[...new Set(D.days.map(d=>d.slice(0,7)))];
