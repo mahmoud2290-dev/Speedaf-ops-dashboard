@@ -1330,14 +1330,19 @@ function mxHtml(M){
   const sk=ISSV.mxSort||'tot',val=r=>sk==='tot'?r.tot:(r.ty.get(sk)||0);
   const rows=M.rows.slice().sort((a,b)=>val(b)-val(a)||b.tot-a.tot);
   const f=F(),canLvl=f.hub===''&&!hasCour(f)&&!f.area;
-  const rng=new Map(M.types.map(t=>{let a=Infinity,b=-Infinity;M.rows.forEach(r=>{if(!r.tot)return;const q=(r.ty.get(t)||0)/r.tot;if(q<a)a=q;if(q>b)b=q});return[t,[a,b]]}));
-  const cell=(r,t)=>{const v=r.ty.get(t)||0,p=r.tot?v/r.tot:0,on=ISSV.mxSel&&ISSV.mxSel.r===r.name&&ISSV.mxSel.t===t,[lo,hi]=rng.get(t)||[0,0];
-    const bg=v?(typeof heatColor==='function'&&hi>lo?heatColor(1-(p-lo)/(hi-lo)):'color-mix(in srgb,var(--acc) '+Math.round(5+p*45)+'%,transparent)'):'';
-    return`<td class="mc${on?' on':''}${v&&hi>lo?' heatx':''}" data-r="${esc(r.name)}" data-t="${esc(t)}" style="${bg?'background:'+bg:''}">${v?'<b>'+fmt(v)+'</b><small>'+(p*100).toFixed(1)+'%</small>':'<small>—</small>'}</td>`};
+  /* colours: Total column on its own (highest = red), issue types across each row on their own (highest in the row = red) */
+  const HC=typeof heatColor==='function';let tlo=Infinity,thi=-Infinity;M.rows.forEach(r=>{if(r.tot<tlo)tlo=r.tot;if(r.tot>thi)thi=r.tot});
+  const rowRng=r=>{let a=Infinity,b=-Infinity;M.types.forEach(t=>{const v=r.ty.get(t)||0;if(v>0){if(v<a)a=v;if(v>b)b=v}});return[a,b]};
+  const totBg=r=>r.name==='Total'||!HC||thi<=tlo?'':heatColor(1-(r.tot-tlo)/(thi-tlo));
+  const RR=new Map();
+  const cell=(r,t)=>{const v=r.ty.get(t)||0,p=r.tot?v/r.tot:0,on=ISSV.mxSel&&ISSV.mxSel.r===r.name&&ISSV.mxSel.t===t;
+    if(!RR.has(r))RR.set(r,rowRng(r));const[lo,hi]=RR.get(r);
+    const bg=v&&HC?heatColor(hi>lo?1-(v-lo)/(hi-lo):0):v?'color-mix(in srgb,var(--acc) '+Math.round(5+p*45)+'%,transparent)':'';
+    return`<td class="mc${on?' on':''}${v&&HC?' heatx':''}" data-r="${esc(r.name)}" data-t="${esc(t)}" style="${bg?'background:'+bg:''}">${v?'<b>'+fmt(v)+'</b><small>'+(p*100).toFixed(1)+'%</small>':'<small>—</small>'}</td>`};
   const totRow={name:'Total',tot:M.tot,ty:M.tt};
-  const line=(r,cls)=>`<tr class="${cls||''}"><td class="name" title="${esc(r.name)}">${esc(r.name)}</td><td class="mc mt${ISSV.mxSel&&ISSV.mxSel.r===r.name&&!ISSV.mxSel.t?' on':''}" data-r="${esc(r.name)}" data-t=""><b>${fmt(r.tot)}</b><small>${M.tot?(r.tot/M.tot*100).toFixed(1)+'% of all':''}</small></td>${M.types.map(t=>cell(r,t)).join('')}</tr>`;
+  const line=(r,cls)=>`<tr class="${cls||''}"><td class="name" title="${esc(r.name)}">${esc(r.name)}</td><td class="mc mt${ISSV.mxSel&&ISSV.mxSel.r===r.name&&!ISSV.mxSel.t?' on':''}${totBg(r)?' heatx':''}" data-r="${esc(r.name)}" data-t=""${totBg(r)?' style="background:'+totBg(r)+'"':''}><b>${fmt(r.tot)}</b><small>${M.tot?(r.tot/M.tot*100).toFixed(1)+'% of all':''}</small></td>${M.types.map(t=>cell(r,t)).join('')}</tr>`;
   let h=`<div class="ihrow"><h3 class="ih">Issue types by ${M.label.toLowerCase()}</h3>${canLvl?`<div class="seg" id="mxLvl"><button data-l="area" class="${M.lvl==='area'?'on':''}">Areas</button><button data-l="hub" class="${M.lvl==='hub'?'on':''}">Hubs</button></div>`:''}</div>
-  <p class="cap">${M.lvl==='cour'?'Hub filter on: one row per courier (Operator in the file).':M.lvl==='hub'?'One row per hub.':'One row per area.'} Each cell = number, and below it its share of that row’s total; per column, red = highest share, green = lowest. Click a cell for its details, a column title to sort.</p>
+  <p class="cap">${M.lvl==='cour'?'Hub filter on: one row per courier (Operator in the file).':M.lvl==='hub'?'One row per hub.':'One row per area.'} Each cell = number, and below it its share of that row’s total; Total column: red = most issues, green = fewest. Issue types are coloured across each row: red = that row’s biggest issue, green = its smallest. Click a cell for its details, a column title to sort.</p>
   <div class="wrap"><table class="it mx"><thead><tr><th class="l">${M.label}</th><th data-s="tot" class="${sk==='tot'?'on':''}">Total${sk==='tot'?' ▼':''}</th>${M.types.map(t=>`<th data-s="${esc(t)}" class="${sk===t?'on':''}">${esc(t)}${sk===t?' ▼':''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>line(r)).join('')}${rows.length>1?line(totRow,'tot'):''}</tbody></table></div>`;
   const S_=ISSV.mxSel;
   if(S_){const r=S_.r==='Total'?{name:'Total',tot:M.tot,det:M.td,ty:M.tt}:M.rows.find(x=>x.name===S_.r);
