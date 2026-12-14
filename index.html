@@ -386,7 +386,7 @@ td.heat,td.heatx,td.heat.neg,td.heat.pos{color:#1F2933!important}:root[data-them
 <button id="archBtn" class="upbtn alt" type="button" title="Keep the numbers of past months after deleting their rows from the Google Sheet">Month archive</button>
 <button id="upBtn" class="upbtn alt" type="button" title="Emergency option: load an Excel / CSV file from your computer instead of the Google Sheet" fdprocessedid="l8b26l">Upload Excel / CSV (backup)</button>
 <button id="sendRepBtn" class="upbtn alt sendhdr" type="button" title="Send the whole report of the selected hub / area on WhatsApp">Send report on WhatsApp</button>
-<div class="menuwrap"><button id="expBtn" class="upbtn alt" fdprocessedid="ztjr4">Export filtered data (Excel/CSV)</button><div class="menu" id="expMenu" hidden=""><button data-k="xlsx" fdprocessedid="7nk2">Export as Excel (.xlsx)</button><button data-k="csv" fdprocessedid="apsempa">Export as CSV</button></div></div>
+<div class="menuwrap"><button id="expBtn" class="upbtn alt" fdprocessedid="ztjr4">Export filtered data (Excel/CSV)</button><div class="menu" id="expMenu" hidden=""><button data-k="xlsx" fdprocessedid="7nk2">Export as Excel (.xlsx)</button><button data-k="fx" title="One Excel file with a Filter tab: choose Area, Hub and Courier inside Excel and every tab changes">Excel with filters (Area / Hub / Courier)</button><button data-k="csv" fdprocessedid="apsempa">Export as CSV</button></div></div>
 <div class="menuwrap"><button id="pdfBtn" class="upbtn alt" type="button" title="Opens the print dialog: choose Save as PDF as the destination" fdprocessedid="3299xq">Download / Print as PDF</button><div class="menu" id="pdfMenu" hidden=""><button data-p="dash">Whole dashboard (KPIs, charts and table)</button><button data-p="table">Data table only (all rows)</button></div></div>
 <input type="file" id="file" accept=".xlsx,.xls,.csv" multiple="" hidden=""></div></div>
 <div id="printMeta"></div>
@@ -1117,7 +1117,7 @@ $('reset').onclick=()=>{D=D0;TG=D0.T||{hubs:{},areas:{},total:null};META={demo:t
 $('expBtn').onclick=e=>{e.stopPropagation();$('pdfMenu').hidden=true;$('expMenu').hidden=!$('expMenu').hidden};
 $('pdfBtn').onclick=e=>{e.stopPropagation();$('expMenu').hidden=true;$('pdfMenu').hidden=!$('pdfMenu').hidden};
 document.addEventListener('click',()=>{$('expMenu').hidden=true;$('pdfMenu').hidden=true});
-$('expMenu').onclick=e=>{if(e.target.dataset.k)exportData(e.target.dataset.k)};
+$('expMenu').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(k==='fx')exportFiltered();else exportData(k)};
 const qv=v=>'"'+String(v).replace(/"/g,'""')+'"';
 const cellCsv=c=>!c||c.v==null?'':c.k==='s'?qv(c.v):c.k==='n'?String(Math.round(c.v)):c.k==='p'?(c.v*100).toFixed(1)+'%':c.k==='p2'?(c.v*100).toFixed(2)+'%':c.k==='g2'?c.v.toFixed(2)+'%':c.k==='gp'?(c.v*100).toFixed(1)+'%':c.v.toFixed(1);
 const cellX=c=>c.k==='s'?{v:c.v,t:'s'}:{v:c.v,t:'n',z:{n:'#,##0',p:'0.0%',g:'+0.0;-0.0;0.0',p2:'0.00%',g2:'+0.00"%";-0.00"%";0.00"%"',gp:'+0.0%;-0.0%;0.0%',gi:'+0.0;-0.0;0.0',n1:'0.0'}[c.k]};
@@ -1206,6 +1206,29 @@ function xPut(ws,r,c,cell,fill,white){
     else if(v<0){x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFFFF'}};x.font=Object.assign({},x.font||{},{bold:true,color:{argb:'FFFF0000'}})}
   }
   return x;
+}
+/* Excel-style colour scale for the report (same rules as the dashboard): highest % green -> yellow -> lowest red, per column;
+   reversed (highest = red) for "bad" measures and everywhere in the Issues sheet */
+const XHEAT=(()=>{const R=[248,105,107],Y=[255,235,132],G=[99,190,123],o=[];for(let i=0;i<=10;i++){const t=i/10,a=t<.5?R:Y,b=t<.5?Y:G,u=t<.5?t*2:(t-.5)*2;o.push(a.map((v,k)=>Math.round(v+(b[k]-v)*u)).map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase())}return o})();
+function xHeatFill(c,t){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+XHEAT[Math.round(Math.max(0,Math.min(1,t))*10)]}}}
+function xHeat(ws,iss){
+  const BAD=/\bD2\b|over 2|> ?2 days|unclass|reject|return|fail|issue|late|not delivered|undeliver/i,SKIP=/target|share of|% of total/i;
+  const rc=ws.rowCount||0,cc=ws.columnCount||0,fillOf=c=>c&&c.fill&&c.fill.fgColor&&c.fill.fgColor.argb?String(c.fill.fgColor.argb).toUpperCase():'';
+  let head=null,buckets=null;
+  const flush=()=>{if(!buckets)return;buckets.forEach((list,c)=>{const h=head[c]||'';if(SKIP.test(h)&&!/vs/i.test(h))return;if(list.length<3)return;
+    let mn=Infinity,mx=-Infinity;list.forEach(([,v])=>{if(v<mn)mn=v;if(v>mx)mx=v});if(mx-mn<1e-12)return;const rev=iss?true:BAD.test(h);
+    list.forEach(([cell,v])=>{let t=(v-mn)/(mx-mn);if(rev)t=1-t;xHeatFill(cell,t)})});buckets=null};
+  for(let r=1;r<=rc;r++){
+    const c1=ws.getCell(r,1),f1=fillOf(c1);let nv=0;
+    if(f1.endsWith('F79646'))for(let c=1;c<=cc;c++){const v=ws.getCell(r,c).value;if(v!=null&&v!=='')nv++}
+    if(f1.endsWith('215968')||(f1.endsWith('F79646')&&nv>=2)){flush();head=[];buckets=new Map();for(let c=1;c<=cc;c++){const v=ws.getCell(r,c).value;head[c]=v==null?'':String(v)}continue}
+    if(f1.endsWith('F79646')){flush();head=null;continue}
+    if(!buckets)continue;
+    const t1=c1.value==null?'':String(c1.value);if(/^\s*(grand )?total/i.test(t1))continue;
+    for(let c=2;c<=cc;c++){const x=ws.getCell(r,c);if(fillOf(x))continue;if(typeof x.value!=='number'||!isFinite(x.value))continue;if(x.numFmt!=='0.0%'&&x.numFmt!=='0.00%')continue;
+      let b=buckets.get(c);if(!b){b=[];buckets.set(c,b)}b.push([x,x.value])}
+  }
+  flush();
 }
 function xSummary(wb,rows){
   const ws=wb.addWorksheet('Hub Summary',{views:[{showGridLines:true}]});
@@ -1374,9 +1397,13 @@ function xMatrix(ws,y,T){
   if(T.groups){let x=1;T.groups.forEach(([t,sp])=>{for(let j=0;j<sp;j++)xStyle(ws.getCell(y,x+j),XS.org);ws.getCell(y,x).value=t||null;if(sp>1)ws.mergeCells(y,x,y,x+sp-1);x+=sp});y++}
   T.cols.forEach((t,j)=>{xPut(ws,y,j+1,{v:t,k:'s'},XS.dk,true).alignment={horizontal:'center',vertical:'middle',wrapText:true}});ws.getRow(y).height=44;y++;
   const shade=p=>{const a=[255,255,255],b=[0x8E,0xB4,0xE3],c=a.map((v,i)=>Math.round(v+(b[i]-v)*Math.min(1,p*1.6)));return'FF'+c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()};
+  /* colours as on the dashboard: Total column on its own (most issues = red), issue types across each row (row's biggest = red) */
+  const num=c=>c&&typeof c.v==='number'?c.v:0;let tlo=Infinity,thi=-Infinity;T.pairs.forEach(P=>{if(P.total)return;const v=num(P.cnt[1]);if(v<tlo)tlo=v;if(v>thi)thi=v});
   T.pairs.forEach(P=>{
-    P.cnt.forEach((c,j)=>{const p=P.pct[j]&&P.pct[j].k==='p'?P.pct[j].v:0;xPut(ws,y,j+1,c,j<2||P.total?XS.lb:(c.v?shade(p):null))});
-    P.pct.forEach((c,j)=>{const cell=xPut(ws,y+1,j+1,c,j<2||P.total?XS.lb:null);cell.font={name:'Calibri',size:10,italic:true,bold:false,color:{argb:'FF595959'}}});
+    let lo=Infinity,hi=-Infinity;P.cnt.forEach((c,j)=>{if(j<2)return;const v=num(c);if(v>0){if(v<lo)lo=v;if(v>hi)hi=v}});
+    const tOf=j=>{const v=num(P.cnt[j]);if(j===1)return P.total||!(thi>tlo)?null:1-(v-tlo)/(thi-tlo);if(j<2||!(v>0))return null;return hi>lo?1-(v-lo)/(hi-lo):0};
+    P.cnt.forEach((c,j)=>{const t=tOf(j);const cell=xPut(ws,y,j+1,c,j===0||(j===1&&t==null)?XS.lb:null);if(t!=null)xHeatFill(cell,t)});
+    P.pct.forEach((c,j)=>{const t=tOf(j);const cell=xPut(ws,y+1,j+1,c,j===0||(j===1&&t==null)?XS.lb:null);if(t!=null)xHeatFill(cell,t);cell.font={name:'Calibri',size:10,italic:true,bold:false,color:{argb:'FF595959'}}});
     ws.mergeCells(y,1,y+1,1);y+=2});
   return y;
 }
@@ -1529,6 +1556,7 @@ async function hubXlsxStyled(M,L,head,body,base){
   const IR=issReport();if(IR)xIss(wb,IR);
   const th=head.map(h=>({v:h,k:'s'})),tr=body.map(r=>r.map((v,j)=>j===0?{v,k:'s'}:v==null?null:{v,k:L.C[j-1][3]==='n'?'n':L.C[j-1][3]==='g'?'g':'p'}));
   xList(wb,'Table',th,tr);
+  wb.worksheets.forEach(ws=>{try{xHeat(ws,ws.name==='Issues')}catch(e){console.warn('colour scale',ws.name,e)}});
   const buf=await wb.xlsx.writeBuffer();
   if(CAPTURE){CAPTURE(new File([buf],base+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));return}
   saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),base+'.xlsx');
@@ -3094,6 +3122,300 @@ function copyTableImg(wrap,btn){
       .catch(()=>p.then(b=>{download(b);done('Saved as picture',1);if(typeof say==='function')say('The browser did not allow copying, so the picture was downloaded instead.',1)}).catch(()=>done('Could not make the picture')));
   }else p.then(b=>{download(b);done('Saved as picture',1);if(typeof say==='function')say('This browser cannot copy pictures, so the picture was downloaded instead.',1)}).catch(()=>done('Could not make the picture'));
 }
+</script>
+<script>
+/* ===== "Excel with filters": one workbook where a Filter tab (and boxes on top of every tab) choose Area / Hub / Courier.
+   The dashboard works out every report for every Area, Hub and Courier (inside its hub) once, keeps them on hidden sheets,
+   and each visible tab shows the chosen one with formulas. Colours and number formats follow with conditional formatting.
+   Ship Mode, Customer and the Period stay as chosen in the dashboard when exporting. No library needed. ===== */
+const FX={
+  fills:['', 'F79646','8EB4E3','215968','92D050','FFFFFF','E3ECF8','C7DAF1','AAC7EA'].concat(XHEAT),
+  fonts:['', 'b','w','r','i','n'],
+  fmts:['', '#,##0','0.0%','+0.0;-0.0;0.0','0.00%','+0.00"%";-0.00"%";0.00"%"','+0.0%;-0.0%;0.0%','+0.0;-0.0;0.0','0.0'],
+  G0:6 /* first grid row on every tab */
+};
+/* a stand-in for an ExcelJS workbook that only records what the report writers put in it */
+function fxRecWB(){
+  const sheets=[];
+  return{sheets,addWorksheet(name){
+    const cells=new Map(),merges=[],cols=[],rows=new Map();
+    const ws={name,cells,merges,cols,views:null,
+      getCell(r,c){const k=r*1000+c;let x=cells.get(k);if(!x){x={r,c,value:null,numFmt:null,font:null,fill:null,border:null,alignment:null};cells.set(k,x)}return x},
+      mergeCells(r1,c1,r2,c2){merges.push([r1,c1,r2,c2])},
+      getColumn(j){return cols[j]||(cols[j]={width:null})},
+      getRow(r){let x=rows.get(r);if(!x){x={height:null};rows.set(r,x)}return x},
+      get rowCount(){let m=0;cells.forEach(x=>{if(x.r>m)m=x.r});return m},
+      get columnCount(){let m=0;cells.forEach(x=>{if(x.c>m)m=x.c});return m}};
+    sheets.push(ws);return ws}};
+}
+function fxFillCode(f){
+  if(!f||!f.fgColor||!f.fgColor.argb)return 0;
+  const a=String(f.fgColor.argb).toUpperCase().slice(-6),i=FX.fills.indexOf(a);if(i>0)return i;
+  const R=parseInt(a.slice(0,2),16);if(isNaN(R))return 0;
+  const t=(255-R)/(255-0x8E);return t<.12?5:t<.38?6:t<.63?7:t<.88?8:2;
+}
+function fxFontCode(f){
+  if(!f)return 0;const col=f.color&&f.color.argb?String(f.color.argb).toUpperCase().slice(-6):'000000';
+  if(f.italic)return 4;if(!f.bold)return 5;if(col==='FFFFFF')return 2;if(col==='FF0000')return 3;return 1;
+}
+function fxFmtCode(nf){if(!nf)return 0;const i=FX.fmts.indexOf(nf);return i>0?i:0}
+/* one recorded sheet -> {name, rows:[[{v,s}]], widths:[], notes:[]} ; long merged notes are taken out (they go on the Filter tab) */
+function fxGrid(ws){
+  let R=0,C=0;ws.cells.forEach(x=>{if(x.r>R)R=x.r;if(x.c>C)C=x.c});
+  const drop=new Set(),notes=[];
+  ws.merges.forEach(([r1,c1,r2,c2])=>{if(r1===r2&&c2>c1){const t=ws.cells.get(r1*1000+c1);const v=t&&t.value!=null?String(t.value):'';
+    if(v.length>50&&c1>1){drop.add(r1);const lab=ws.cells.get(r1*1000+1);notes.push((lab&&lab.value&&c1>1?String(lab.value)+': ':'')+v)}}});
+  const rows=[];
+  for(let r=1;r<=R;r++){if(drop.has(r))continue;const row=[];
+    for(let c=1;c<=C;c++){const x=ws.cells.get(r*1000+c);
+      if(!x){row.push(null);continue}
+      let v=x.value;if(v!=null&&typeof v==='object'){v=v.richText?v.richText.map(t=>t.text).join(''):v.text!=null?v.text:v.result!=null?v.result:String(v)}
+      if(typeof v==='number'&&!isFinite(v))v=null;
+      const styled=!!(x.font||x.fill||x.border);
+      const s=styled?fxFillCode(x.fill)*100+Math.max(1,fxFontCode(x.font))*10+fxFmtCode(x.numFmt):0;
+      row.push({v:v==null?'':v,s})}
+    rows.push(row)}
+  const widths=[];for(let c=1;c<=C;c++){const w=ws.cols[c]&&ws.cols[c].width;widths.push(w||14)}
+  return{name:ws.name,rows,widths,notes};
+}
+/* the report for the current dashboard filters, recorded (same writers as the normal Excel report, without the Table sheet) */
+function fxReportNow(){
+  const wb=fxRecWB(),M=hubModel(F());
+  xSummary(wb,M.sum);
+  if(M.hubs)xList(wb,'Hubs',M.hubs[0],M.hubs.slice(1));
+  const ent=a=>({h:a[0],r:a.slice(1)}),cu=ent(M.cust),co=ent(M.cour);
+  xList(wb,'Customers',cu.h,cu.r);xList(wb,'Couriers',co.h,co.r);
+  const AR=asrReport();if(AR)xAsr(wb,AR);
+  const CR=cmpReport();if(CR)xCmp(wb,CR);
+  const IR=issReport();if(IR)xIss(wb,IR);
+  wb.sheets.forEach(ws=>{try{xHeat(ws,ws.name==='Issues')}catch(e){}});
+  return wb.sheets.map(fxGrid);
+}
+/* ---------- tiny .xlsx writer (zip with deflate) ---------- */
+const FXZ={crcT:null};
+function fxCrc(u8,crc){
+  if(!FXZ.crcT){FXZ.crcT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;FXZ.crcT[n]=c>>>0}}
+  let c=(crc==null?0:crc)^0xFFFFFFFF;const T=FXZ.crcT;for(let i=0;i<u8.length;i++)c=T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;
+}
+async function fxDeflate(u8){
+  if(typeof CompressionStream==='undefined')return null;
+  try{return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())}catch(e){return null}
+}
+async function fxZip(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const f of files){
+    const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=fxCrc(data);
+    const z=await fxDeflate(data),method=z?8:0,body=z||data;
+    const head=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(method),0,0,0x21,0,...u32(crc),...u32(body.length),...u32(data.length),...u16(name.length),...u16(0)]);
+    parts.push(head,name,body);
+    central.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(method),0,0,0x21,0,...u32(crc),...u32(body.length),...u32(data.length),...u16(name.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),name);
+    off+=head.length+name.length+body.length;
+  }
+  let cl=0;central.forEach(p=>cl+=p.length);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cl),...u32(off),0,0]);
+  return new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const fxX=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+function fxCol(n){let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s} /* 0-based -> A */
+function fxSheetName(n){return n.replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31)}
+function fxQ(n){return"'"+n.replace(/'/g,"''")+"'"}
+/* ---------- build the workbook ---------- */
+async function fxBuild(R,meta){
+  /* R = {keys:[{key,label}], reports:[{name,widths,W,maxRows,blocks:[[rows]], at:Map(key->[start,count])}], lists:{areas, hubRows:[[area,hub,idx]], courRows:[[hub,cour,key]]}, notes:[] } */
+  const sst=[],sstMap=new Map();const si=s=>{s=String(s);let i=sstMap.get(s);if(i==null){i=sst.length;sst.push(s);sstMap.set(s,i)}return i};
+  const cellV=(ref,v)=>typeof v==='number'?`<c r="${ref}"><v>${v}</v></c>`:`<c r="${ref}" t="s"><v>${si(v)}</v></c>`;
+  const cellF=(ref,f,st)=>`<c r="${ref}"${st?` s="${st}"`:''}><f>${fxX(f)}</f></c>`;
+  const cellS=(ref,v,st)=>v==null||v===''?(st?`<c r="${ref}" s="${st}"/>`:''):typeof v==='number'?`<c r="${ref}"${st?` s="${st}"`:''}><v>${v}</v></c>`:`<c r="${ref}" t="s"${st?` s="${st}"`:''}><v>${si(v)}</v></c>`;
+  const files=[],sheets=[];/* {name,xml,hidden} */
+  /* every style code used -> one conditional format (fill + font + number format + border together) */
+  const codeSet=new Set();R.reports.forEach(rp=>{rp.codes=new Set();rp.blocks.forEach(b=>b.forEach(row=>row.forEach(x=>{if(x&&x.s){codeSet.add(x.s);rp.codes.add(x.s)}})))});
+  const codes=[...codeSet].sort((a,b)=>a-b),dxfId=new Map(codes.map((c,i)=>[c,i]));
+  const dxfOf=code=>{const fi=Math.floor(code/100),fo=Math.floor(code/10)%10,fm=code%10,col=FX.fills[fi]||'',fk=FX.fonts[fo]||'';
+    const font=fk==='b'?'<font><b/><color rgb="FF000000"/></font>':fk==='w'?'<font><b/><color rgb="FFFFFFFF"/></font>':fk==='r'?'<font><b/><color rgb="FFFF0000"/></font>':fk==='i'?'<font><i/><color rgb="FF595959"/></font>':fk==='n'?'<font><color rgb="FF000000"/></font>':'';
+    return`<dxf>${font}${fm?`<numFmt numFmtId="${170+fm}" formatCode="${fxX(FX.fmts[fm])}"/>`:''}${col?`<fill><patternFill patternType="solid"><fgColor rgb="FF${col}"/><bgColor rgb="FF${col}"/></patternFill></fill>`:''}<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom></border></dxf>`};
+  /* styles: 0 default, 1 grid cell (centered), 2 title, 3 label, 4 input box, 5 note text, 6 grid first column (left) , 7 link */
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF215968"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF595959"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF8EB4E3"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1"><alignment vertical="center"/><protection locked="0"/></xf>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+<dxfs count="${codes.length}">`
+  +codes.map(dxfOf).join('')
+  +`</dxfs><tableStyles count="0"/></styleSheet>`;
+  /* --- _lists (dropdown sources) --- */
+  const L=R.lists;{
+    const rows=[];const put=(r,c,v)=>{(rows[r]=rows[r]||[])[c]=v};
+    put(0,0,'Areas');put(0,2,'Area');put(0,3,'Hub');put(0,4,'Hub no');put(0,5,'Hub');put(0,6,'Courier');put(0,7,'Key');put(0,8,'Hub|Courier');
+    L.areas.forEach((a,i)=>put(i+1,0,a));
+    L.hubRows.forEach((h,i)=>{put(i+1,2,h[0]);put(i+1,3,h[1]);put(i+1,4,h[2])});
+    L.courRows.forEach((c,i)=>{put(i+1,5,c[0]);put(i+1,6,c[1]);put(i+1,7,c[2]);put(i+1,8,c[0]+'|'+c[1])});
+    const xml=rows.map((r,ri)=>`<row r="${ri+1}">${(r||[]).map((v,ci)=>v==null?'':cellV(fxCol(ci)+(ri+1),v)).join('')}</row>`).join('');
+    sheets.push({name:'_lists',hidden:true,xml:`<sheetData>${xml}</sheetData>`});
+  }
+  /* --- _idx: key -> start / count per report --- */
+  {
+    const head=['Key'].concat(...R.reports.map(r=>[r.name+' start',r.name+' rows']));
+    const xml=[`<row r="1">${head.map((h,i)=>cellV(fxCol(i)+1,h)).join('')}</row>`].concat(R.keys.map((k,ki)=>{
+      const r=ki+2;let s=cellV('A'+r,k.key);
+      R.reports.forEach((rp,j)=>{const at=rp.at.get(k.key)||[0,0];s+=cellV(fxCol(1+j*2)+r,at[0])+cellV(fxCol(2+j*2)+r,at[1])});
+      return`<row r="${r}">${s}</row>`})).join('');
+    sheets.push({name:'_idx',hidden:true,xml:`<sheetData>${xml}</sheetData>`});
+  }
+  /* --- data sheets --- */
+  R.reports.forEach((rp,j)=>{
+    rp.dataName='_d'+(j+1);const W=rp.W;const out=[];let r=1;
+    rp.blocks.forEach(b=>{b.forEach(row=>{let s='';
+      for(let c=0;c<W;c++){const x=row[c];if(x&&x.v!==''&&x.v!=null)s+=cellV(fxCol(c)+r,x.v)}
+      for(let c=0;c<W;c++){const x=row[c];if(x&&x.s)s+=cellV(fxCol(W+c)+r,x.s)}
+      out.push(`<row r="${r}">${s}</row>`);r++})});
+    sheets.push({name:rp.dataName,hidden:true,xml:`<sheetData>${out.join('')}</sheetData>`});
+  });
+  /* --- visible tabs --- */
+  const FL=fxQ('Filter'),LS="'_lists'";
+  const dv=(cells)=>`<dataValidations count="3">`
+    +`<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Area" error="Pick an area from the list" sqref="${cells[0]}"><formula1>${LS}!$A$2:$A$${L.areas.length+1}</formula1></dataValidation>`
+    +`<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Hub" error="Pick a hub from the list" sqref="${cells[1]}"><formula1>${fxX(`OFFSET(${LS}!$D$1,MATCH(${cells[0]},${LS}!$C:$C,0)-1,0,MAX(1,COUNTIF(${LS}!$C:$C,${cells[0]})),1)`)}</formula1></dataValidation>`
+    +`<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Courier" error="Pick a courier from the list" sqref="${cells[2]}"><formula1>${fxX(`OFFSET(${LS}!$G$1,MATCH(${cells[1]},${LS}!$F:$F,0)-1,0,MAX(1,COUNTIF(${LS}!$F:$F,${cells[1]})),1)`)}</formula1></dataValidation>`
+    +`</dataValidations>`;
+  const keyF=(a,h,c)=>{const hv=`AND(${h}<>"",${h}<>"All",COUNTIFS(${LS}!$C:$C,${a},${LS}!$D:$D,${h})>0)`,cv=`AND(${hv},${c}<>"",${c}<>"All",COUNTIFS(${LS}!$F:$F,${h},${LS}!$G:$G,${c})>0)`;
+    return`IFERROR(IF(${cv},"C|"&INDEX(${LS}!$H:$H,MATCH(${h}&"|"&${c},${LS}!$I:$I,0)),IF(${hv},"H|"&INDEX(${LS}!$E:$E,MATCH(${h},${LS}!$D:$D,0)),IF(AND(${a}<>"",${a}<>"All"),"A|"&${a},"N"))),"?")`};
+  /* Filter tab */
+  {
+    let x='',r=1;const merges=[];const row=(cells,ht)=>{x+=`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:''}>${cells}</row>`;r++};
+    row(cellS('A1','Speedaf report — choose what to show',2),24);r++;
+    row(cellS('A'+r,'Area',3)+cellS('B'+r,'All',4));
+    row(cellS('A'+r,'Hub',3)+cellS('B'+r,'All',4));
+    row(cellS('A'+r,'Courier',3)+cellS('B'+r,'All',4));r++;
+    merges.push('A'+r+':F'+r);row(cellS('A'+r,'Pick the Area, then the Hub (the list shows only that area’s hubs), then a Courier of that hub if you want one. Every tab changes with your choice.',5),32);
+    merges.push('A'+r+':F'+r);row(cellS('A'+r,'Each tab also has Area / Hub / Courier boxes at the top. They follow this tab until you pick something in them; from then on that tab keeps its own choice (type =Filter!B3 etc. back into the box to follow this tab again).',5),46);r++;
+    row(cellS('A'+r,'Fixed when exported',3)+cellS('B'+r,'',3));
+    meta.fixed.forEach(([k,v])=>row(cellS('A'+r,k,6)+cellS('B'+r,v,6)));r++;
+    row(cellS('A'+r,'Tabs',3)+cellS('B'+r,'',3));
+    R.reports.forEach(rp=>row(cellF('A'+r,`HYPERLINK("#${fxQ(fxSheetName(rp.name))}!A1","${rp.name.replace(/"/g,'')}")`,7)));
+    if(R.notes.length){r++;row(cellS('A'+r,'Notes',3)+cellS('B'+r,'',3));R.notes.forEach(t=>{merges.push('A'+r+':F'+r);row(cellS('A'+r,t,5),t.length>220?62:t.length>110?46:t.length>60?32:18)})}
+    const sv=`<sheetViews><sheetView workbookViewId="0" tabSelected="1" showGridLines="0"/></sheetViews>`;
+    sheets.unshift({name:'Filter',hidden:false,xml:`${sv}<sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="2" width="44" customWidth="1"/><col min="3" max="6" width="18" customWidth="1"/></cols><sheetData>${x}</sheetData>`,
+      tail:(merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'')+dv(['B3','B4','B5'])});
+  }
+  /* report tabs */
+  R.reports.forEach(rp=>{
+    const W=rp.W,G0=FX.G0,N=Math.max(1,rp.maxRows),HC=W+1/* helper column (0-based) */,hk=fxCol(HC);
+    const key=`$${hk}$1`,ri=`$${hk}$2`,st=`$${hk}$3`,cn=`$${hk}$4`,D=fxQ(rp.dataName);
+    const startCol=fxCol(1+R.reports.indexOf(rp)*2),cntCol=fxCol(2+R.reports.indexOf(rp)*2);
+    let x='';
+    x+=`<row r="1">${cellS('A1','Area',3)+cellF('B1',`${FL}!$B$3`,4)+cellS('C1','← these follow the Filter tab until you pick here',9)+cellF(hk+'1',keyF('$B$1','$B$2','$B$3'))}</row>`;
+    x+=`<row r="2">${cellS('A2','Hub',3)+cellF('B2',`${FL}!$B$4`,4)+cellF(hk+'2',`IFERROR(MATCH(${key},'_idx'!$A:$A,0),0)`)}</row>`;
+    x+=`<row r="3">${cellS('A3','Courier',3)+cellF('B3',`${FL}!$B$5`,4)+cellF(hk+'3',`IF(${ri}=0,0,INDEX('_idx'!$${startCol}:$${startCol},${ri}))`)}</row>`;
+    x+=`<row r="4">${cellF('A4',`IF(${cn}=0,"No data for this choice: this table does not exist for it","Showing: "&IF(LEFT(${key},1)="C",$B$2&" · "&$B$3,IF(LEFT(${key},1)="H",$B$2,IF(LEFT(${key},1)="A",$B$1,"All hubs"))))`,8)+cellF(hk+'4',`IF(${ri}=0,0,INDEX('_idx'!$${cntCol}:$${cntCol},${ri}))`)}</row>`;
+    for(let i=0;i<N;i++){const r=G0+i;let s='';
+      for(let c=0;c<W;c++)s+=cellF(fxCol(c)+r,`IF(ROW()-${G0-1}>${cn},"",IF(INDEX(${D}!${fxCol(c)}:${fxCol(c)},${st}+ROW()-${G0})="","",INDEX(${D}!${fxCol(c)}:${fxCol(c)},${st}+ROW()-${G0})))`,c===0?6:1);
+      for(let c=0;c<W;c++)s+=cellF(fxCol(HC+2+c)+r,`IF(ROW()-${G0-1}>${cn},0,INDEX(${D}!${fxCol(W+c)}:${fxCol(W+c)},${st}+ROW()-${G0}))`);
+      x+=`<row r="${r}">${s}</row>`}
+    const rng=`A${G0}:${fxCol(W-1)}${G0+N-1}`,m=fxCol(HC+2)+G0;
+    let p=1;const cf=[...rp.codes].sort((a,b)=>a-b).map(code=>`<cfRule type="expression" dxfId="${dxfId.get(code)}" priority="${p++}" stopIfTrue="1"><formula>${m}=${code}</formula></cfRule>`);
+    const cols=rp.widths.map((w,c)=>`<col min="${c+1}" max="${c+1}" width="${Math.max(10,Math.min(c===0?50:34,w||14))}" customWidth="1"/>`).join('')
+      +`<col min="${HC+1}" max="${HC+2+W}" width="4" hidden="1" customWidth="1"/>`;
+    const sv=`<sheetViews><sheetView workbookViewId="0"><pane ySplit="${G0-1}" topLeftCell="A${G0}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`;
+    sheets.push({name:fxSheetName(rp.name),hidden:false,xml:`${sv}<sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${x}</sheetData>`,
+      tail:`<conditionalFormatting sqref="${rng}">${cf.join('')}</conditionalFormatting>`+dv(['B1','B2','B3'])});
+  });
+  /* order: Filter, report tabs, then hidden sheets */
+  const vis=sheets.filter(s=>!s.hidden),hid=sheets.filter(s=>s.hidden),all=vis.concat(hid);
+  all.forEach((s,i)=>{s.file='sheet'+(i+1)+'.xml';
+    files.push({name:'xl/worksheets/'+s.file,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${s.xml}${s.tail||''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>`})});
+  files.push({name:'xl/sharedStrings.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${sst.length}" uniqueCount="${sst.length}">${sst.map(t=>`<si><t xml:space="preserve">${fxX(t)}</t></si>`).join('')}</sst>`});
+  files.push({name:'xl/styles.xml',data:styles});
+  files.push({name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${all.map((s,i)=>`<sheet name="${fxX(s.name)}" sheetId="${i+1}"${s.hidden?' state="hidden"':''} r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`});
+  files.push({name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${all.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/${s.file}"/>`).join('')}<Relationship Id="rId${all.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId${all.length+2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>`});
+  files.push({name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`});
+  files.push({name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${all.map(s=>`<Override PartName="/xl/worksheets/${s.file}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>`});
+  /* content types first in the zip */
+  files.unshift(files.pop());
+  return fxZip(files);
+}
+/* ---------- run every Area / Hub / Courier through the report ---------- */
+let FX_BUSY=false,FULL=null;
+async function exportFiltered(){
+  if(FX_BUSY)return;if(!D||!D.days||!D.days.length){say('No data loaded yet.',1);return}
+  FX_BUSY=true;
+  const keep={a:$('fArea').value,h:$('fHub').value,c:$('fCour')?$('fCour').value:''};
+  const pause=()=>new Promise(r=>setTimeout(r,0));
+  try{
+    const sel=i=>{const s=$(i);return s&&s.selectedOptions[0]?s.selectedOptions[0].text:''};
+    const fixed=[['Ship Mode',sel('fShip')||'All'],['Customer',sel('fCust')||'All'],['Period',($('perTxt')?$('perTxt').textContent.trim():'')||(D.days[+$('fFrom').value]+' to '+D.days[+$('fTo').value])],['Generated',new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})]];
+    /* the keys */
+    const areas=[...new Set(D.hubArea)].filter(a=>a!=null&&a!=='').sort((x,y)=>String(x).localeCompare(String(y)));
+    const keys=[{key:'N',set:['','','']}];
+    areas.forEach(a=>keys.push({key:'A|'+a,set:[a,'','']}));
+    const hubIdx=D.hubs.map((h,i)=>i).sort((x,y)=>String(D.hubs[x]).localeCompare(String(D.hubs[y])));
+    const hubRows=[['All','All',''],...hubIdx.map(i=>['All',D.hubs[i],i])];
+    areas.forEach(a=>{hubRows.push([a,'All','']);hubIdx.filter(i=>D.hubArea[i]===a).forEach(i=>hubRows.push([a,D.hubs[i],i]))});
+    const courRows=[['All','All','']];
+    for(const i of hubIdx){
+      keys.push({key:'H|'+i,set:[D.hubArea[i]||'',String(i),'']});
+      $('fArea').value='';fillHubs();$('fHub').value=String(i);fillCours();
+      const opts=[...$('fCour').options].filter(o=>o.value!=='');
+      courRows.push([D.hubs[i],'All','']);
+      const seen=new Map();
+      opts.forEach(o=>{let nm=o.text.trim();const lk=nm.toLowerCase();const n=(seen.get(lk)||0)+1;seen.set(lk,n);if(n>1)nm+=' ('+n+')';
+        const k=i+'|'+o.value;courRows.push([D.hubs[i],nm,k]);keys.push({key:'C|'+k,set:['',String(i),o.value]})});
+    }
+    /* compute */
+    const reports=new Map();/* name -> {name,widths,W,maxRows,blocks,at,hash} */
+    const notes=new Set();let t0=Date.now();
+    /* speed: while working on one hub (and its couriers) the data is cut down to that hub only */
+    FULL={A:D.A,B:D.B,XA:D.XA,XB:D.XB,XW:D.XW};let cut=null;
+    const slice=i=>{if(cut===i)return;cut=i;
+      if(i==null){Object.assign(D,FULL);return}
+      D.A=FULL.A.filter(r=>r[1]==i);D.B=FULL.B.filter(r=>r[1]==i);
+      if(FULL.XA)D.XA=FULL.XA.filter(x=>x[0]==i);if(FULL.XB)D.XB=FULL.XB.filter(x=>x[0]==i);
+      if(FULL.XW)D.XW=FULL.XW.filter(a=>{for(let j=1;j<a.length;j+=5)if(a[j]==i)return true;return false});
+      if(typeof CW!=='undefined'){CW.w=null;CW.m.clear()}};
+    for(let ki=0;ki<keys.length;ki++){
+      const k=keys[ki];
+      slice(k.set[1]===''?null:+k.set[1]);
+      $('fArea').value=k.set[0];fillHubs();$('fHub').value=k.set[1];fillCours();if($('fCour'))$('fCour').value=k.set[2];
+      let grids;try{grids=fxReportNow()}catch(e){console.warn('filtered export: skipped',k.key,e);continue}
+      for(const g of grids){
+        let rp=reports.get(g.name);if(!rp){rp={name:g.name,widths:[],W:0,maxRows:0,blocks:[],at:new Map(),hash:new Map(),next:1};reports.set(g.name,rp)}
+        g.notes.forEach(n=>{if(ki===0)notes.add(g.name+' — '+n)});
+        g.widths.forEach((w,c)=>{if(!(rp.widths[c]>=w))rp.widths[c]=w});
+        rp.W=Math.max(rp.W,g.widths.length);rp.maxRows=Math.max(rp.maxRows,g.rows.length);
+        const h=JSON.stringify(g.rows);let at=rp.hash.get(h);
+        if(!at){at=[rp.next,g.rows.length];rp.hash.set(h,at);rp.blocks.push(g.rows);rp.next+=g.rows.length}
+        rp.at.set(k.key,at);
+      }
+      if(Date.now()-t0>150){say('Excel with filters: working out '+(ki+1)+' of '+keys.length+' (areas, hubs and couriers)…');await pause();t0=Date.now()}
+    }
+    say('Excel with filters: writing the file…');await pause();
+    const order=['Hub Summary','Hubs','Customers','Couriers','ASR% Bonus','vs Last month','Issues'];
+    const list=[...reports.values()].sort((a,b)=>(order.indexOf(a.name)+99)%99-(order.indexOf(b.name)+99)%99);
+    list.forEach(rp=>{rp.blocks.forEach(b=>b.forEach(row=>{while(row.length<rp.W)row.push(null)}))});
+    const blob=await fxBuild({keys,reports:list,lists:{areas:['All',...areas],hubRows,courRows},notes:[...notes]},{fixed});
+    const day=new Date().toISOString().slice(0,10);
+    saveBlob(blob,'speedaf-report-with-filters_'+day+'.xlsx');
+    say('Excel with filters exported: '+areas.length+' areas, '+D.hubs.length+' hubs and '+(courRows.length-1-D.hubs.length)+' couriers inside it. Open the Filter tab to choose.');
+  }catch(e){console.error(e);say('Could not build the Excel with filters: '+(e&&e.message||e),1)}
+  finally{
+    if(FULL){Object.assign(D,FULL);FULL=null;if(typeof CW!=='undefined'){CW.w=null;CW.m.clear()}}
+    $('fArea').value=keep.a;fillHubs();$('fHub').value=keep.h;fillCours();if($('fCour'))$('fCour').value=keep.c;
+    FX_BUSY=false;try{render()}catch(e){}
+  }
+}
+
 </script>
 </body>
 </html>
