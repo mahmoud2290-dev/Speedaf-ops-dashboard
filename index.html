@@ -381,6 +381,45 @@ html.printing{background:#fff!important}html.printing body{background:transparen
 #pbg{display:none}
 @media print{#pbg{display:block;position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(245,246,247,.7),rgba(245,246,247,.7)),var(--hero) center/cover no-repeat}
  .kpi,.cc,.wrap,#cmp,.acard,header{background-color:color-mix(in srgb,var(--card) 90%,transparent)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* ===== phone layout: slim header, ⋯ menu, floating Filters button with a bottom panel ===== */
+#mBar,#fab,#mBack,.filters .m-only{display:none}
+@media (max-width:700px){
+  header{position:static!important;padding:10px 12px;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:auto!important}
+  header .top{margin:-10px -12px 8px!important;padding:10px 12px!important;flex-wrap:nowrap!important;align-items:center;gap:8px}
+  header .top .brand{min-width:0;gap:8px}header .top .logo{transform:scale(.8);transform-origin:left center;flex:none}
+  header .top h1{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .top h1 #range{display:none}
+  #mBar{display:flex;gap:6px;margin-left:auto;flex:none}
+  #mBar button{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;padding:0}
+  #mBar button svg{width:18px;height:18px}
+  header .top .up{display:none}
+  html.m-menu header .top .up{display:flex;flex-direction:column;align-items:stretch;position:fixed;top:62px;right:10px;z-index:66;width:min(290px,92vw);max-height:78vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;gap:6px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  html.m-menu header .top .up>button,html.m-menu header .top .up .menuwrap>button{width:100%;text-align:left;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:9px;padding:10px 12px;font-size:14px}
+  html.m-menu header .top .up #refreshBtn{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+  html.m-menu header .top .up .sendhdr{color:var(--good)!important}
+  html.m-menu header .top .up .theme{width:100%;height:auto;justify-content:flex-start;gap:8px}
+  html.m-menu header .top .up .theme::after{content:"Light / dark mode";font-size:14px;font-weight:600}
+  header .top .up .menuwrap{width:100%}header .top .up .menu{position:static!important;box-shadow:none;margin-top:4px;width:100%}
+  #status,#asof{font-size:11.5px}
+  .filters{display:none!important}
+  html.m-filt .filters{display:flex!important;flex-direction:column;align-items:stretch;flex-wrap:nowrap;position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;z-index:70;margin:0!important;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));gap:10px;box-shadow:0 -14px 40px rgba(0,0,0,.4)}
+  html.m-filt .filters label,html.m-filt .filters .ss,html.m-filt .filters .perbox{width:100%}
+  html.m-filt .filters .m-only{display:block}
+  .filters .m-grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 2px}
+  .filters .m-head{display:flex!important;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;color:var(--ink)}
+  .filters .m-head button{border:0;background:none;color:var(--mut);font-size:22px;line-height:1;padding:4px 8px}
+  .filters .m-apply{display:flex!important;gap:8px;margin-top:4px}
+  .filters .m-apply button{flex:1;font:inherit;font-weight:700;font-size:15px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  .filters .m-apply .go{background:var(--acc);border-color:var(--acc);color:#fff}
+  .filters #fClear{display:none!important}
+  #fab{display:flex;align-items:center;gap:7px;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;border:0;border-radius:999px;padding:12px 18px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  #fab svg{width:17px;height:17px}
+  html.m-filt #fab,html.locked #fab,html.printing #fab{display:none}
+  html.m-filt #mBack,html.m-menu #mBack{display:block;position:fixed;inset:0;z-index:64;background:rgba(0,0,0,.45)}
+  html.m-filt #mBack{z-index:68}
+  main{padding-bottom:80px}
+}
+@media print{#mBar,#fab,#mBack,.filters .m-only{display:none!important}}
 </style>
 </head>
 <body><div id="pbg" aria-hidden="true"></div>
@@ -532,7 +571,7 @@ const gap=(r,t)=>t==null?null:(r-t)*100,ach=(r,t)=>t?r/t:null;
 function render(){
   const f=F(),DM=(S.dim==='asr'||S.dim==='iss')?'hub':S.dim;
   if(f.from>f.to){$('fTo').value=f.from;f.to=f.from}
-  perSync();ssSync();fxSync();
+  perSync();ssSync();fxSync();if(window.mSync)mSync();
   const TGC=tgFor(f);
   $('range').textContent='— '+dl(f.from)+' to '+dl(f.to);
   const tot=[...agg(cubeFor(f),f,()=>'t').values()][0]||Z();
@@ -3431,6 +3470,37 @@ async function exportFiltered(){
   }
 }
 
+</script>
+<script>
+/* phone layout controls */
+(function(){
+  const R=document.documentElement,top=document.querySelector('header .top'),fl=document.querySelector('.filters');if(!top||!fl)return;
+  const ic=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  const bar=document.createElement('div');bar.id='mBar';
+  bar.innerHTML='<button type="button" id="mRef" aria-label="Refresh data now" title="Refresh data now">'+ic('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>')+'</button><button type="button" id="mMore" aria-label="More actions" title="More">⋯</button>';
+  top.appendChild(bar);
+  const fab=document.createElement('button');fab.type='button';fab.id='fab';fab.innerHTML=ic('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>')+'<span>Filters</span>';document.body.appendChild(fab);
+  const back=document.createElement('div');back.id='mBack';document.body.appendChild(back);
+  const head=document.createElement('div');head.className='m-only';head.innerHTML='<div class="m-grab"></div><div class="m-head"><span>Filters</span><button type="button" aria-label="Close">×</button></div>';
+  fl.insertBefore(head,fl.firstChild);
+  const foot=document.createElement('div');foot.className='m-only m-apply';foot.innerHTML='<button type="button" class="clr">✕ Clear all</button><button type="button" class="go">Apply</button>';fl.appendChild(foot);
+  const close=()=>{R.classList.remove('m-filt','m-menu')};
+  fab.onclick=()=>{R.classList.remove('m-menu');R.classList.add('m-filt')};
+  head.querySelector('button').onclick=close;back.onclick=close;
+  foot.querySelector('.go').onclick=()=>{close();window.scrollTo({top:0,behavior:'smooth'})};
+  foot.querySelector('.clr').onclick=()=>{if(typeof clearAllFilters==='function')clearAllFilters()};
+  document.getElementById('mRef').onclick=()=>{const b=document.getElementById('refreshBtn');if(b)b.click()};
+  document.getElementById('mMore').onclick=e=>{e.stopPropagation();R.classList.remove('m-filt');R.classList.toggle('m-menu')};
+  /* picking an action from the ⋯ menu closes it (but not the Export / PDF sub-menus) */
+  top.querySelector('.up').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!R.classList.contains('m-menu'))return;if(b.id==='expBtn'||b.id==='pdfBtn')return;setTimeout(()=>R.classList.remove('m-menu'),50)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  window.mSync=function(){
+    if(typeof D==='undefined'||!D||!D.days)return;let n=['fArea','fHub','fShip','fCour','fCust'].filter(id=>{const x=document.getElementById(id);return x&&x.value!==''}).length;
+    try{const[a,b]=perDef();if(D.days.length&&(+document.getElementById('fFrom').value!==a||+document.getElementById('fTo').value!==b))n++}catch(e){}
+    fab.querySelector('span').textContent=n?'Filters · '+n:'Filters';
+  };
+  mSync();
+})();
 </script>
 </body>
 </html>
