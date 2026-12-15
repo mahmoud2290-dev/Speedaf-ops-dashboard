@@ -2028,7 +2028,7 @@ function asrRange(ym,a,b){let i0=-1,i1=-1;D.days.forEach((d,i)=>{if(d.slice(0,7)
 function asrHubs(rg,sh){const m=new Map();if(!rg)return m;for(const[k,o]of agg(D.A,{area:'',hub:'',ship:sh||'',cust:'',from:rg[0],to:rg[1]},r=>D.hubs[r[1]]))m.set(nk(k),{name:k,del:o.del,col:o.col});return m}
 function asrToggle(){
   const on=S.dim==='asr',w=$('thead').closest('.wrap');
-  w.hidden=on;$('views').hidden=on;$('q').hidden=on;$('asr').hidden=!on;
+  w.hidden=on;$('views').hidden=on;$('q').hidden=on;$('asr').hidden=!on;if(on)$('more').hidden=true;
   if(!on)return;
   $('more').hidden=true;
   $('note').textContent='ASR% = Signed ÷ out for delivery. This tab compares the current month with last month by period and with the Target sheet (Target All; Local target when Ship Mode = Local). It follows the Area, Hub and Ship Mode filters; Customer and the From / To dates do not apply.';
@@ -2051,7 +2051,9 @@ function asrCalc(){
   else if(dataFull){prev={h1:asrHubs(asrRange(pm,1,15),SH),h2:asrHubs(asrRange(pm,16,31),SH),m:asrHubs(asrRange(pm,1,31),SH)};src='data'}
   else if(hasPB){prev=toMaps(pb);src='manual'}
   const f=F(),hubIdx=new Map(D.hubs.map((h,i)=>[nk(h),i]));
-  const areaOf=k=>ASR_AREA[k]||(hubIdx.has(k)?D.hubArea[hubIdx.get(k)]:((TG.hubMap&&TG.hubMap[k])||''));
+  /* the area comes from the live sheet first (so a hub that moved to another area follows it); the fixed Nov list is only a fallback */
+  const liveArea=k=>{const a=hubIdx.has(k)?D.hubArea[hubIdx.get(k)]:'';return a&&a!=='Unassigned'?a:''};
+  const areaOf=k=>liveArea(k)||(TG.hubMap&&TG.hubMap[k])||ASR_AREA[k]||'';
   let keys;
   if(curSrc==='report')keys=[...cur.m.keys()];
   else if(src==='manual'){keys=[...prev.m.keys()];for(const[k,o]of cur.m)if(!prev.m.has(k)&&o.del>0&&/-f$/.test(k))keys.push(k)}
