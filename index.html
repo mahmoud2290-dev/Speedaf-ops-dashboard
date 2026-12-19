@@ -531,6 +531,8 @@ $('tabs').innerHTML=Object.entries(DIMS).map(([k,t])=>`<button data-d="${k}">${t
 $('views').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
 const F=()=>({area:$('fArea').value,hub:$('fHub').value,ship:$('fShip').value,cust:$('fCust').value,cour:$('fCour')?$('fCour').value:'',from:+$('fFrom').value,to:+$('fTo').value});
 const Z=()=>({del:0,col:0,l:0,lc:0,f:0,fc:0,d1:0,d2:0,d3:0,u:0});
+/* true when the selected days sit inside one half of one month (1–15 or 16–end): those periods keep their own counting */
+function halfOnly(f){const a=D.days[f.from],b=D.days[f.to];if(!a||!b)return true;if(a.slice(0,7)!==b.slice(0,7))return false;return(+a.slice(8)<=15)===(+b.slice(8)<=15)}
 function agg(rows,f,keyFn){
   const m=new Map();
   for(const r of rows){
@@ -548,7 +550,16 @@ function agg(rows,f,keyFn){
   }
   /* a waybill out for delivery on several days of the selected period counts once (per row of the table) */
   const isA=rows===D.A||rows.kind==='A',isB=rows===D.B||rows.kind==='B',rc=rows.cour!=null&&rows.cour!==''?+rows.cour:null,rcu=rows.cust!=null&&rows.cust!==''?+rows.cust:null;
-  if((isA||isB)&&D.XW){for(const a of D.XW){let cnt=null;
+  /* a period longer than half a month (e.g. the whole month): like the system, a waybill out on several days counts once,
+     on its LAST attempt in the period (that attempt's hub, ship mode, customer and courier). Days 1–15 / 16–end keep the rule below. */
+  if((isA||isB)&&D.XW&&!halfOnly(f)){for(const a of D.XW){let last=-1;
+    for(let j=0;j<a.length;j+=5){const d=a[j];if(d<f.from||d>f.to)continue;if(last<0||d>=a[last])last=j}
+    if(last<0)continue;
+    for(let j=0;j<a.length;j+=5){if(j===last)continue;const d=a[j],h=a[j+1],s=a[j+2],c=a[j+3],k=a[j+4];
+      if(d<f.from||d>f.to)continue;if(f.hub!==''&&h!=f.hub)continue;if(f.area&&D.hubArea[h]!==f.area)continue;
+      if(f.ship!==''&&s!=f.ship)continue;if(isA&&f.cust!==''&&c!=f.cust)continue;if(isB&&hasCour(f)&&k!=f.cour)continue;if(rc!=null&&k!=rc)continue;if(rcu!=null&&c!=rcu)continue;
+      const o=m.get(keyFn([d,h,s,isA?c:k]));if(!o)continue;o.del--;if(s==1)o.f--;else o.l--}}}
+  else if((isA||isB)&&D.XW){for(const a of D.XW){let cnt=null;
     for(let j=0;j<a.length;j+=5){const d=a[j],h=a[j+1],s=a[j+2],c=a[j+3],k=a[j+4];
       if(d<f.from||d>f.to)continue;if(f.hub!==''&&h!=f.hub)continue;if(f.area&&D.hubArea[h]!==f.area)continue;
       if(f.ship!==''&&s!=f.ship)continue;if(isA&&f.cust!==''&&c!=f.cust)continue;if(isB&&hasCour(f)&&k!=f.cour)continue;if(rc!=null&&k!=rc)continue;if(rcu!=null&&c!=rcu)continue;
@@ -2183,7 +2194,11 @@ function drPass(src,i,s){
 function drRec(src,i,st,extra){return Object.assign({w:src.w[i],st,day:D.days[src.day[i]],hub:D.hubs[src.hub[i]],area:D.hubArea[src.hub[i]],ship:src.ship[i]==1?'Fulfillment Delivery':'Local',cust:D.customers[src.cust[i]],cour:D.couriers[src.cour[i]],n:'',spd:''},extra||{})}
 function drBuild(s){
   const W=D.W,out=new Map(),sig=[],sigAll=new Set();
-  for(let i=0;i<W.d.w.length;i++){if(!drPass(W.d,i,s))continue;const w=W.d.w[i],o=out.get(w);if(!o)out.set(w,{i,n:1});else{o.n++;if(W.d.day[i]>=W.d.day[o.i])o.i=i}}
+  if(s.f&&!halfOnly(s.f)){/* longer than half a month: the last attempt in the period decides where a waybill counts (same as the system) */
+    const lastI=new Map(),nIn=new Map(),ff=s.f;
+    for(let i=0;i<W.d.w.length;i++){const d=W.d.day[i];if(d<ff.from||d>ff.to)continue;const w=W.d.w[i],j=lastI.get(w);nIn.set(w,(nIn.get(w)||0)+1);if(j==null||d>=W.d.day[j])lastI.set(w,i)}
+    for(const[w,i]of lastI){if(!drPass(W.d,i,s))continue;out.set(w,{i,n:nIn.get(w)})}}
+  else for(let i=0;i<W.d.w.length;i++){if(!drPass(W.d,i,s))continue;const w=W.d.w[i],o=out.get(w);if(!o)out.set(w,{i,n:1});else{o.n++;if(W.d.day[i]>=W.d.day[o.i])o.i=i}}
   for(let i=0;i<W.s.w.length;i++){if(!drPass(W.s,i,s))continue;sigAll.add(W.s.w[i]);if(s.cls!=null&&W.s.cls[i]!==s.cls)continue;sig.push(drRec(W.s,i,'Signed',{spd:SPD[W.s.cls[i]]}))}
   const outR=[...out.values()].map(o=>drRec(W.d,o.i,'Out for delivery',{n:o.n}));
   const notR=[...out.values()].filter(o=>!sigAll.has(W.d.w[o.i])).map(o=>drRec(W.d,o.i,'Not signed',{n:o.n}));
