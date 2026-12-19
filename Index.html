@@ -878,7 +878,7 @@ function buildFromSheets(sheets){
   let orph=0;{const kc=[],kw=[];col.forEach((r,i)=>{const recs=WB.get(colW[i]);if(!recs){orph++;return}
     let b=null;for(const o of recs)if(o[0]<=r[0]&&(!b||o[0]>=b[0]))b=o;if(!b)for(const o of recs)if(!b||o[0]<b[0])b=o;
     r[0]=b[0];r[1]=b[1];r[2]=b[2];r[3]=b[3];r[4]=b[4];if(b[5])r[5]=b[5];kc.push(r);kw.push(colW[i])});
-    col.length=0;col.push(...kc);colW.length=0;colW.push(...kw)}
+    col.length=0;colW.length=0;for(let i=0;i<kc.length;i++){col.push(kc[i]);colW.push(kw[i])}}
   if(!del.length&&!col.length&&tg)return{targetsOnly:true,targets:tg,targetRaw:tgRaw,targetName:tgName};
   if(!del.length&&!col.length)return{error:'No Delivery or Signed data found. '+(missing.length?'Problems: '+missing.join('; ')+'.':'Make sure the file has a sheet with "Delivery time" and one with "Collection time" (or "Signed time") columns.')+(info.length?' Sheets seen: '+info.join('; ')+'.':'')};
   const all=del.concat(col);
