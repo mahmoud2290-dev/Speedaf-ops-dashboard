@@ -421,13 +421,14 @@ html.printing{background:#fff!important}html.printing body{background:transparen
 }
 @media print{#mBar,#fab,#mBack,.filters .m-only{display:none!important}}
 
-#bonCard{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;max-width:640px}
-#bonCard .bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}#bonCard .bh b{font-size:15px}#bonCard .bh span{font-size:12.5px;color:var(--mut)}
+#bonCard{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;max-width:720px}
+#bonCard .bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}#bonCard .bh h3{font-size:15px;margin:0}#bonCard .bh span{font-size:12.5px;color:var(--mut)}
 #bonCard .bh button{margin-left:auto;font:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-#bonCard .bl{display:grid;grid-template-columns:1fr auto 120px;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
-#bonCard .bl .bx{color:var(--mut);font-size:13px}#bonCard .bl b{text-align:right;font-variant-numeric:tabular-nums}
-#bonCard .bl.sub{font-weight:700;background:color-mix(in srgb,var(--bar) 25%,transparent);padding-left:6px;padding-right:6px;border-radius:6px}
-#bonCard .bl.tot{border-bottom:0;font-size:16px;font-weight:800}#bonCard .bl.tot b{color:var(--good,#178A55)}
+#bonCard .bonwrap{margin:0;max-height:none}#bonCard .bonwrap table{min-width:0;width:100%}
+#bonCard .bonwrap td{font-size:14px}#bonCard .bonwrap td.bx{color:var(--mut);font-size:13px;text-align:right}#bonCard .bonwrap td.be{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bonCard .bonwrap th:nth-child(n+2){text-align:right}
+#bonCard .bonwrap tr.sub td{font-weight:700;background-color:color-mix(in srgb,var(--bar) 30%,transparent)!important}
+#bonCard .bonwrap tr.tot td{font-size:16px;font-weight:800}#bonCard .bonwrap tr.tot td.be{color:var(--good,#178A55)}
 #bonForm{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-top:10px;font-size:12.5px;color:var(--mut)}
 #bonForm label{display:flex;flex-direction:column;gap:3px}#bonForm input{width:110px;font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #bonForm button{font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}#bonForm button[type=submit]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -667,6 +668,7 @@ function render(){
     ['d1','D1 shipments',o=>o.d1,'n'],['b1','D1 bonus (×'+R.d1+')',o=>o.d1*R.d1,'n'],
     ['fd1','of which Friday D1',o=>o.fd1,'n'],['bf','Friday extra (×'+R.fri+')',o=>o.fd1*R.fri,'n'],
     ['d2','D2 shipments',o=>o.d2,'n'],['b2','D2 bonus (×'+R.d2+')',o=>o.d2*R.d2,'n'],
+    ['b12','D1 + D2 without Friday extra',o=>o.d1*R.d1+o.d2*R.d2,'n'],
     ['bt','Total bonus (EGP)',o=>o.d1*R.d1+o.fd1*R.fri+o.d2*R.d2,'n']]})():[
     ['col','Signed',o=>o.col,'n'],['d1','D1',o=>o.d1,'n'],['d1p','D1 rate',o=>pc(o.d1,cls(o)),'p'],['d2','D2',o=>o.d2,'n'],['d2p','D2 rate',o=>pc(o.d2,cls(o)),'p'],['d3p','Over 2 days',o=>pc(o.d3,cls(o)),'p2'],['u','Unclassified',o=>o.u,'n']
   ];
@@ -3549,14 +3551,18 @@ function bonusCard(rows,f){
   const R=bonusRates(),t={d1:0,fd1:0,d2:0};rows.forEach(o=>{t.d1+=o.d1;t.fd1+=o.fd1||0;t.d2+=o.d2});
   const fr=[];for(let i=+f.from;i<=+f.to;i++)if(isFri(i))fr.push(i);
   const nd=t.d1-t.fd1,eg=v=>'EGP '+fmt(Math.round(v));
-  const line=(a,b,c,cls)=>`<div class="bl${cls?' '+cls:''}"><span>${a}</span><span class="bx">${b}</span><b>${c}</b></div>`;
+  const line=(a,b,c,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${a}</td><td class="bx">${b}</td><td class="be">${c}</td></tr>`;
   el.hidden=false;
-  el.innerHTML=`<div class="bh"><b>Courier bonus</b><span>${fr.length?fr.length+' Friday'+(fr.length>1?'s':'')+' in the period: '+fr.map(d=>dl(d)).join(', '):'No Friday in the period'}</span><button type="button" id="bonEdit">Bonus rates</button></div>`
-   +line('D1 on normal days',fmt(nd)+' × '+R.d1,eg(nd*R.d1))
-   +line('D1 on Fridays',fmt(t.fd1)+' × ('+R.d1+' + '+R.fri+')',eg(t.fd1*(R.d1+R.fri)))
-   +line('All D1',fmt(t.d1)+' shipments',eg(t.d1*R.d1+t.fd1*R.fri),'sub')
-   +line('D2 (all days)',fmt(t.d2)+' × '+R.d2,eg(t.d2*R.d2))
-   +line('Total bonus',fmt(t.d1+t.d2)+' shipments',eg(t.d1*R.d1+t.fd1*R.fri+t.d2*R.d2),'tot')
+  el.innerHTML=`<div class="bh ihrow"><h3>Courier bonus</h3><span>${fr.length?fr.length+' Friday'+(fr.length>1?'s':'')+' in the period: '+fr.map(d=>dl(d)).join(', '):'No Friday in the period'}</span><button type="button" id="bonEdit">Bonus rates</button></div>`
+   +`<div class="wrap bonwrap"><table><thead><tr><th>Bonus</th><th>Calculation</th><th>EGP</th></tr></thead><tbody>`
+   +line('D1 on normal days',fmt(nd)+' × '+R.d1,fmt(nd*R.d1))
+   +line('D1 on Fridays',fmt(t.fd1)+' × ('+R.d1+' + '+R.fri+')',fmt(t.fd1*(R.d1+R.fri)))
+   +line('All D1',fmt(t.d1)+' shipments',fmt(t.d1*R.d1+t.fd1*R.fri),'sub')
+   +line('D2 (all days)',fmt(t.d2)+' × '+R.d2,fmt(t.d2*R.d2))
+   +line('D1 + D2 without the Friday extra',fmt(t.d1)+' × '+R.d1+' + '+fmt(t.d2)+' × '+R.d2,fmt(t.d1*R.d1+t.d2*R.d2),'sub')
+   +line('Friday extra',fmt(t.fd1)+' × '+R.fri,fmt(t.fd1*R.fri))
+   +line('Total bonus',fmt(t.d1+t.d2)+' shipments','EGP '+fmt(t.d1*R.d1+t.fd1*R.fri+t.d2*R.d2),'tot')
+   +`</tbody></table></div>`
    +`<form id="bonForm" hidden><label>D1 (every day) <input type="number" min="0" step="0.5" name="d1" value="${R.d1}"></label><label>Friday extra on D1 <input type="number" min="0" step="0.5" name="fri" value="${R.fri}"></label><label>D2 <input type="number" min="0" step="0.5" name="d2" value="${R.d2}"></label><button type="submit">Save</button><button type="button" id="bonReset">Back to 15 / 20 / 5</button><small>Saved on this device.</small></form>`;
   $('bonEdit').onclick=()=>{$('bonForm').hidden=!$('bonForm').hidden};
   $('bonForm').onsubmit=e=>{e.preventDefault();const F_=new FormData(e.target),o={d1:+F_.get('d1')||0,fri:+F_.get('fri')||0,d2:+F_.get('d2')||0};try{localStorage.setItem('dash-bonus',JSON.stringify(o))}catch(x){}render()};
