@@ -420,6 +420,19 @@ html.printing{background:#fff!important}html.printing body{background:transparen
   main{padding-bottom:80px}
 }
 @media print{#mBar,#fab,#mBack,.filters .m-only{display:none!important}}
+
+#bonCard{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;max-width:640px}
+#bonCard .bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}#bonCard .bh b{font-size:15px}#bonCard .bh span{font-size:12.5px;color:var(--mut)}
+#bonCard .bh button{margin-left:auto;font:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#bonCard .bl{display:grid;grid-template-columns:1fr auto 120px;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+#bonCard .bl .bx{color:var(--mut);font-size:13px}#bonCard .bl b{text-align:right;font-variant-numeric:tabular-nums}
+#bonCard .bl.sub{font-weight:700;background:color-mix(in srgb,var(--bar) 25%,transparent);padding-left:6px;padding-right:6px;border-radius:6px}
+#bonCard .bl.tot{border-bottom:0;font-size:16px;font-weight:800}#bonCard .bl.tot b{color:var(--good,#178A55)}
+#bonForm{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-top:10px;font-size:12.5px;color:var(--mut)}
+#bonForm label{display:flex;flex-direction:column;gap:3px}#bonForm input{width:110px;font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#bonForm button{font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}#bonForm button[type=submit]{background:var(--acc);border-color:var(--acc);color:#fff}
+#bonForm[hidden],#bonCard[hidden]{display:none}
+@media print{#bonForm,#bonEdit{display:none!important}}
 </style>
 </head>
 <body><div id="pbg" aria-hidden="true"></div>
@@ -469,8 +482,9 @@ html.printing{background:#fff!important}html.printing body{background:transparen
 <div class="bar">
 <div class="tabs" id="tabs"><button data-d="hub" class="on" fdprocessedid="vhovj">Hub</button><button data-d="area" fdprocessedid="dg5r4">Area</button><button data-d="cust" fdprocessedid="oa23lb">Customer</button><button data-d="cour" fdprocessedid="fri1k7">Courier</button></div>
 <input type="search" id="q" placeholder="Search by name">
-<div class="views" id="views"><button data-v="rate" class="on" fdprocessedid="rs4ixq">Delivery rate</button><button data-v="d12" fdprocessedid="q39e4v">D1 / D2</button><button data-v="tgt" fdprocessedid="k76mw">vs Target</button></div>
+<div class="views" id="views"><button data-v="rate" class="on" fdprocessedid="rs4ixq">Delivery rate</button><button data-v="d12" fdprocessedid="q39e4v">D1 / D2</button><button data-v="tgt" fdprocessedid="k76mw">vs Target</button><button data-v="bon">Bonus</button></div>
 </div>
+<div id="bonCard" hidden></div>
 <div class="wrap"><table><thead id="thead"><tr><th>Hub</th><th data-s="del" class="on">Out for delivery ▼</th><th data-s="share" class="">% of total out</th><th data-s="col" class="">Signed</th><th data-s="rate" class="">Delivery rate</th><th data-s="l" class="">Local out</th><th data-s="lc" class="">Local Signed</th><th data-s="lr" class="">Local rate</th><th data-s="f" class="">Fulfillment out</th><th data-s="fc" class="">Fulfillment Signed</th><th data-s="fr" class="">Fulfillment rate</th></tr></thead><tbody id="tbody"><tr><td class="name" title="Nasr City-F">Nasr City-F</td><td class="n">6,612</td><td class="p2" style="--p:18.797441364605543">18.8%</td><td class="n">3,886</td><td class="p" style="--p:58.77192982456141">58.8%</td><td class="n">5,279</td><td class="n">3,517</td><td class="p" style="--p:66.62246637620761">66.6%</td><td class="n">1,333</td><td class="n">369</td><td class="p" style="--p:27.68192048012003">27.7%</td></tr><tr><td class="name" title="New Cairo-F">New Cairo-F</td><td class="n">6,539</td><td class="p2" style="--p:18.589907604832977">18.6%</td><td class="n">4,377</td><td class="p" style="--p:66.93684049548861">66.9%</td><td class="n">5,606</td><td class="n">4,094</td><td class="p" style="--p:73.02889760970389">73.0%</td><td class="n">933</td><td class="n">283</td><td class="p" style="--p:30.332261521972132">30.3%</td></tr><tr><td class="name" title="AinShams-F">AinShams-F</td><td class="n">5,573</td><td class="p2" style="--p:15.84363894811656">15.8%</td><td class="n">3,144</td><td class="p" style="--p:56.41485734792751">56.4%</td><td class="n">4,142</td><td class="n">2,727</td><td class="p" style="--p:65.83775953645582">65.8%</td><td class="n">1,431</td><td class="n">417</td><td class="p" style="--p:29.140461215932913">29.1%</td></tr><tr><td class="name" title="Zayton-F">Zayton-F</td><td class="n">4,908</td><td class="p2" style="--p:13.953091684434968">14.0%</td><td class="n">2,701</td><td class="p" style="--p:55.03259983700082">55.0%</td><td class="n">3,725</td><td class="n">2,343</td><td class="p" style="--p:62.8993288590604">62.9%</td><td class="n">1,183</td><td class="n">358</td><td class="p" style="--p:30.26204564666103">30.3%</td></tr><tr><td class="name" title="Downtown2-F">Downtown2-F</td><td class="n">4,768</td><td class="p2" style="--p:13.555081734186212">13.6%</td><td class="n">2,408</td><td class="p" style="--p:50.50335570469798">50.5%</td><td class="n">3,402</td><td class="n">2,061</td><td class="p" style="--p:60.58201058201058">60.6%</td><td class="n">1,366</td><td class="n">347</td><td class="p" style="--p:25.402635431918007">25.4%</td></tr><tr><td class="name" title="Shorouk-F">Shorouk-F</td><td class="n">4,101</td><td class="p2" style="--p:11.658848614072495">11.7%</td><td class="n">2,444</td><td class="p" style="--p:59.59522067788344">59.6%</td><td class="n">3,396</td><td class="n">2,270</td><td class="p" style="--p:66.84334511189634">66.8%</td><td class="n">705</td><td class="n">174</td><td class="p" style="--p:24.680851063829788">24.7%</td></tr><tr><td class="name" title="Mokattam-F">Mokattam-F</td><td class="n">2,674</td><td class="p2" style="--p:7.601990049751244">7.6%</td><td class="n">1,537</td><td class="p" style="--p:57.4794315632012">57.5%</td><td class="n">2,070</td><td class="n">1,381</td><td class="p" style="--p:66.71497584541063">66.7%</td><td class="n">604</td><td class="n">156</td><td class="p" style="--p:25.82781456953642">25.8%</td></tr></tbody></table></div>
 <section id="asr" hidden aria-label="ASR% Bonus"></section>
 <section id="iss" hidden aria-label="Issue parcels"></section>
@@ -497,7 +511,11 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const dl=i=>{const p=D.days[i].split('-');return MON[+p[1]-1]+' '+(+p[2])};
 const S={dim:'hub',view:'rate',sort:'del',dir:-1,lim:100,q:''};
 const DIMS={hub:'Hub',area:'Area',cust:'Customer',cour:'Courier'};
-const VIEWS={rate:'Delivery rate',d12:'D1 / D2',tgt:'vs Target',cmp:'vs Last month'};
+const VIEWS={rate:'Delivery rate',d12:'D1 / D2',tgt:'vs Target',bon:'Bonus',cmp:'vs Last month'};
+/* courier bonus: every D1 earns the D1 rate, D1 on a Friday (by the Signed day in the sheet) earns the Friday extra on top, every D2 earns the D2 rate */
+const BONUS_DEF={d1:15,fri:20,d2:5};
+function bonusRates(){try{const o=JSON.parse(localStorage.getItem('dash-bonus')||'null');if(o&&isFinite(o.d1)&&isFinite(o.fri)&&isFinite(o.d2))return{d1:+o.d1,fri:+o.fri,d2:+o.d2}}catch(e){}return Object.assign({},BONUS_DEF)}
+const isFri=i=>{const d=D.days[i];return!!d&&new Date(d+'T12:00:00Z').getUTCDay()===5};
 function opts(el,list,all){el.innerHTML=(all?'<option value="">All</option>':'')+list.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}
 function fillHubs(){const a=$('fArea').value;const cur=$('fHub').value;opts($('fHub'),D.hubs.map((h,i)=>[i,h]).filter(x=>!a||D.hubArea[x[0]]===a),1);$('fHub').value=[...$('fHub').options].some(o=>o.value===cur)?cur:'';fillCours()}
 function fillCours(){const el=$('fCour');if(!el||!D.B)return;const a=$('fArea').value,h=$('fHub').value,cur=el.value,set=new Set();for(const r of D.B){if(h!==''&&r[1]!=h)continue;if(a&&D.hubArea[r[1]]!==a)continue;set.add(r[3])}opts(el,[...set].map(k=>[k,D.couriers[k]]).sort((x,y)=>String(x[1]).localeCompare(String(y[1]))),1);el.value=[...el.options].some(o=>o.value===cur)?cur:''}
@@ -635,6 +653,7 @@ function render(){
   const kf={hub:r=>D.hubs[r[1]],area:r=>D.hubArea[r[1]],cust:r=>D.customers[r[3]],cour:r=>D.couriers[r[3]]}[DM];
   const m=agg(cubeFor(f,DM),f,kf);
   const dt=[...m.values()].reduce((a,o)=>a+o.del,0);
+  if(S.view==='bon'){const NF='\u0000notFriday',mf=agg(cubeFor(f,DM),f,r=>isFri(r[0])?kf(r):NF);m.forEach((o,k)=>{const x=mf.get(k);o.fd1=x?x.d1:0;o.fd2=x?x.d2:0})}
   const cls=o=>o.d1+o.d2+o.d3;
   const tfor=(o,k)=>{if(f.cust!==''||(k===0&&f.ship!=='')||(k===1&&f.ship==='1'))return null;if(k===1&&!o.l)return null;if(k===0&&!o.del)return null;const v=DM==='hub'?TGC.hubs[nk(o.name)]:DM==='area'?TGC.areas[o.name]:null;return v?v[k]:null};
   let C=S.view==='rate'?[
@@ -644,7 +663,11 @@ function render(){
   ]:S.view==='tgt'?[
     ['rate','Delivery rate',o=>pc(o.col,o.del),'p'],['ta','Target (All)',o=>tfor(o,0),'pt'],['ga','Gap (All, pp)',o=>gap(pc(o.col,o.del),tfor(o,0)),'g'],['aa','Achievement (All)',o=>ach(pc(o.col,o.del),tfor(o,0)),'a'],
     ['lr','Local rate',o=>pc(o.lc,o.l),'p'],['tl','Target (Local)',o=>tfor(o,1),'pt'],['gl','Gap (Local, pp)',o=>gap(pc(o.lc,o.l),tfor(o,1)),'g'],['al','Achievement (Local)',o=>ach(pc(o.lc,o.l),tfor(o,1)),'a']
-  ]:[
+  ]:S.view==='bon'?(()=>{const R=bonusRates();return[
+    ['d1','D1 shipments',o=>o.d1,'n'],['b1','D1 bonus (×'+R.d1+')',o=>o.d1*R.d1,'n'],
+    ['fd1','of which Friday D1',o=>o.fd1,'n'],['bf','Friday extra (×'+R.fri+')',o=>o.fd1*R.fri,'n'],
+    ['d2','D2 shipments',o=>o.d2,'n'],['b2','D2 bonus (×'+R.d2+')',o=>o.d2*R.d2,'n'],
+    ['bt','Total bonus (EGP)',o=>o.d1*R.d1+o.fd1*R.fri+o.d2*R.d2,'n']]})():[
     ['col','Signed',o=>o.col,'n'],['d1','D1',o=>o.d1,'n'],['d1p','D1 rate',o=>pc(o.d1,cls(o)),'p'],['d2','D2',o=>o.d2,'n'],['d2p','D2 rate',o=>pc(o.d2,cls(o)),'p'],['d3p','Over 2 days',o=>pc(o.d3,cls(o)),'p2'],['u','Unclassified',o=>o.u,'n']
   ];
   const CT=S.view==='cmp'?cmpTable(f,DM,kf,tfor):null;if(CT)C=CT.C;
@@ -659,6 +682,7 @@ function render(){
   $('tbody').innerHTML=rows.map(o=>'<tr><td class="name" title="'+o.name+'">'+o.name+'</td>'+C.map(c=>{const v=c[2](o);if(v==null)return'<td class="n">—</td>';if(c[3]==='n')return`<td class="n">${fmt(v)}</td>`;if(c[3]==='g')return`<td class="g ${v>=0?'pos':'neg'}">${gs(v)}</td>`;if(c[3]==='gv')return`<td class="g ${v>=0?'pos':'neg'}">${(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)}%</td>`;if(c[3]==='a')return`<td class="a ${v>=1?'pos':'neg'}">${pf(v)}</td>`;if(c[3]==='pt')return`<td class="pt">${pf(v)}</td>`;return`<td class="${c[3]}" style="--p:${Math.min(v,1)*100}">${pf(v)}</td>`}).join('')+'</tr>').join('');
   $('tbody').querySelectorAll('tr').forEach((tr,i)=>{tr.dataset.i=i;tr.querySelectorAll('td').forEach((td,j)=>{if(j)td.dataset.c=C[j-1][0]})});
   $('more').hidden=n<=S.lim;$('more').textContent='Show all ('+n+')';
+  if(typeof bonusCard==='function')bonusCard(S.view==='bon'?rowsN:null,f);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===S.dim));
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
   $('note').textContent=(()=>{const both=(hasCour(f)&&(f.cust!==''||DM==='cust'))||(DM==='cour'&&f.cust!=='');if(!both)return hasCour(f)?'Courier filter on: numbers are that courier’s shipments. ':'';if(!D.W)return'Courier and Customer together need the waybill lists, which are not loaded yet'+(META.wstate==='loading'?' (loading…)':'')+'; until then the '+(DM==='cour'?'Customer filter is not applied to this table. ':'Customer filter is not combined with the courier. ');let a=false;for(let i=f.from;i<=f.to;i++)if(isArchDay(i)){a=true;break}return'Courier and Customer together: numbers built from the waybill lists. '+(a?'Archived months have no waybill lists, so their days show no numbers with this combination. ':'')})()+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with the same days last month ('+CT.R.rp+')'+(CT.R.both?' and with the full last month ('+CT.R.rf+'); “reached” = this month ÷ last month’s full total':''):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills (not available for archived months). ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
@@ -773,7 +797,7 @@ document.addEventListener('click',e=>{if(!$('perPop').hidden&&!e.target.closest(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('perPop').hidden)perClose()});
 ['fArea','fHub','fShip','fCust','fCour','fFrom','fTo'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='fArea')fillHubs();if(i==='fHub')fillCours();S.lim=100;render()}));
 $('tabs').onclick=e=>{if(e.target.dataset.d){S.dim=e.target.dataset.d;S.lim=100;render()}};
-$('views').onclick=e=>{if(e.target.dataset.v){S.view=e.target.dataset.v;S.sort=S.view==='rate'?'del':S.view==='tgt'?'ga':S.view==='cmp'?'c_del':'col';S.dir=S.view==='tgt'?1:-1;render()}};
+$('views').onclick=e=>{if(e.target.dataset.v){S.view=e.target.dataset.v;S.sort=S.view==='rate'?'del':S.view==='tgt'?'ga':S.view==='cmp'?'c_del':S.view==='bon'?'bt':'col';S.dir=S.view==='tgt'?1:-1;render()}};
 $('thead').onclick=e=>{const s=e.target.dataset.s;if(s){S.dir=S.sort===s?-S.dir:-1;S.sort=s;render()}};
 $('q').oninput=e=>{S.q=e.target.value;render()};
 $('more').onclick=()=>{S.lim=1e9;render()};
@@ -1659,7 +1683,7 @@ async function exportData(kind){
   const head=[DIMS[L.dim]].concat(L.C.map(c=>c[1]));
   const body=L.rows.map(o=>[o.name].concat(L.C.map(c=>{const v=c[2](o);return v==null?null:v})));
   const day=new Date().toISOString().slice(0,10);
-  const base='dashboard_'+L.dim+'_'+({rate:'delivery-rate',d12:'d1-d2',tgt:'vs-target',cmp:'vs-last-month'}[L.view])+'_'+day;
+  const base='dashboard_'+L.dim+'_'+({rate:'delivery-rate',d12:'d1-d2',tgt:'vs-target',bon:'bonus',cmp:'vs-last-month'}[L.view])+'_'+day;
   const sel=i=>{const s=$(i);return s.selectedOptions[0].text};
   const info=[['Filter','Value'],['Area',sel('fArea')],['Hub',sel('fHub')],['Ship Mode',sel('fShip')],['Customer',sel('fCust')],['Courier',sel('fCour')],['From',sel('fFrom')],['To',sel('fTo')],['Search',S.q||'—'],['View',VIEWS[L.view]],['Rows',body.length]];
   const ej=kind==='xlsx'&&await loadEJ();
@@ -2078,7 +2102,7 @@ function asrRange(ym,a,b){let i0=-1,i1=-1;D.days.forEach((d,i)=>{if(d.slice(0,7)
 function asrHubs(rg,sh){const m=new Map();if(!rg)return m;for(const[k,o]of agg(D.A,{area:'',hub:'',ship:sh||'',cust:'',from:rg[0],to:rg[1]},r=>D.hubs[r[1]]))m.set(nk(k),{name:k,del:o.del,col:o.col});return m}
 function asrToggle(){
   const on=S.dim==='asr',w=$('thead').closest('.wrap');
-  w.hidden=on;$('views').hidden=on;$('q').hidden=on;$('asr').hidden=!on;if(on)$('more').hidden=true;
+  w.hidden=on;$('views').hidden=on;$('q').hidden=on;$('asr').hidden=!on;if(on&&$('bonCard'))$('bonCard').hidden=true;if(on)$('more').hidden=true;
   if(!on)return;
   $('more').hidden=true;
   $('note').textContent='ASR% = Signed ÷ out for delivery. This tab compares the current month with last month by period and with the Target sheet (Target All; Local target when Ship Mode = Local). It follows the Area, Hub and Ship Mode filters; Customer and the From / To dates do not apply.';
@@ -2610,7 +2634,7 @@ function issWire(){
 }
 function issToggle(){
   const on=S.dim==='iss',w=$('thead').closest('.wrap');
-  $('iss').hidden=!on;$('charts').hidden=on;
+  $('iss').hidden=!on;$('charts').hidden=on;if(on&&$('bonCard'))$('bonCard').hidden=true;
   if(!on)return;
   w.hidden=true;$('views').hidden=true;$('q').hidden=true;$('asr').hidden=true;$('more').hidden=true;
   const c=$('cmp');if(c)c.hidden=true;
@@ -3516,6 +3540,28 @@ async function exportFiltered(){
   };
   mSync();
 })();
+</script>
+<script>
+/* the bonus breakdown card shown above the table in the Bonus view */
+function bonusCard(rows,f){
+  const el=$('bonCard');if(!el)return;
+  if(!rows||S.dim==='asr'||S.dim==='iss'){el.hidden=true;el.innerHTML='';return}
+  const R=bonusRates(),t={d1:0,fd1:0,d2:0};rows.forEach(o=>{t.d1+=o.d1;t.fd1+=o.fd1||0;t.d2+=o.d2});
+  const fr=[];for(let i=+f.from;i<=+f.to;i++)if(isFri(i))fr.push(i);
+  const nd=t.d1-t.fd1,eg=v=>'EGP '+fmt(Math.round(v));
+  const line=(a,b,c,cls)=>`<div class="bl${cls?' '+cls:''}"><span>${a}</span><span class="bx">${b}</span><b>${c}</b></div>`;
+  el.hidden=false;
+  el.innerHTML=`<div class="bh"><b>Courier bonus</b><span>${fr.length?fr.length+' Friday'+(fr.length>1?'s':'')+' in the period: '+fr.map(d=>dl(d)).join(', '):'No Friday in the period'}</span><button type="button" id="bonEdit">Bonus rates</button></div>`
+   +line('D1 on normal days',fmt(nd)+' × '+R.d1,eg(nd*R.d1))
+   +line('D1 on Fridays',fmt(t.fd1)+' × ('+R.d1+' + '+R.fri+')',eg(t.fd1*(R.d1+R.fri)))
+   +line('All D1',fmt(t.d1)+' shipments',eg(t.d1*R.d1+t.fd1*R.fri),'sub')
+   +line('D2 (all days)',fmt(t.d2)+' × '+R.d2,eg(t.d2*R.d2))
+   +line('Total bonus',fmt(t.d1+t.d2)+' shipments',eg(t.d1*R.d1+t.fd1*R.fri+t.d2*R.d2),'tot')
+   +`<form id="bonForm" hidden><label>D1 (every day) <input type="number" min="0" step="0.5" name="d1" value="${R.d1}"></label><label>Friday extra on D1 <input type="number" min="0" step="0.5" name="fri" value="${R.fri}"></label><label>D2 <input type="number" min="0" step="0.5" name="d2" value="${R.d2}"></label><button type="submit">Save</button><button type="button" id="bonReset">Back to 15 / 20 / 5</button><small>Saved on this device.</small></form>`;
+  $('bonEdit').onclick=()=>{$('bonForm').hidden=!$('bonForm').hidden};
+  $('bonForm').onsubmit=e=>{e.preventDefault();const F_=new FormData(e.target),o={d1:+F_.get('d1')||0,fri:+F_.get('fri')||0,d2:+F_.get('d2')||0};try{localStorage.setItem('dash-bonus',JSON.stringify(o))}catch(x){}render()};
+  $('bonReset').onclick=()=>{try{localStorage.removeItem('dash-bonus')}catch(x){}render()};
+}
 </script>
 </body>
 </html>
