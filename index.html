@@ -1341,6 +1341,55 @@ function xSummary(wb,rows){
   xFit(ws,rows,ri=>skip.has(ri));
   return ws;
 }
+/* ---------- Bonus sheet for the exported report: one block per half-month period in the selection, then the total ---------- */
+function bonusReport(){
+  if(typeof bonusRates!=='function'||!D||!D.days||!D.days.length)return null;
+  const f=F(),R=bonusRates(),NF='\u0000notFriday',segs=[];
+  for(let i=+f.from;i<=+f.to;i++){const d=D.days[i],key=d.slice(0,7)+(+d.slice(8)<=15?'a':'b'),last=segs[segs.length-1];
+    if(last&&last.key===key)last.to=i;else segs.push({key,from:i,to:i})}
+  const calc=(lo,hi)=>{const g=Object.assign({},f,{from:lo,to:hi}),cube=cubeFor(g,'cour'),nm=r=>D.couriers[r[3]];
+    const m=agg(cube,g,nm),mf=agg(cube,g,r=>isFri(r[0])?nm(r):NF),rows=[];
+    m.forEach((o,k)=>{if(k===NF)return;const x=mf.get(k),fd1=x?x.d1:0;if(!o.d1&&!o.d2)return;rows.push({name:k,d1:o.d1,fd1,d2:o.d2})});
+    rows.sort((a,b)=>(b.d1*R.d1+b.fd1*R.fri+b.d2*R.d2)-(a.d1*R.d1+a.fd1*R.fri+a.d2*R.d2));
+    const t={d1:0,fd1:0,d2:0};rows.forEach(o=>{t.d1+=o.d1;t.fd1+=o.fd1;t.d2+=o.d2});
+    const fr=[];for(let i=lo;i<=hi;i++)if(isFri(i))fr.push(dl(i));
+    return{lo,hi,rows,t,fr}};
+  const per=(a,b)=>dl(a)+(a===b?'':' – '+dl(b));
+  const blocks=[];
+  if(segs.length>1)segs.forEach(sg=>{const d=+D.days[sg.from].slice(8);blocks.push(Object.assign(calc(sg.from,sg.to),{title:(d<=15?'Days 1–15':'Days 16–end')+' ('+per(sg.from,sg.to)+')'}))});
+  blocks.push(Object.assign(calc(+f.from,+f.to),{title:(segs.length>1?'Total':'Bonus')+' ('+per(+f.from,+f.to)+')'}));
+  return{R,blocks};
+}
+function xBonus(wb,B){
+  const ws=wb.addWorksheet('Bonus'),R=B.R,W=9,s=v=>({v,k:'s'}),n=v=>({v,k:'n'});let y=1;
+  const ttl=(text,fill)=>{ws.mergeCells(y,1,y,W);xPut(ws,y,1,s(text),fill||XS.org);for(let c=2;c<=W;c++)xStyle(ws.getCell(y,c),fill||XS.org);y++};
+  ttl('Courier bonus — D1 ×'+R.d1+' every day, +'+R.fri+' extra for D1 on a Friday (Signed day), D2 ×'+R.d2,XS.dk);
+  ws.getCell(1,1).font={name:'Calibri',size:13,bold:true,color:{argb:XS.wh}};y++;
+  B.blocks.forEach(b=>{
+    const t=b.t,nd=t.d1-t.fd1;
+    ttl(b.title+(b.fr.length?' — Fridays: '+b.fr.join(', '):' — no Friday'));
+    [['Bonus','Calculation','EGP']].concat([
+      ['D1 on normal days',fmt(nd)+' × '+R.d1,nd*R.d1],
+      ['D1 on Fridays',fmt(t.fd1)+' × ('+R.d1+' + '+R.fri+')',t.fd1*(R.d1+R.fri)],
+      ['All D1',fmt(t.d1)+' shipments',t.d1*R.d1+t.fd1*R.fri,1],
+      ['D2 (all days)',fmt(t.d2)+' × '+R.d2,t.d2*R.d2],
+      ['D1 + D2 without the Friday extra',fmt(t.d1)+' × '+R.d1+' + '+fmt(t.d2)+' × '+R.d2,t.d1*R.d1+t.d2*R.d2,1],
+      ['Friday extra',fmt(t.fd1)+' × '+R.fri,t.fd1*R.fri],
+      ['Total bonus',fmt(t.d1+t.d2)+' shipments',t.d1*R.d1+t.fd1*R.fri+t.d2*R.d2,2]]).forEach((r,i)=>{
+      if(i===0){r.forEach((h,j)=>xPut(ws,y,j+1,s(h),XS.dk,true))}
+      else{const fill=r[3]?XS.lb:null;xPut(ws,y,1,s(r[0]),XS.lb);xPut(ws,y,2,s(r[1]),fill);const c=xPut(ws,y,3,n(r[2]),fill);if(r[3]===2)c.font=Object.assign({},c.font,{color:{argb:'FF178A55'},size:13})}
+      y++});
+    y++;
+    const H=['Courier','D1 shipments','D1 bonus (×'+R.d1+')','of which Friday D1','Friday extra (×'+R.fri+')','D2 shipments','D2 bonus (×'+R.d2+')','D1 + D2 without Friday extra','Total bonus (EGP)'];
+    H.forEach((h,j)=>{const c=xPut(ws,y,j+1,s(h),XS.dk,true);c.alignment={horizontal:'center',vertical:'middle',wrapText:true}});ws.getRow(y).height=32;y++;
+    const row=(o,fill)=>{[s(o.name),n(o.d1),n(o.d1*R.d1),n(o.fd1),n(o.fd1*R.fri),n(o.d2),n(o.d2*R.d2),n(o.d1*R.d1+o.d2*R.d2),n(o.d1*R.d1+o.fd1*R.fri+o.d2*R.d2)].forEach((c,j)=>xPut(ws,y,j+1,c,fill||(j===0?XS.lb:null)));y++};
+    b.rows.forEach(o=>row(o));
+    row({name:'Total',d1:t.d1,fd1:t.fd1,d2:t.d2},XS.lb);
+    y+=2;
+  });
+  [40,30,16,18,18,14,16,22,18].forEach((w,j)=>ws.getColumn(j+1).width=w);
+  return ws;
+}
 function xList(wb,name,head,rows){
   const ws=wb.addWorksheet(name);
   head.forEach((h,j)=>xPut(ws,1,j+1,h,XS.org));
@@ -1643,6 +1692,7 @@ async function hubXlsxStyled(M,L,head,body,base){
   const AR=asrReport();if(AR)xAsr(wb,AR);
   const CR=cmpReport();if(CR)xCmp(wb,CR);
   const IR=issReport();if(IR)xIss(wb,IR);
+  const BR=bonusReport();if(BR)xBonus(wb,BR);
   const th=head.map(h=>({v:h,k:'s'})),tr=body.map(r=>r.map((v,j)=>j===0?{v,k:'s'}:v==null?null:{v,k:L.C[j-1][3]==='n'?'n':L.C[j-1][3]==='g'?'g':'p'}));
   xList(wb,'Table',th,tr);
   wb.worksheets.forEach(ws=>{try{xHeat(ws,ws.name==='Issues')}catch(e){console.warn('colour scale',ws.name,e)}});
@@ -3283,6 +3333,7 @@ function fxReportNow(){
   const AR=asrReport();if(AR)xAsr(wb,AR);
   const CR=cmpReport();if(CR)xCmp(wb,CR);
   const IR=issReport();if(IR)xIss(wb,IR);
+  const BR=bonusReport();if(BR)xBonus(wb,BR);
   wb.sheets.forEach(ws=>{try{xHeat(ws,ws.name==='Issues')}catch(e){}});
   return wb.sheets.map(fxGrid);
 }
@@ -3496,7 +3547,7 @@ async function exportFiltered(){
       if(Date.now()-t0>150){say('Excel with filters: working out '+(ki+1)+' of '+keys.length+' (areas, hubs and couriers)…');await pause();t0=Date.now()}
     }
     say('Excel with filters: writing the file…');await pause();
-    const order=['Hub Summary','Hubs','Customers','Couriers','ASR% Bonus','vs Last month','Issues'];
+    const order=['Hub Summary','Hubs','Customers','Couriers','ASR% Bonus','vs Last month','Issues','Bonus'];
     const list=[...reports.values()].sort((a,b)=>(order.indexOf(a.name)+99)%99-(order.indexOf(b.name)+99)%99);
     list.forEach(rp=>{rp.blocks.forEach(b=>b.forEach(row=>{while(row.length<rp.W)row.push(null)}))});
     const blob=await fxBuild({keys,reports:list,lists:{areas:['All',...areas],hubRows,courRows},notes:[...notes]},{fixed});
