@@ -434,13 +434,14 @@ html.printing{background:#fff!important}html.printing body{background:transparen
 #bonForm button{font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}#bonForm button[type=submit]{background:var(--acc);border-color:var(--acc);color:#fff}
 #bonForm[hidden],#bonCard[hidden]{display:none}
 @media print{#bonForm,#bonEdit{display:none!important}}
+html.scoped #upBtn,html.scoped #archBtn,html.scoped #issLoadBtn,html.scoped #issShare,html.scoped #asrEdBtn,html.scoped #reset{display:none!important}
 </style>
 </head>
 <body><div id="pbg" aria-hidden="true"></div>
 <div id="login"><form class="lbox" id="loginForm" autocomplete="off">
 <button id="theme2" class="theme" type="button" aria-label="Switch between light and dark mode" title="Light / Dark mode"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
 <div class="logo" style="margin-bottom:14px"><img src="data:image/png;base64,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" alt="Speedaf Express"></div><h2>Speedaf Ops Dashboard</h2><p>Team access only. Enter your name and the access password.</p>
-<label>Name<input id="lu" type="text" autocomplete="username" autofocus="" required=""></label>
+<label>Username<input id="lu" type="text" autocomplete="username" autofocus="" required=""></label>
 <label>Password<input id="lp" type="password" autocomplete="current-password" required=""></label>
 <button class="go" type="submit">Sign in</button><div class="err" id="lerr" role="alert"></div></form></div>
 <header>
@@ -528,7 +529,7 @@ const CW={w:null,m:new Map()};
 function cubeW(kind,cust,cour){
   if(!D.W)return null;if(CW.w!==D.W){CW.w=D.W;CW.m.clear()}
   const key=kind+'|'+cust+'|'+cour;if(CW.m.has(key))return CW.m.get(key);
-  const m=new Map(),W=D.W,add=(src,i,isS)=>{if(cust!==''&&src.cust[i]!=cust)return;if(cour!==''&&src.cour[i]!=cour)return;
+  const m=new Map(),W=D.W,add=(src,i,isS)=>{if(src.hub[i]<0)return;if(cust!==''&&src.cust[i]!=cust)return;if(cour!==''&&src.cour[i]!=cour)return;
     const d=kind==='A'?src.cust[i]:src.cour[i],k=src.day[i]+'|'+src.hub[i]+'|'+src.ship[i]+'|'+d;let r=m.get(k);
     if(!r){r=[src.day[i],src.hub[i],src.ship[i],d,0,0,0,0,0,0];m.set(k,r)}
     if(isS){r[5]++;r[6+(src.cls[i]||0)]++}else r[4]++};
@@ -575,12 +576,12 @@ function agg(rows,f,keyFn){
     for(let j=0;j<a.length;j+=5){const d=a[j];if(d<f.from||d>f.to)continue;if(last<0||d>=a[last])last=j}
     if(last<0)continue;
     for(let j=0;j<a.length;j+=5){if(j===last)continue;const d=a[j],h=a[j+1],s=a[j+2],c=a[j+3],k=a[j+4];
-      if(d<f.from||d>f.to)continue;if(f.hub!==''&&h!=f.hub)continue;if(f.area&&D.hubArea[h]!==f.area)continue;
+      if(h<0||d<f.from||d>f.to)continue;if(f.hub!==''&&h!=f.hub)continue;if(f.area&&D.hubArea[h]!==f.area)continue;
       if(f.ship!==''&&s!=f.ship)continue;if(isA&&f.cust!==''&&c!=f.cust)continue;if(isB&&hasCour(f)&&k!=f.cour)continue;if(rc!=null&&k!=rc)continue;if(rcu!=null&&c!=rcu)continue;
       const o=m.get(keyFn([d,h,s,isA?c:k]));if(!o)continue;o.del--;if(s==1)o.f--;else o.l--}}}
   else if((isA||isB)&&D.XW){for(const a of D.XW){let cnt=null;
     for(let j=0;j<a.length;j+=5){const d=a[j],h=a[j+1],s=a[j+2],c=a[j+3],k=a[j+4];
-      if(d<f.from||d>f.to)continue;if(f.hub!==''&&h!=f.hub)continue;if(f.area&&D.hubArea[h]!==f.area)continue;
+      if(h<0||d<f.from||d>f.to)continue;if(f.hub!==''&&h!=f.hub)continue;if(f.area&&D.hubArea[h]!==f.area)continue;
       if(f.ship!==''&&s!=f.ship)continue;if(isA&&f.cust!==''&&c!=f.cust)continue;if(isB&&hasCour(f)&&k!=f.cour)continue;if(rc!=null&&k!=rc)continue;if(rcu!=null&&c!=rcu)continue;
       const key=keyFn([d,h,s,isA?c:k]);if(!cnt)cnt=new Map();let q=cnt.get(key);if(!q){q=[0,0,0];cnt.set(key,q)}q[0]++;q[s==1?2:1]++}
     if(cnt)for(const[key,q]of cnt){const o=m.get(key);if(!o)continue;if(q[0]>1)o.del-=q[0]-1;if(q[1]>1)o.l-=q[1]-1;if(q[2]>1)o.f-=q[2]-1}}}
@@ -1753,392 +1754,13 @@ async function exportData(kind){
    Last month comes from the loaded data when it covers the whole month; otherwise from the figures below
    (edit them inside the tab with "Edit last-month figures"; edits are kept in this browser).
    Per hub: [Out 1–15, Signed 1–15, Out 16–end, Signed 16–end, Out full month, Signed full month] */
-const ASR_DEFAULT={
- "2026-10":{
-   "AinShams-F":[5952, 3428, 6314, 3627, 11923, 7055],
-   "Downtown2-F":[4407, 2293, 5473, 2618, 5473, 2618],
-   "Nasr City-F":[6759, 4075, 6984, 4210, 13335, 8286],
-   "Mokattam-F":[2557, 1470, 2662, 1542, 5041, 3012],
-   "New Cairo-F":[6270, 4113, 6729, 4419, 12688, 8532],
-   "Shorouk-F":[4182, 2592, 4256, 2572, 8248, 5164],
-   "Zayton-F":[4938, 2880, 4920, 2934, 9637, 5814],
-   "Dokki2-F":[4588, 2755, 4643, 2805, 9094, 5560],
-   "Faisal2-F":[4633, 2461, 4593, 2485, 8833, 4946],
-   "Fardos-F":[4458, 2738, 4464, 2687, 8677, 5425],
-   "Kerdasa-F":[1106, 578, 1026, 573, 2036, 1151],
-   "Oct6th-F":[5872, 3813, 6144, 4002, 11771, 7815],
-   "Tanash-F":[3860, 1993, 3948, 1897, 7559, 3890],
-   "Badrashin-F":[2266, 1156, 2499, 1234, 4644, 2390],
-   "Haram-F":[4542, 2606, 4833, 2730, 9115, 5336],
-   "Helwan-F":[2994, 1732, 3166, 1713, 5994, 3445],
-   "Maadi-F":[5318, 2910, 5656, 2864, 10611, 5774],
-   "Banha-F":[3163, 1704, 3214, 1799, 6123, 3504],
-   "Khanka-F":[2688, 1406, 2759, 1342, 5308, 2748],
-   "Qalyub-F":[1773, 872, 1963, 1000, 3598, 1872],
-   "Shoubara El Khima-F":[2777, 1508, 2865, 1588, 5510, 3096],
-   "Ubour-F":[2175, 1437, 2136, 1443, 4246, 2880],
-   "Al-agamy-F":[2624, 1598, 2586, 1554, 5103, 3152],
-   "Alex-F":[5221, 3626, 5009, 3586, 10016, 7212],
-   "Amreya-F":[2173, 934, 2519, 1150, 4438, 2084],
-   "Matrouh-F":[921, 557, 898, 521, 1775, 1078],
-   "Moharram Bek-F":[3156, 2005, 3499, 2106, 6510, 4111],
-   "Montaza-F":[1589, 968, 1599, 993, 3135, 1961],
-   "North Coast-F":[1283, 482, 1083, 417, 2248, 899],
-   "Bilbeis-F":[1368, 675, 1843, 804, 2960, 1479],
-   "Faqus-F":[2518, 1329, 3115, 1632, 5465, 2961],
-   "Mit Ghamr-F":[1942, 1326, 2042, 1336, 3906, 2661],
-   "Ramadan-F":[2105, 1346, 2217, 1288, 4242, 2634],
-   "Sharqia3-F":[4104, 2442, 4713, 2691, 8547, 5133],
-   "Behira-F":[4806, 2436, 4748, 2385, 9321, 4821],
-   "Desouk-F":[1190, 790, 1291, 860, 2433, 1650],
-   "Kafr El Dawwar-F":[2156, 1116, 2078, 1160, 4137, 2276],
-   "Kafr El-Sheikh-F":[1727, 1120, 1895, 1240, 3516, 2360],
-   "Matamir-F":[2075, 870, 2050, 839, 4050, 1709],
-   "Kafr El Zayat-F":[1179, 688, 1301, 724, 2390, 1412],
-   "Mahala-F":[2820, 1722, 2980, 1777, 5634, 3499],
-   "Monufia-F":[6540, 3328, 7140, 3655, 13306, 6982],
-   "Tanta-F":[4072, 2389, 4354, 2382, 8200, 4771],
-   "Damietta-F":[3732, 2507, 3720, 2527, 7305, 5034],
-   "Dekernes-F":[3220, 2195, 3369, 2269, 6534, 4464],
-   "Ismailia-F":[2102, 1469, 2239, 1499, 4260, 2968],
-   "Mansoura-F":[6348, 4222, 6437, 4214, 12521, 8436],
-   "Port Said-F":[2168, 1522, 1971, 1395, 4086, 2917],
-   "Suez-F":[2272, 1452, 2275, 1451, 4479, 2903],
-   "BeniSuef-F":[2591, 1455, 2798, 1623, 5238, 3078],
-   "Fayoum2-F":[1913, 1325, 1992, 1376, 3790, 2702],
-   "Maghagha-F":[995, 620, 1112, 648, 2016, 1268],
-   "Menya-F":[2091, 1397, 2100, 1352, 4117, 2749],
-   "Asyut-F":[5339, 2631, 5413, 2780, 10278, 5411],
-   "Sohag-F":[4324, 2349, 4889, 2652, 9042, 5001],
-   "Balyana-F":[1318, 780, 1619, 963, 2872, 1743],
-   "Hurghada-F":[2169, 1339, 2606, 1599, 4629, 2938],
-   "Qena-F":[3033, 1608, 3392, 1793, 6191, 3401],
-   "Aswan-F":[2999, 1614, 4554, 2136, 7040, 3750],
-   "Esna-F":[450, 227, 473, 260, 881, 487],
-   "Luxor-F":[1199, 798, 1320, 853, 2446, 1651]
-  },
- "2026-10|0":{
-   "AinShams-F":[4245, 2822, 4844, 3097, 8664, 5826],
-   "Downtown2-F":[3026, 1844, 4003, 2215, 3855, 2158],
-   "Nasr City-F":[5244, 3534, 5569, 3726, 10387, 7199],
-   "Mokattam-F":[1950, 1283, 2122, 1379, 3885, 2636],
-   "New Cairo-F":[5164, 3696, 5721, 4062, 10543, 7704],
-   "Shorouk-F":[3395, 2323, 3527, 2359, 6714, 4647],
-   "Zayton-F":[3574, 2403, 3715, 2455, 6989, 4786],
-   "Dokki2-F":[3226, 2252, 3392, 2322, 6384, 4512],
-   "Faisal2-F":[3295, 2040, 3223, 2017, 6144, 4000],
-   "Fardos-F":[3756, 2507, 3861, 2479, 7352, 4954],
-   "Kerdasa-F":[723, 447, 758, 482, 1397, 917],
-   "Oct6th-F":[4675, 3395, 5067, 3617, 9486, 6949],
-   "Tanash-F":[2460, 1564, 2682, 1576, 4879, 3086],
-   "Badrashin-F":[1398, 889, 1661, 978, 2918, 1835],
-   "Haram-F":[3330, 2210, 3593, 2306, 6613, 4462],
-   "Helwan-F":[2176, 1446, 2468, 1508, 4459, 2924],
-   "Maadi-F":[3911, 2470, 4251, 2493, 7753, 4903],
-   "Banha-F":[2057, 1343, 2256, 1499, 4085, 2814],
-   "Khanka-F":[1829, 1132, 1948, 1104, 3615, 2202],
-   "Qalyub-F":[1065, 661, 1307, 786, 2250, 1428],
-   "Shoubara El Khima-F":[1915, 1231, 2162, 1342, 3909, 2533],
-   "Ubour-F":[1700, 1251, 1780, 1304, 3381, 2525],
-   "Al-agamy-F":[1840, 1290, 1919, 1291, 3607, 2537],
-   "Alex-F":[3836, 2973, 3957, 3069, 7470, 5952],
-   "Amreya-F":[1292, 696, 1523, 892, 2612, 1555],
-   "Matrouh-F":[619, 418, 643, 417, 1214, 821],
-   "Moharram Bek-F":[2205, 1591, 2582, 1741, 4602, 3283],
-   "Montaza-F":[1101, 759, 1200, 819, 2222, 1551],
-   "North Coast-F":[530, 285, 572, 298, 1019, 571],
-   "Bilbeis-F":[869, 529, 1034, 575, 1746, 1080],
-   "Faqus-F":[1587, 1084, 1954, 1267, 3316, 2279],
-   "Mit Ghamr-F":[1394, 1085, 1552, 1130, 2870, 2197],
-   "Ramadan-F":[1404, 1033, 1515, 1049, 2818, 2051],
-   "Sharqia3-F":[2933, 2041, 3250, 2195, 5842, 4151],
-   "Behira-F":[2732, 1805, 3038, 1875, 5491, 3619],
-   "Desouk-F":[1130, 764, 1254, 847, 2337, 1609],
-   "Kafr El Dawwar-F":[1113, 782, 1304, 867, 2299, 1612],
-   "Kafr El-Sheikh-F":[1711, 1113, 1891, 1239, 3497, 2352],
-   "Matamir-F":[992, 548, 1130, 583, 2015, 1091],
-   "Kafr El Zayat-F":[789, 518, 918, 587, 1607, 1086],
-   "Mahala-F":[1895, 1342, 2163, 1473, 3850, 2767],
-   "Monufia-F":[3810, 2603, 4523, 2984, 7927, 5506],
-   "Tanta-F":[2757, 1942, 3112, 1980, 5624, 3866],
-   "Damietta-F":[2695, 2019, 3033, 2199, 5520, 4142],
-   "Dekernes-F":[2162, 1676, 2412, 1835, 4416, 3442],
-   "Ismailia-F":[2093, 1468, 2234, 1497, 4247, 2965],
-   "Mansoura-F":[4564, 3428, 4858, 3578, 9057, 6896],
-   "Port Said-F":[1584, 1236, 1514, 1175, 2995, 2364],
-   "Suez-F":[1705, 1227, 1774, 1241, 3374, 2442],
-   "BeniSuef-F":[2114, 1320, 2374, 1510, 4347, 2819],
-   "Fayoum2-F":[1897, 1322, 1981, 1376, 3766, 2699],
-   "Maghagha-F":[986, 615, 1109, 647, 2003, 1262],
-   "Menya-F":[2078, 1392, 2095, 1352, 4099, 2744],
-   "Asyut-F":[2826, 1831, 3219, 2101, 5608, 3827],
-   "Sohag-F":[1938, 1352, 2538, 1680, 4115, 2868],
-   "Balyana-F":[1027, 662, 1304, 838, 2222, 1474],
-   "Hurghada-F":[1496, 1041, 1926, 1315, 3211, 2300],
-   "Qena-F":[1610, 1100, 2002, 1287, 3343, 2313],
-   "Aswan-F":[1986, 1309, 2783, 1604, 4380, 2848],
-   "Esna-F":[234, 152, 265, 183, 468, 322],
-   "Luxor-F":[767, 585, 896, 655, 1555, 1196]
-  },
- "2026-10|1":{
-   "AinShams-F":[1707, 606, 1470, 530, 3259, 1229],
-   "Downtown2-F":[1381, 449, 1470, 403, 1618, 460],
-   "Nasr City-F":[1515, 541, 1415, 484, 2948, 1087],
-   "Mokattam-F":[607, 187, 540, 163, 1156, 376],
-   "New Cairo-F":[1106, 417, 1008, 357, 2145, 828],
-   "Shorouk-F":[787, 269, 729, 213, 1534, 517],
-   "Zayton-F":[1364, 477, 1205, 479, 2648, 1028],
-   "Dokki2-F":[1362, 503, 1251, 483, 2710, 1048],
-   "Faisal2-F":[1338, 421, 1370, 468, 2689, 946],
-   "Fardos-F":[702, 231, 603, 208, 1325, 471],
-   "Kerdasa-F":[383, 131, 268, 91, 639, 234],
-   "Oct6th-F":[1197, 418, 1077, 385, 2285, 866],
-   "Tanash-F":[1400, 429, 1266, 321, 2680, 804],
-   "Badrashin-F":[868, 267, 838, 256, 1726, 555],
-   "Haram-F":[1212, 396, 1240, 424, 2502, 874],
-   "Helwan-F":[818, 286, 698, 205, 1535, 521],
-   "Maadi-F":[1407, 440, 1405, 371, 2858, 871],
-   "Banha-F":[1106, 361, 958, 300, 2038, 690],
-   "Khanka-F":[859, 274, 811, 238, 1693, 546],
-   "Qalyub-F":[708, 211, 656, 214, 1348, 444],
-   "Shoubara El Khima-F":[862, 277, 703, 246, 1601, 563],
-   "Ubour-F":[475, 186, 356, 139, 865, 355],
-   "Al-agamy-F":[784, 308, 667, 263, 1496, 615],
-   "Alex-F":[1385, 653, 1052, 517, 2546, 1260],
-   "Amreya-F":[881, 238, 996, 258, 1826, 529],
-   "Matrouh-F":[302, 139, 255, 104, 561, 257],
-   "Moharram Bek-F":[951, 414, 917, 365, 1908, 828],
-   "Montaza-F":[488, 209, 399, 174, 913, 410],
-   "North Coast-F":[753, 197, 511, 119, 1229, 328],
-   "Bilbeis-F":[499, 146, 809, 229, 1214, 399],
-   "Faqus-F":[931, 245, 1161, 365, 2149, 682],
-   "Mit Ghamr-F":[548, 241, 490, 206, 1036, 464],
-   "Ramadan-F":[701, 313, 702, 239, 1424, 583],
-   "Sharqia3-F":[1171, 401, 1463, 496, 2705, 982],
-   "Behira-F":[2074, 631, 1710, 510, 3830, 1202],
-   "Desouk-F":[60, 26, 37, 13, 96, 41],
-   "Kafr El Dawwar-F":[1043, 334, 774, 293, 1838, 664],
-   "Kafr El-Sheikh-F":[16, 7, 4, 1, 19, 8],
-   "Matamir-F":[1083, 322, 920, 256, 2035, 618],
-   "Kafr El Zayat-F":[390, 170, 383, 137, 783, 326],
-   "Mahala-F":[925, 380, 817, 304, 1784, 732],
-   "Monufia-F":[2730, 725, 2617, 671, 5379, 1476],
-   "Tanta-F":[1315, 447, 1242, 402, 2576, 905],
-   "Damietta-F":[1037, 488, 687, 328, 1785, 892],
-   "Dekernes-F":[1058, 519, 957, 434, 2118, 1022],
-   "Ismailia-F":[9, 1, 5, 2, 13, 3],
-   "Mansoura-F":[1784, 794, 1579, 636, 3464, 1540],
-   "Port Said-F":[584, 286, 457, 220, 1091, 553],
-   "Suez-F":[567, 225, 501, 210, 1105, 461],
-   "BeniSuef-F":[477, 135, 424, 113, 891, 259],
-   "Fayoum2-F":[16, 3, 11, 0, 24, 3],
-   "Maghagha-F":[9, 5, 3, 1, 13, 6],
-   "Menya-F":[13, 5, 5, 0, 18, 5],
-   "Asyut-F":[2513, 800, 2194, 679, 4670, 1584],
-   "Sohag-F":[2386, 997, 2351, 972, 4927, 2133],
-   "Balyana-F":[291, 118, 315, 125, 650, 269],
-   "Hurghada-F":[673, 298, 680, 284, 1418, 638],
-   "Qena-F":[1423, 508, 1390, 506, 2848, 1088],
-   "Aswan-F":[1013, 305, 1771, 532, 2660, 902],
-   "Esna-F":[216, 75, 208, 77, 413, 165],
-   "Luxor-F":[432, 213, 424, 198, 891, 455]
-  },
- "2026-11":{
-   "AinShams-F":[6153, 3486, 6669, 3839, 12471, 7325],
-   "Downtown2-F":[5389, 2752, 5594, 2849, 10710, 5601],
-   "Nasr City-F":[6909, 4116, 7948, 4721, 14484, 8837],
-   "Mokattam-F":[2862, 1526, 3120, 1835, 5789, 3361],
-   "New Cairo-F":[6973, 4661, 7816, 5280, 14509, 9941],
-   "Shorouk-F":[4567, 2715, 4861, 2948, 9174, 5663],
-   "Zayton-F":[5307, 3048, 5862, 3233, 10930, 6281],
-   "Dokki2-F":[4922, 2855, 5426, 3279, 10139, 6134],
-   "Faisal2-F":[4437, 2293, 4838, 2388, 8985, 4679],
-   "Fardos-F":[4856, 2824, 5223, 3005, 9856, 5829],
-   "Kerdasa-F":[1181, 608, 1368, 701, 2437, 1309],
-   "Oct6th-F":[6415, 4070, 7049, 4629, 13141, 8698],
-   "Tanash-F":[4136, 1956, 4251, 1882, 8123, 3838],
-   "Badrashin-F":[2490, 1237, 2601, 1188, 5001, 2425],
-   "Haram-F":[5066, 2828, 5407, 2841, 10304, 5669],
-   "Helwan-F":[3252, 1849, 3415, 1841, 6480, 3690],
-   "Maadi-F":[6088, 3149, 6396, 3438, 12139, 6587],
-   "Banha-F":[3253, 1769, 3691, 1971, 6675, 3740],
-   "Khanka-F":[2806, 1388, 3030, 1475, 5698, 2863],
-   "Qalyub-F":[1862, 886, 2015, 890, 3740, 1776],
-   "Shoubara El Khima-F":[2772, 1480, 3104, 1613, 5733, 3093],
-   "Ubour-F":[2195, 1451, 2468, 1650, 4614, 3101],
-   "Al-agamy-F":[2722, 1640, 2855, 1684, 5486, 3324],
-   "Alex-F":[5569, 3731, 5986, 4040, 11367, 7771],
-   "Amreya-F":[2328, 1085, 1926, 946, 4062, 2031],
-   "Matrouh-F":[895, 546, 697, 429, 1565, 975],
-   "Moharram Bek-F":[3403, 2079, 3524, 2128, 6780, 4207],
-   "Montaza-F":[1639, 1028, 1841, 1112, 3425, 2141],
-   "North Coast-F":[1250, 488, 897, 353, 2065, 841],
-   "Bilbeis-F":[1773, 880, 1781, 763, 3462, 1643],
-   "Faqus-F":[3307, 1677, 3385, 1565, 6507, 3242],
-   "Mit Ghamr-F":[2168, 1428, 2326, 1483, 4416, 2911],
-   "Ramadan-F":[2146, 1293, 2570, 1479, 4661, 2772],
-   "Sharqia3-F":[5047, 2870, 5496, 2937, 10299, 5806],
-   "Behira-F":[5218, 2523, 5547, 2564, 10490, 5087],
-   "Desouk-F":[1299, 836, 1323, 828, 2572, 1664],
-   "Kafr El Dawwar-F":[2075, 1121, 2434, 1115, 4364, 2236],
-   "Kafr El-Sheikh-F":[1852, 1154, 2116, 1235, 3844, 2389],
-   "Matamir-F":[2112, 866, 2167, 824, 4170, 1690],
-   "Kafr El Zayat-F":[1253, 687, 1387, 721, 2564, 1408],
-   "Mahala-F":[3003, 1840, 3099, 1884, 5967, 3724],
-   "Monufia-F":[7206, 3662, 6953, 3768, 13921, 7430],
-   "Tanta-F":[4390, 2396, 4973, 2672, 9073, 5068],
-   "Damietta-F":[3645, 2468, 4151, 2701, 7576, 5169],
-   "Dekernes-F":[3435, 2205, 3867, 2402, 7216, 4607],
-   "Ismailia-F":[2227, 1566, 2474, 1699, 4638, 3265],
-   "Mansoura-F":[6629, 4299, 7184, 4589, 13548, 8887],
-   "Port Said-F":[2087, 1477, 2183, 1574, 4234, 3051],
-   "Suez-F":[2254, 1443, 2414, 1507, 4596, 2950],
-   "BeniSuef-F":[2970, 1665, 3256, 1752, 6068, 3417],
-   "Fayoum2-F":[2121, 1391, 2260, 1531, 4245, 2922],
-   "Maghagha-F":[1070, 628, 1360, 835, 2404, 1463],
-   "Menya-F":[2217, 1399, 2644, 1650, 4766, 3049],
-   "Asyut-F":[5686, 2604, 5983, 2763, 11222, 5367],
-   "Sohag-F":[4688, 2338, 4774, 2715, 9261, 5053],
-   "Balyana-F":[1542, 918, 2082, 1001, 3559, 1919],
-   "Hurghada-F":[2515, 1512, 2834, 1742, 5293, 3254],
-   "Qena-F":[3243, 1726, 3603, 1805, 6742, 3531],
-   "Aswan-F":[3589, 1950, 4262, 2184, 7644, 4134],
-   "Esna-F":[446, 238, 422, 235, 850, 472],
-   "Luxor-F":[1142, 774, 1366, 892, 2463, 1666]
-  },
- "2026-11|0":{
-   "AinShams-F":[4572, 2971, 4997, 3348, 9333, 6319],
-   "Downtown2-F":[3805, 2294, 4041, 2439, 7667, 4733],
-   "Nasr City-F":[5393, 3616, 6367, 4283, 11513, 7899],
-   "Mokattam-F":[2219, 1381, 2454, 1652, 4535, 3033],
-   "New Cairo-F":[5914, 4271, 6741, 4949, 12439, 9220],
-   "Shorouk-F":[3776, 2491, 4067, 2745, 7645, 5236],
-   "Zayton-F":[3931, 2552, 4513, 2819, 8285, 5371],
-   "Dokki2-F":[3585, 2394, 4142, 2867, 7587, 5261],
-   "Faisal2-F":[3026, 1876, 3227, 2013, 6097, 3887],
-   "Fardos-F":[4082, 2614, 4454, 2823, 8365, 5437],
-   "Kerdasa-F":[822, 506, 978, 600, 1722, 1106],
-   "Oct6th-F":[5234, 3661, 5906, 4271, 10904, 7931],
-   "Tanash-F":[2662, 1597, 2789, 1606, 5318, 3203],
-   "Badrashin-F":[1663, 1021, 1719, 979, 3335, 2000],
-   "Haram-F":[3650, 2425, 3905, 2463, 7433, 4888],
-   "Helwan-F":[2492, 1615, 2637, 1633, 4999, 3248],
-   "Maadi-F":[4486, 2763, 4813, 3070, 9058, 5833],
-   "Banha-F":[2228, 1436, 2683, 1682, 4734, 3118],
-   "Khanka-F":[1874, 1115, 2065, 1237, 3850, 2352],
-   "Qalyub-F":[1216, 712, 1410, 744, 2542, 1456],
-   "Shoubara El Khima-F":[1975, 1219, 2279, 1389, 4166, 2608],
-   "Ubour-F":[1827, 1321, 2089, 1514, 3876, 2835],
-   "Al-agamy-F":[2093, 1382, 2210, 1468, 4228, 2850],
-   "Alex-F":[4214, 3154, 4665, 3503, 8495, 6657],
-   "Amreya-F":[1410, 841, 1534, 897, 2838, 1738],
-   "Matrouh-F":[632, 420, 618, 406, 1230, 826],
-   "Moharram Bek-F":[2463, 1715, 2599, 1823, 4969, 3538],
-   "Montaza-F":[1223, 860, 1393, 957, 2577, 1818],
-   "North Coast-F":[665, 340, 597, 311, 1227, 651],
-   "Bilbeis-F":[1070, 674, 1073, 602, 2096, 1276],
-   "Faqus-F":[2115, 1310, 2167, 1253, 4166, 2563],
-   "Mit Ghamr-F":[1701, 1260, 1778, 1260, 3434, 2520],
-   "Ramadan-F":[1503, 1078, 1797, 1265, 3273, 2343],
-   "Sharqia3-F":[3448, 2382, 3763, 2518, 7072, 4899],
-   "Behira-F":[3165, 1947, 3384, 2017, 6408, 3964],
-   "Desouk-F":[1240, 814, 1273, 814, 2468, 1628],
-   "Kafr El Dawwar-F":[1214, 816, 1387, 858, 2526, 1674],
-   "Kafr El-Sheikh-F":[1846, 1154, 2106, 1235, 3829, 2389],
-   "Matamir-F":[1131, 608, 1131, 588, 2201, 1196],
-   "Kafr El Zayat-F":[843, 536, 936, 589, 1722, 1125],
-   "Mahala-F":[2128, 1512, 2246, 1587, 4286, 3099],
-   "Monufia-F":[4457, 2967, 4811, 3245, 9086, 6212],
-   "Tanta-F":[3114, 2018, 3605, 2316, 6547, 4334],
-   "Damietta-F":[2938, 2105, 3491, 2406, 6263, 4511],
-   "Dekernes-F":[2368, 1793, 2717, 1985, 5041, 3778],
-   "Ismailia-F":[2223, 1563, 2473, 1698, 4633, 3261],
-   "Mansoura-F":[5024, 3698, 5450, 3990, 10299, 7687],
-   "Port Said-F":[1636, 1267, 1777, 1388, 3382, 2655],
-   "Suez-F":[1746, 1237, 1929, 1326, 3622, 2563],
-   "BeniSuef-F":[2594, 1571, 2780, 1659, 5241, 3230],
-   "Fayoum2-F":[2111, 1388, 2254, 1530, 4231, 2918],
-   "Maghagha-F":[1067, 626, 1357, 835, 2398, 1461],
-   "Menya-F":[2211, 1398, 2636, 1649, 4752, 3047],
-   "Asyut-F":[3126, 1877, 3436, 2088, 6386, 3965],
-   "Sohag-F":[2236, 1451, 2910, 1943, 5062, 3394],
-   "Balyana-F":[1242, 806, 1541, 882, 2726, 1688],
-   "Hurghada-F":[1738, 1230, 2042, 1478, 3752, 2708],
-   "Qena-F":[1791, 1219, 2133, 1387, 3854, 2606],
-   "Aswan-F":[2258, 1458, 2756, 1697, 4892, 3155],
-   "Esna-F":[259, 176, 249, 168, 504, 343],
-   "Luxor-F":[752, 584, 972, 688, 1698, 1272]
-  },
- "2026-11|1":{
-   "AinShams-F":[1581, 515, 1672, 491, 3138, 1006],
-   "Downtown2-F":[1584, 458, 1553, 410, 3043, 868],
-   "Nasr City-F":[1516, 500, 1581, 438, 2971, 938],
-   "Mokattam-F":[643, 145, 666, 183, 1254, 328],
-   "New Cairo-F":[1059, 390, 1075, 331, 2070, 721],
-   "Shorouk-F":[791, 224, 794, 203, 1529, 427],
-   "Zayton-F":[1376, 496, 1349, 414, 2645, 910],
-   "Dokki2-F":[1337, 461, 1284, 412, 2552, 873],
-   "Faisal2-F":[1411, 417, 1611, 375, 2888, 792],
-   "Fardos-F":[774, 210, 769, 182, 1491, 392],
-   "Kerdasa-F":[359, 102, 390, 101, 715, 203],
-   "Oct6th-F":[1181, 409, 1143, 358, 2237, 767],
-   "Tanash-F":[1474, 359, 1462, 276, 2805, 635],
-   "Badrashin-F":[827, 216, 882, 209, 1666, 425],
-   "Haram-F":[1416, 403, 1502, 378, 2871, 781],
-   "Helwan-F":[760, 234, 778, 208, 1481, 442],
-   "Maadi-F":[1602, 386, 1583, 368, 3081, 754],
-   "Banha-F":[1025, 333, 1008, 289, 1941, 622],
-   "Khanka-F":[932, 273, 965, 238, 1848, 511],
-   "Qalyub-F":[646, 174, 605, 146, 1198, 320],
-   "Shoubara El Khima-F":[797, 261, 825, 224, 1567, 485],
-   "Ubour-F":[368, 130, 379, 136, 738, 266],
-   "Al-agamy-F":[629, 258, 645, 216, 1258, 474],
-   "Alex-F":[1355, 577, 1321, 537, 2872, 1114],
-   "Amreya-F":[918, 244, 392, 49, 1224, 293],
-   "Matrouh-F":[263, 126, 79, 23, 335, 149],
-   "Moharram Bek-F":[940, 364, 925, 305, 1811, 669],
-   "Montaza-F":[416, 168, 448, 155, 848, 323],
-   "North Coast-F":[585, 148, 300, 42, 838, 190],
-   "Bilbeis-F":[703, 206, 708, 161, 1366, 367],
-   "Faqus-F":[1192, 367, 1218, 312, 2341, 679],
-   "Mit Ghamr-F":[467, 168, 548, 223, 982, 391],
-   "Ramadan-F":[643, 215, 773, 214, 1388, 429],
-   "Sharqia3-F":[1599, 488, 1733, 419, 3227, 907],
-   "Behira-F":[2053, 576, 2163, 547, 4082, 1123],
-   "Desouk-F":[59, 22, 50, 14, 104, 36],
-   "Kafr El Dawwar-F":[861, 305, 1047, 257, 1838, 562],
-   "Kafr El-Sheikh-F":[6, 0, 10, 0, 15, 0],
-   "Matamir-F":[981, 258, 1036, 236, 1969, 494],
-   "Kafr El Zayat-F":[410, 151, 451, 132, 842, 283],
-   "Mahala-F":[875, 328, 853, 297, 1681, 625],
-   "Monufia-F":[2749, 695, 2142, 523, 4835, 1218],
-   "Tanta-F":[1276, 378, 1368, 356, 2526, 734],
-   "Damietta-F":[707, 363, 660, 295, 1313, 658],
-   "Dekernes-F":[1067, 412, 1150, 417, 2175, 829],
-   "Ismailia-F":[4, 3, 1, 1, 5, 4],
-   "Mansoura-F":[1605, 601, 1734, 599, 3249, 1200],
-   "Port Said-F":[451, 210, 406, 186, 852, 396],
-   "Suez-F":[508, 206, 485, 181, 974, 387],
-   "BeniSuef-F":[376, 94, 476, 93, 827, 187],
-   "Fayoum2-F":[10, 3, 6, 1, 14, 4],
-   "Maghagha-F":[3, 2, 3, 0, 6, 2],
-   "Menya-F":[6, 1, 8, 1, 14, 2],
-   "Asyut-F":[2560, 727, 2547, 675, 4836, 1402],
-   "Sohag-F":[2452, 887, 1864, 772, 4199, 1659],
-   "Balyana-F":[300, 112, 541, 119, 833, 231],
-   "Hurghada-F":[777, 282, 792, 264, 1541, 546],
-   "Qena-F":[1452, 507, 1470, 418, 2888, 925],
-   "Aswan-F":[1331, 492, 1506, 487, 2752, 979],
-   "Esna-F":[187, 62, 173, 67, 346, 129],
-   "Luxor-F":[390, 190, 394, 204, 765, 394]
-  }
-};
+let ASR_DEFAULT={};   /* comes from the Apps Script after sign-in (cut to the user’s hubs); not kept in this public page */;
 /* Months whose report figures (above) ALWAYS win over the uploaded data, as last month AND as current month. */
 const ASR_LOCK=new Set(['2026-10','2026-11']);
 /* Area of each hub as in the ASR report */
 const ASR_AREA={"ainshams-f":"Area 01","downtown2-f":"Area 01","nasr city-f":"Area 01","mokattam-f":"Area 01","new cairo-f":"Area 01","shorouk-f":"Area 01","zayton-f":"Area 01","dokki2-f":"Area 02","faisal2-f":"Area 02","fardos-f":"Area 02","kerdasa-f":"Area 02","oct6th-f":"Area 02","tanash-f":"Area 02","badrashin-f":"Area 03","haram-f":"Area 03","helwan-f":"Area 03","maadi-f":"Area 03","banha-f":"Area 04","khanka-f":"Area 04","qalyub-f":"Area 04","shoubara el khima-f":"Area 04","ubour-f":"Area 04","al-agamy-f":"Area 05","alex-f":"Area 05","amreya-f":"Area 05","matrouh-f":"Area 05","moharram bek-f":"Area 05","montaza-f":"Area 05","north coast-f":"Area 05","bilbeis-f":"Area 06","faqus-f":"Area 06","mit ghamr-f":"Area 06","ramadan-f":"Area 06","sharqia3-f":"Area 06","behira-f":"Area 07","desouk-f":"Area 07","kafr el dawwar-f":"Area 07","kafr el-sheikh-f":"Area 07","matamir-f":"Area 07","kafr el zayat-f":"Area 08","mahala-f":"Area 08","monufia-f":"Area 08","tanta-f":"Area 08","damietta-f":"Area 09","dekernes-f":"Area 09","ismailia-f":"Area 09","mansoura-f":"Area 09","port said-f":"Area 09","suez-f":"Area 09","benisuef-f":"Area 10","fayoum2-f":"Area 10","maghagha-f":"Area 10","menya-f":"Area 10","asyut-f":"Area 10","sohag-f":"Area 10","balyana-f":"Area 12","hurghada-f":"Area 12","qena-f":"Area 12","aswan-f":"Area 12","esna-f":"Area 12","luxor-f":"Area 12"};
 /* Report targets per month: hubs {name:[All, Local]}, areas {Area:[All, Local]}, total [All, Local]. Used instead of the Target sheet for that month. */
-const ASR_TGT={"2026-11":{hubs:{"ainshams-f":[0.63,0.725],"downtown2-f":[0.56,0.655],"nasr city-f":[0.655,0.745],"mokattam-f":[0.64,0.73],"new cairo-f":[0.74,0.79],"shorouk-f":[0.68,0.75],"zayton-f":[0.65,0.74],"dokki2-f":[0.655,0.75],"faisal2-f":[0.61,0.705],"fardos-f":[0.68,0.74],"kerdasa-f":[0.6,0.7],"oct6th-f":[0.715,0.785],"tanash-f":[0.555,0.675],"badrashin-f":[0.565,0.68],"haram-f":[0.65,0.74],"helwan-f":[0.625,0.715],"maadi-f":[0.605,0.7],"banha-f":[0.625,0.745],"khanka-f":[0.565,0.67],"qalyub-f":[0.56,0.67],"shoubara el khima-f":[0.6,0.7],"ubour-f":[0.725,0.78],"al-agamy-f":[0.655,0.735],"alex-f":[0.755,0.825],"amreya-f":[0.51,0.65],"matrouh-f":[0.65,0.72],"moharram bek-f":[0.705,0.78],"montaza-f":[0.66,0.74],"north coast-f":[0.45,0.6],"bilbeis-f":[0.56,0.7],"faqus-f":[0.6,0.73],"mit ghamr-f":[0.75,0.84],"ramadan-f":[0.67,0.79],"sharqia3-f":[0.66,0.77],"behira-f":[0.555,0.715],"desouk-f":[0.75,0.76],"kafr el dawwar-f":[0.59,0.75],"kafr el-sheikh-f":[0.73,0.73],"matamir-f":[0.46,0.6],"kafr el zayat-f":[0.65,0.76],"mahala-f":[0.685,0.79],"monufia-f":[0.605,0.76],"tanta-f":[0.65,0.765],"damietta-f":[0.745,0.805],"dekernes-f":[0.74,0.825],"ismailia-f":[0.75,0.755],"mansoura-f":[0.73,0.825],"port said-f":[0.75,0.825],"suez-f":[0.68,0.755],"benisuef-f":[0.67,0.715],"fayoum2-f":[0.77,0.77],"maghagha-f":[0.705,0.705],"menya-f":[0.73,0.73],"asyut-f":[0.58,0.745],"sohag-f":[0.6,0.76],"balyana-f":[0.655,0.715],"hurghada-f":[0.67,0.76],"qena-f":[0.59,0.74],"aswan-f":[0.65,0.72],"esna-f":[0.59,0.73],"luxor-f":[0.735,0.835]},areas:{"Area 01":[0.655,0.74],"Area 02":[0.65,0.74],"Area 03":[0.62,0.715],"Area 04":[0.615,0.72],"Area 05":[0.66,0.755],"Area 06":[0.65,0.77],"Area 07":[0.595,0.715],"Area 08":[0.64,0.77],"Area 09":[0.73,0.8],"Area 10":[0.645,0.74],"Area 12":[0.645,0.745]},total:[0.65, 0.75]}};
+let ASR_TGT={};   /* from the Apps Script after sign-in */;
 /* TEMPORARY: fixed current-month figures that replace the calculated ones until the data source is corrected.
    Per hub: [Out for delivery, Signed]. Delete a month (or the whole block content) to go back to the uploaded data. */
 const ASR_FIXED={};
@@ -2194,7 +1816,7 @@ function asrCalc(){
   const areas=[...new Set(keys.map(areaOf).filter(Boolean))];
   let tTot=null,tLbl='';
   if(ti<0){}
-  else if(f.hub!==''&&keys.length===1){tTot=tgtHub(keys[0]);tLbl='hub target'}
+  else if(keys.length===1&&(f.hub!==''||D.hubs.length===1)){tTot=tgtHub(keys[0]);tLbl='hub target'}
   else if(areas.length===1&&TGx.areas&&TGx.areas[areas[0]]&&TGx.areas[areas[0]][ti]!=null){tTot=TGx.areas[areas[0]][ti];tLbl=areas[0]+' target'}
   else if(!f.area&&TGx.total&&TGx.total[ti]!=null){tTot=TGx.total[ti];tLbl='company target'}
   if(tLbl&&ti===1)tLbl+=' (Local)';
@@ -2257,7 +1879,7 @@ const DRCOLS=['Waybill No.','Status','Date','Times out in period','Hub','Area','
 let DR=null;
 function drPass(src,i,s){
   const f=s.f,d=src.day[i];if(d<f.from||d>f.to)return false;
-  const h=src.hub[i];
+  const h=src.hub[i];if(h<0)return false;
   if(s.hubs){if(!s.hubs.has(nk(D.hubs[h])))return false}
   else{if(f.hub!==''&&h!=f.hub)return false}
   if(f.area&&D.hubArea[h]!==f.area)return false;
@@ -2403,7 +2025,7 @@ function archSlice(src,m,tg){
   for(const r of src.A)if(dmap.has(r[0]))A.push([dmap.get(r[0]),id(hu,r[1]),r[2],id(cu,r[3]),r[4],r[5],r[6],r[7],r[8],r[9]]);
   for(const r of src.B)if(dmap.has(r[0]))B.push([dmap.get(r[0]),id(hu,r[1]),r[2],id(ku,r[3]),r[4],r[5],r[6],r[7],r[8],r[9]]);
   const o={days:[...dmap.keys()].map(i=>src.days[i]),A,B,TG:tg||null,at:Date.now()};
-  if(src.XW){o.XW=[];for(const a of src.XW){const b=[];for(let j=0;j<a.length;j+=5){if(!dmap.has(a[j]))continue;b.push(dmap.get(a[j]),id(hu,a[j+1]),a[j+2],id(cu,a[j+3]),id(ku,a[j+4]))}if(b.length>=10)o.XW.push(b)}}
+  if(src.XW){o.XW=[];for(const a of src.XW){const b=[];for(let j=0;j<a.length;j+=5){if(!dmap.has(a[j]))continue;if(a[j+1]<0){b.push(dmap.get(a[j]),-1,a[j+2],-1,-1);continue}b.push(dmap.get(a[j]),id(hu,a[j+1]),a[j+2],id(cu,a[j+3]),id(ku,a[j+4]))}if(b.length>=10)o.XW.push(b)}}
   else{const mx=(X,mp)=>{const out=[];for(const x of X||[]){const ds=x[3].filter(d=>dmap.has(d)).map(d=>dmap.get(d));if(ds.length>1)out.push([id(hu,x[0]),x[1],id(mp,x[2]),ds])}return out};o.XA=mx(src.XA,cu);o.XB=mx(src.XB,ku)}
   const inv=(mp,names)=>{const a=new Array(mp.size);for(const[i,j]of mp)a[j]=names[i];return a};
   o.hubs=inv(hu,src.hubs);o.hubArea=(()=>{const a=new Array(hu.size);for(const[i,j]of hu)a[j]=src.hubArea[i];return a})();
@@ -2428,11 +2050,11 @@ function withArchive(live){
     for(const r of s.d.B||[]){const d=mp.d[r[0]];if(d==null||d<0)continue;B.push([d,mp.h[r[1]],r[2],mp.k[r[3]],r[4],r[5],r[6],r[7],r[8],r[9]])}}
   const out=Object.assign({},live,{days,hubs,customers,couriers,A,B});delete out.W;delete out.XW;delete out.XA;delete out.XB;
   if(src.every(s=>s.d.XW)){
-    out.XW=[];for(const s of src){const mp=s.mp;for(const a of s.d.XW){const b=[];for(let j=0;j<a.length;j+=5){const d=mp.d[a[j]];if(d==null||d<0)continue;b.push(d,mp.h[a[j+1]],a[j+2],mp.c[a[j+3]],mp.k[a[j+4]])}if(b.length>=10)out.XW.push(b)}}
+    out.XW=[];for(const s of src){const mp=s.mp;for(const a of s.d.XW){const b=[];for(let j=0;j<a.length;j+=5){const d=mp.d[a[j]];if(d==null||d<0)continue;b.push(d,a[j+1]<0?-1:mp.h[a[j+1]],a[j+2],a[j+1]<0?-1:mp.c[a[j+3]],a[j+1]<0?-1:mp.k[a[j+4]])}if(b.length>=10)out.XW.push(b)}}
   }else{
     const XA=[],XB=[];
     for(const s of src){const mp=s.mp;
-      if(s.d.XW){for(const a of s.d.XW){const ga=new Map(),gb=new Map();for(let j=0;j<a.length;j+=5){const d=mp.d[a[j]];if(d==null||d<0)continue;const h=mp.h[a[j+1]],sh=a[j+2],c=mp.c[a[j+3]],k=mp.k[a[j+4]];
+      if(s.d.XW){for(const a of s.d.XW){const ga=new Map(),gb=new Map();for(let j=0;j<a.length;j+=5){const d=mp.d[a[j]];if(d==null||d<0||a[j+1]<0)continue;const h=mp.h[a[j+1]],sh=a[j+2],c=mp.c[a[j+3]],k=mp.k[a[j+4]];
           const ka=h+'|'+sh+'|'+c,kb=h+'|'+sh+'|'+k;if(!ga.has(ka))ga.set(ka,[h,sh,c,[]]);ga.get(ka)[3].push(d);if(!gb.has(kb))gb.set(kb,[h,sh,k,[]]);gb.get(kb)[3].push(d)}
         for(const v of ga.values())if(v[3].length>1)XA.push(v);for(const v of gb.values())if(v[3].length>1)XB.push(v)}}
       else{const mx=(X,M,to)=>{for(const x of X||[]){const ds=x[3].map(d=>mp.d[d]).filter(d=>d!=null&&d>=0);if(ds.length>1)to.push([mp.h[x[0]],x[1],M[x[2]],ds])}};mx(s.d.XA,mp.c,XA);mx(s.d.XB,mp.k,XB)}}
@@ -2449,7 +2071,7 @@ function remapW(W,mp){
   if(!W||!mp)return W;
   const one=(o,isC)=>{const n=o.day.length,keep=[];for(let i=0;i<n;i++){const d=mp.d[o.day[i]];if(d!=null&&d>=0)keep.push(i)}const k=keep.length;
     const r={w:new Array(k),day:new Int32Array(k),hub:new Int32Array(k),ship:new Uint8Array(k),cust:new Int32Array(k),cour:new Int32Array(k)};if(isC)r.cls=new Uint8Array(k);
-    for(let j=0;j<k;j++){const i=keep[j];r.w[j]=o.w[i];r.day[j]=mp.d[o.day[i]];r.hub[j]=mp.h[o.hub[i]];r.ship[j]=o.ship[i];r.cust[j]=mp.c[o.cust[i]];r.cour[j]=mp.k[o.cour[i]];if(isC)r.cls[j]=o.cls[i]}return r};
+    for(let j=0;j<k;j++){const i=keep[j];r.w[j]=o.w[i];r.day[j]=mp.d[o.day[i]];r.hub[j]=o.hub[i]<0?-1:mp.h[o.hub[i]];r.ship[j]=o.ship[i];r.cust[j]=o.cust[i]<0?-1:mp.c[o.cust[i]];r.cour[j]=o.cour[i]<0?-1:mp.k[o.cour[i]];if(isC)r.cls[j]=o.cls[i]}return r};
   return{d:one(W.d,0),s:one(W.s,1)};
 }
 /* the target sheet that belongs to a month (archived months keep their own targets) */
@@ -2469,7 +2091,7 @@ function archPanel(){
   const lms=[...lm.keys()].sort();
   h+='<h3>Months in the loaded Google Sheet data</h3>'+(lms.length&&LIVE?'<table class="at"><tbody>'+lms.map(m=>{const ds=lm.get(m),dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),full=Math.min(...ds)<=1&&Math.max(...ds)>=dim;return`<tr><td><label class="ck"><input type="checkbox" data-add="${m}"${full&&!AMs.includes(m)?' checked':''}> <b>${ymLabel(m)}</b></label></td><td>${ds.length} days (${Math.min(...ds)}–${Math.max(...ds)})${full?'':' <span class="neg">— not a full month</span>'}</td><td>${AMs.includes(m)?'<span class="neg">already archived: ticking it replaces the archived copy with the sheet data</span>':''}</td></tr>`}).join('')+'</tbody></table>':'<p class="cap">'+(LIVE?'None.':'Press “Refresh data now” first, so the months of the Google Sheet are known.')+'</p>');
   h+=`<label class="pw">Password that opens the file <input type="password" id="archPw" placeholder="leave empty = the password you signed in with" autocomplete="new-password"></label>
-  <div class="btns"><button type="button" class="upbtn" id="archMake">Create archive file</button><button type="button" class="upbtn alt" id="archOpen">Open an archive file…</button><button type="button" class="ghost" id="archClose">Close</button><input type="file" id="archFile" accept=".dat" hidden></div>
+  <div class="btns"><button type="button" class="upbtn" id="archMake">Create archive file</button><button type="button" class="upbtn alt" id="archOpen">Open an archive file…</button>${AMs.length?'<button type="button" class="upbtn alt" id="archPub" title="Area and Hub users cannot open archive.dat; this sends the archive to the Apps Script so they see their own hubs of these months">Publish archive for users</button>':''}<button type="button" class="ghost" id="archClose">Close</button><input type="file" id="archFile" accept=".dat" hidden></div>
   <ol class="cap"><li>Tick the month(s) to archive (the month must still be complete in the Google Sheet) and press <b>Create archive file</b>. The file <b>archive.dat</b> downloads and the dashboard starts using it at once in this browser.</li>
   <li>Upload <b>archive.dat</b> to the GitHub repository next to <b>index.html</b> (replace the old one). Everyone who signs in then sees the archived months.</li>
   <li>Only then delete that month’s rows from the Google Sheet.</li>
@@ -2478,6 +2100,7 @@ function archPanel(){
   $('archClose').onclick=archHide;
   box.querySelectorAll('button[data-js]').forEach(b=>b.onclick=()=>{const m=b.dataset.js;saveBlob(new Blob([JSON.stringify({months:{[m]:ARCH.months[m]}})],{type:'application/json'}),'speedaf_import.json');say('speedaf_import.json downloaded ('+ymLabel(m)+'). Upload it to Google Drive, run importFromJsonFile() then refreshSnapshot() in the Apps Script, then delete the file. It is not encrypted.')});
   $('archOpen').onclick=()=>$('archFile').click();
+  if($('archPub'))$('archPub').onclick=async()=>{const b=$('archPub');b.disabled=true;b.textContent='Publishing …';try{await pubOnline('arch',ARCH);say('Archive published for Area / Hub users ('+AMs.map(ymLabel).join(', ')+').')}catch(err){say('Could not publish the archive: '+(err.message||err),1)}finally{b.disabled=false;b.textContent='Publish archive for users'}};
   $('archFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=new Uint8Array(await f.arrayBuffer()),o=await archDecrypt(u,$('archPw').value||pass);ARCH=o;ARCH_INFO={state:'ok',from:'browser'};await idbSet('archive',u);archApply();say('Archive opened: '+Object.keys(o.months).sort().map(ymLabel).join(', ')+'.');archPanel()}catch(err){say('Archive file: '+(err.message||err),1)}};
   $('archMake').onclick=async()=>{
     const add=[...box.querySelectorAll('input[data-add]:checked')].map(x=>x.dataset.add),rm=new Set([...box.querySelectorAll('input[data-rm]:checked')].map(x=>x.dataset.rm));
@@ -2488,7 +2111,8 @@ function archPanel(){
     try{const obj={v:1,months,at:Date.now()},u=await archEncrypt(obj,$('archPw').value||pass);
       saveBlob(new Blob([u],{type:'application/octet-stream'}),ARCH_FILE);
       if(!$('archPw').value||$('archPw').value===pass){ARCH=obj;ARCH_INFO={state:'ok',from:'browser'};await idbSet('archive',u);archApply()}
-      say('archive.dat created ('+(Object.keys(months).sort().map(ymLabel).join(', ')||'empty')+', '+(u.length/1048576).toFixed(1)+' MB). Upload it to GitHub next to index.html before deleting rows from the Google Sheet.');archPanel()}
+      say('archive.dat created ('+(Object.keys(months).sort().map(ymLabel).join(', ')||'empty')+', '+(u.length/1048576).toFixed(1)+' MB). Upload it to GitHub next to index.html before deleting rows from the Google Sheet.');archPanel();
+      pubOnline('arch',obj).then(()=>console.log('[Archive] published for users')).catch(e=>say('archive.dat created, but publishing it for Area / Hub users failed: '+(e.message||e)+'. Use “Publish archive for users”.',1))}
     catch(err){say('Could not create the archive: '+(err.message||err),1)}finally{btn.disabled=false;btn.textContent='Create archive file'}
   };
 }
@@ -2550,7 +2174,7 @@ function cmpTable(f,DM,kf,tfor){
   return{C,rows:list.filter(o=>o.p.del+o.p.col+o.pf.del+o.pf.col+o.c.del+o.c.col>0),R};
 }
 /* ---------- Issue parcels tab: reads the BL-Issue Parcel Entry Search export in the browser (it never goes to the Google Sheet) ----------
-   The file is grouped into compact columns and kept in this browser (IndexedDB). "Share with the team" makes issues.dat,
+   The file is grouped into compact columns and kept in this browser (IndexedDB). "Publish online for all users" sends it to the Apps Script (each user gets only his hubs); the older issues.dat is still read,
    encrypted with the dashboard password like archive.dat: upload it next to index.html and everyone who signs in sees it. */
 const ISS_FILE='issues.dat',ISS_DONE=/^(signed|abnormal signed)$/i;
 let ISS=null,ISS_INFO={state:'none'};
@@ -2596,11 +2220,12 @@ async function issFromFile(file){
   return issParse(aoa,file.name);
 }
 async function issLoad(pass){
-  let site=null,local=null;
+  let site=null,local=null,srv=await issServer(pass);
+  if(ROLE!=='admin'){ISS=srv;ISS_INFO=srv?{state:'ok',from:'online'}:{state:'none'};return ISS}
   try{if(pass){const r=await fetch(ISS_FILE+'?v='+Date.now(),{cache:'no-store'});if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(new TextDecoder().decode(u.slice(0,ARCH_MAGIC.length))===ARCH_MAGIC)site=await archDecrypt(u,pass)}}}catch(e){ISS_INFO={state:'err',msg:String(e.message||e)}}
   try{local=await idbGet('issues')}catch(e){}
-  const pick=site&&local?(site.at>=local.at?site:local):site||local;
-  if(pick){ISS=pick;ISS_INFO={state:'ok',from:pick===site?'site':'browser'}}
+  const pick=[srv,site,local].filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+  if(pick){ISS=pick;ISS_INFO={state:'ok',from:pick===srv?'online':pick===site?'site':'browser'}}
   return ISS;
 }
 function issAreaOf(h){const k=nk(h),i=D.hubs.indexOf(h);return(TG.hubMap&&TG.hubMap[k])||(i>=0?D.hubArea[i]:'')||(typeof ASR_AREA!=='undefined'&&ASR_AREA[k])||'Unassigned'}
@@ -2642,11 +2267,11 @@ function renderIss(){
   const box=$('iss');
   const head=`<div class="ihead"><div class="seg" id="issMode"><button data-m="nd" class="${ISSV.mode==='nd'?'on':''}">Not delivered now</button><button data-m="all" class="${ISSV.mode==='all'?'on':''}">All issue records</button></div>
   <div class="seg" id="issPer"><button data-p="filter" class="${ISSV.period==='filter'?'on':''}">Period filter</button><button data-p="file" class="${ISSV.period==='file'?'on':''}">Whole file</button></div>
-  <span class="grow"></span><button type="button" class="upbtn alt" id="issLoadBtn">Load issue file…</button>${ISS?'<button type="button" class="upbtn alt" id="issCsv">Download waybill list</button><button type="button" class="upbtn alt" id="issShare">Share with the team</button>':''}<input type="file" id="issFile" accept=".xlsx,.xls,.csv" hidden></div>`;
+  <span class="grow"></span><button type="button" class="upbtn alt" id="issLoadBtn">Load issue file…</button>${ISS?'<button type="button" class="upbtn alt" id="issCsv">Download waybill list</button><button type="button" class="upbtn alt" id="issShare" title="Publishes this issue file to the Apps Script: every user sees it online, only for his own hubs">Publish online for all users</button>':''}<input type="file" id="issFile" accept=".xlsx,.xls,.csv" hidden></div>`;
   if(!ISS){box.innerHTML=head+`<div class="warnbox">No issue file yet. Export <b>BL-Issue Parcel Entry Search</b> and press <b>Load issue file…</b>. The file is read here in the browser and is not uploaded to the Google Sheet.</div>`;issWire();return}
   const A=issCalc(),U=ISSV.mode==='nd'?'waybills':'issue records',pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
   const g=[...ISS_GN],tot=A.n||0;
-  const info=`<p class="cap">Issue file <b>${esc(ISS.file||'')}</b>: registrations ${esc(ISS.first)} to ${esc(ISS.last)}, ${fmt(ISS.w.length)} records, loaded ${esc(fdt(ISS.at))}${ISS_INFO.from==='site'?' (shared file)':' (this browser)'}. ${ISSV.mode==='nd'?'“Not delivered now” = waybills whose Waybill Status in the file is not Signed; each waybill counted once, with its latest issue as the reason and its Registration Site as the hub.':'Every issue registration is counted.'} ${ISSV.period==='filter'?'Registration dates follow the Period filter.':'All dates in the file.'} Area, Hub, Courier (= Operator in the file) and Customer filters apply. Click a hub to filter on it.</p>`;
+  const info=`<p class="cap">Issue file <b>${esc(ISS.file||'')}</b>: registrations ${esc(ISS.first)} to ${esc(ISS.last)}, ${fmt(ISS.w.length)} records, loaded ${esc(fdt(ISS.at))}${ISS_INFO.from==='online'?' (published online)':ISS_INFO.from==='site'?' (shared file)':' (this browser)'}. ${ISSV.mode==='nd'?'“Not delivered now” = waybills whose Waybill Status in the file is not Signed; each waybill counted once, with its latest issue as the reason and its Registration Site as the hub.':'Every issue registration is counted.'} ${ISSV.period==='filter'?'Registration dates follow the Period filter.':'All dates in the file.'} Area, Hub, Courier (= Operator in the file) and Customer filters apply. Click a hub to filter on it.</p>`;
   const st=k=>A.stat.get(k)||0,topR=A.reasons[0];
   const cards=`<div class="acards"><div class="acard main"><h3>${ISSV.mode==='nd'?'Not delivered, with an issue':'Issue records'}</h3><div class="big">${fmt(tot)}</div><div class="row"><span>${ISSV.mode==='nd'?'COD value':'Waybills'}</span><b>${ISSV.mode==='nd'?fmt(Math.round(A.cod)):fmt(new Set(A.sel.map(i=>ISS.w[i])).size)}</b></div></div>
   <div class="acard"><h3>Top issue type</h3><div class="big" style="font-size:16px">${A.types[0]?esc(A.types[0][0]):'—'}</div><div class="row"><span>Share</span><b>${A.types[0]?pc(A.types[0][1].n,tot):'—'}</b></div><div class="row"><span>Top detail</span><b>${A.types[0]&&A.types[0][1].dets[0]?esc(A.types[0][1].dets[0][0]):'—'}</b></div></div>
@@ -2674,10 +2299,10 @@ function issWire(){
   $('iss').querySelectorAll('tr.ity:not(.mxt)').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.ty;ISSV.open.has(k)?ISSV.open.delete(k):ISSV.open.add(k);renderIss()});
   const ia=$('issAll');if(ia)ia.onclick=()=>{const ks=[...$('iss').querySelectorAll('tr.ity:not(.mxt)')].map(t=>t.dataset.ty);if(ks.every(k=>ISSV.open.has(k)))ISSV.open.clear();else ks.forEach(k=>ISSV.open.add(k));renderIss()};
   $('issFile').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const b=$('issLoadBtn');b.disabled=true;b.textContent='Reading the file …';
-    try{const o=await issFromFile(fl);ISS=o;ISS_INFO={state:'ok',from:'browser'};await idbSet('issues',o);say('Issue file loaded: '+fmt(o.w.length)+' records ('+o.first+' to '+o.last+'). It is kept in this browser; press “Share with the team” to make issues.dat for GitHub.');renderIss()}
+    try{const o=await issFromFile(fl);ISS=o;ISS_INFO={state:'ok',from:'browser'};await idbSet('issues',o);say('Issue file loaded: '+fmt(o.w.length)+' records ('+o.first+' to '+o.last+'). It is kept in this browser; press “Publish online for all users” so every user sees it (each one only his hubs).');renderIss()}
     catch(err){say('Issue file: '+(err.message||err),1);b.disabled=false;b.textContent='Load issue file…'}};
-  const sh=$('issShare');if(sh)sh.onclick=async()=>{const pass=ssGet('dash-pass');if(!pass||META.demo){say('Sign in first: the shared file is locked with the dashboard password.',1);return}
-    sh.disabled=true;try{const u=await archEncrypt(ISS,pass);saveBlob(new Blob([u],{type:'application/octet-stream'}),ISS_FILE);say('issues.dat created ('+(u.length/1048576).toFixed(1)+' MB). Upload it to GitHub next to index.html; everyone who signs in then sees this issue file.')}catch(err){say('Could not create issues.dat: '+(err.message||err),1)}finally{sh.disabled=false}};
+  const sh=$('issShare');if(sh)sh.onclick=async()=>{if(META.demo){say('Sign in first.',1);return}
+    sh.disabled=true;sh.textContent='Publishing …';try{const r=await pubOnline('iss',ISS);ISS_INFO={state:'ok',from:'online'};say('Issue file published online ('+fmt(ISS.w.length)+' records, '+r.parts+' part'+(r.parts>1?'s':'')+'). Every user now sees it when he signs in or refreshes; Area and Hub users see only their own hubs.');renderIss()}catch(err){say('Could not publish the issue file: '+(err.message||err),1);sh.disabled=false;sh.textContent='Publish online for all users'}};
   const cv=$('issCsv');if(cv)cv.onclick=()=>{const X=ISS,Dd=X.dict,sel=issSel(),q=v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     const lines=[['Waybill No.','Registration time','Hub (Registration Site)','Area','Customer','Issue type','Issue detail','Times registered','Courier (Operator)','Waybill Status','Return Status','COD'].join(',')];
     for(const i of sel)lines.push([X.w[i],X.tm[i],Dd.hub[X.h[i]],issAreaOf(Dd.hub[X.h[i]]),Dd.cust[X.c[i]],Dd.type[X.t[i]],Dd.det[X.de[i]]==='(blank)'?'':Dd.det[X.de[i]],X.n[i],Dd.op[X.op[i]],Dd.st[X.s[i]],Dd.ret[X.r[i]]==='(blank)'?'':Dd.ret[X.r[i]],X.cod[i]].map(q).join(','));
@@ -2987,10 +2612,10 @@ function asof(){
   if(META.src==='api')el.innerHTML='<b>Live from Google Sheet</b> &nbsp;·&nbsp; <b>Last refreshed:</b> '+esc(fdt(META.at))+(META.updatedAt?' &nbsp;·&nbsp; <b>Sheet updated:</b> '+esc(META.updatedAt):'')+rng;
   else el.innerHTML='<b>Manual file</b> (not live) &nbsp;·&nbsp; <b>Loaded:</b> '+esc(fdt(META.at))+' &nbsp;·&nbsp; <b>File:</b> '+esc(META.name)+rng+(META.tg?' &nbsp;·&nbsp; <b>Targets:</b> '+esc(META.tg.name):'');
 }
-function persist(){try{const{W,_wmap,...rest}=D;sessionStorage.setItem('dash-data',JSON.stringify({D:rest,TG,META}))}catch(e){}}
+function persist(){try{const{W,_wmap,...rest}=D;sessionStorage.setItem('dash-data',JSON.stringify({D:rest,TG,META,ASR:{def:ASR_DEFAULT,tgt:ASR_TGT}}))}catch(e){}}
 function restore(){
   try{const s=sessionStorage.getItem('dash-data');if(!s)return false;const o=JSON.parse(s);
-    D=o.D;TG=o.TG;META=o.META;LIVE=null;initUI();$('reset').hidden=META.src==='api';return true}catch(e){return false}
+    D=o.D;TG=o.TG;META=o.META;LIVE=null;if(o.ASR){ASR_DEFAULT=o.ASR.def||{};ASR_TGT=o.ASR.tgt||{}}document.documentElement.classList.toggle('scoped',ROLE!=='admin');initUI();$('reset').hidden=META.src==='api';return true}catch(e){return false}
 }
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},ssDel=k=>{try{sessionStorage.removeItem(k)}catch(e){}};
 const authed=()=>ssGet('dash-auth')==='1'&&!!ssGet('dash-pass');
@@ -2998,12 +2623,34 @@ const _render=render;render=function(){_render.apply(null,arguments);asof()};
 
 /* --- API: request, error classification, JSON -> sheets --- */
 class ApiErr extends Error{constructor(code,msg){super(msg);this.code=code}}
+/* user access: ROLE 'admin' (everything) | 'area' | 'hub' — decided by the Apps Script (Users tab), the data arrives already cut */
+let ROLE=ssGet('dash-role')||'admin',SCOPE=null;
+function apiUser(){return API_USER!=null?API_USER:(ssGet('dash-user')||'')}
+let API_USER=null;
+function apiUrl(pass,extra){return CONFIG.API_URL+(CONFIG.API_URL.includes('?')?'&':'?')+'pass='+encodeURIComponent(pass)+'&user='+encodeURIComponent(apiUser())+(extra?'&'+extra:'')}
+function setRole(j){ROLE=j&&j.scope&&j.scope.role||'admin';SCOPE=j&&j.scope||null;ssSet('dash-role',ROLE);document.documentElement.classList.toggle('scoped',ROLE!=='admin')}
+const b64ToU8=b=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+async function gzB64(obj){const u=new Uint8Array(await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+async function unB64(b){return JSON.parse(await new Response(new Blob([b64ToU8(b)]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+/* Admin: publish the issue file or the archive to the Apps Script; every user then gets it online (cut to his hubs) */
+async function pubOnline(kind,obj){
+  if(!CONFIG.API_URL)throw new Error('No Apps Script link in CONFIG.API_URL.');
+  const pass=ssGet('dash-pass');if(!pass)throw new Error('Sign in first.');
+  const r=await fetch(CONFIG.API_URL,{method:'POST',redirect:'follow',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({user:apiUser(),pass,kind,b64:await gzB64(obj)})});
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!j||!j.ok)throw new Error(j&&j.error?j.error:/unauthori/i.test(t)?'Unauthorized':'The Apps Script did not accept it. Update the Apps Script (new version with doPost) and deploy it again.');
+  return j;
+}
+async function issServer(pass){
+  if(!CONFIG.API_URL||!pass)return null;
+  try{const r=await fetch(apiUrl(pass,'what=iss'),{redirect:'follow',cache:'no-store'});const t=(await r.text()).trim();if(!t||/^[<{]/.test(t)||/^(unauthori|bad)/i.test(t))return null;return await unB64(t)}catch(e){console.warn('[Issues online]',e);return null}
+}
 async function apiFetch(pass){
   let r,txt;
   /* a failed request is tried again twice (Google sometimes drops a request, e.g. while the snapshot is being rewritten) */
   let lastErr=null;
   for(let k=0;k<3;k++){
-    try{r=await fetch(CONFIG.API_URL+(CONFIG.API_URL.includes('?')?'&':'?')+'pass='+encodeURIComponent(pass),{redirect:'follow',cache:'no-store'});txt=await r.text();lastErr=null;break}
+    try{r=await fetch(apiUrl(pass),{redirect:'follow',cache:'no-store'});txt=await r.text();lastErr=null;break}
     catch(e){lastErr=e;if(k<2)await new Promise(res=>setTimeout(res,k?8000:3000))}
   }
   if(lastErr)throw new ApiErr('network','Could not reach the Google Sheet service (tried 3 times)'+(META&&META.src==='api'&&META.at?'; the numbers on screen are from the last good refresh, '+fdt(META.at):'')+'. Check the internet connection and press “Refresh data now” again; if it keeps failing, open Apps Script → Executions and look at the latest doGet.');
@@ -3123,7 +2770,7 @@ async function loadWaybills(wp,pass,DD,stamp){
   if(WCACHE&&WCACHE.stamp===stamp&&stamp){DD.W=remapW(WCACHE.W,DD._wmap);META.wstate='ok';return}
   META.wstate='loading';
   try{
-    const get=async k=>{const r=await fetch(CONFIG.API_URL+(CONFIG.API_URL.includes('?')?'&':'?')+'pass='+encodeURIComponent(pass)+'&part='+k,{redirect:'follow',cache:'no-store'});const t=(await r.text()).trim();if(!t||/^[<{]/.test(t)||/^(unauthori|bad part)/i.test(t))throw new Error('waybill part '+k+' could not be read');return t};
+    const get=async k=>{const r=await fetch(apiUrl(pass,'part='+k),{redirect:'follow',cache:'no-store'});const t=(await r.text()).trim();if(!t||/^[<{]/.test(t)||/^(unauthori|bad part)/i.test(t))throw new Error('waybill part '+k+' could not be read');return t};
     const unpack=async(key,n)=>{let b='';for(let i=0;i<n;i++)b+=await get(key+i);const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
       return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
     const parse=(txt,isC)=>{const L=txt?txt.split('\n'):[],n=L.length,o={w:new Array(n),day:new Int32Array(n),hub:new Int32Array(n),ship:new Uint8Array(n),cust:new Int32Array(n),cour:new Int32Array(n)};if(isC)o.cls=new Uint8Array(n);
@@ -3152,8 +2799,10 @@ async function loadFromApi(opt){
     if(r.targets&&r.targetRaw&&r.targetRaw.fromObjects&&!r.targets.na){r.targets=null;tgWarn=' WARNING: the target sheet was sent as objects, so its repeated columns (Area / Target All / Local target) were merged and the hub targets are unreliable. Targets were ignored (cards show —). Fix the Apps Script to return getValues() arrays.';console.warn('[Targets] ignored: target sheet arrived as objects with merged duplicate columns.')}
     const snap=opt.keep&&!META.demo?snapFilters():null;
     TG=r.targets||{hubs:{},areas:{},total:null,nh:0,na:0};
-    if(!ARCH||!opt.silent)await archLoad(opt.pass||ssGet('dash-pass')||'');
-    if(!opt.silent||ISS_INFO.from!=='site')await issLoad(opt.pass||ssGet('dash-pass')||'');
+    setRole(j);if(j&&j.asr){ASR_DEFAULT=j.asr.def||{};ASR_TGT=j.asr.tgt||{}}
+    if(ROLE!=='admin'){ARCH=j.arch&&j.arch.months?j.arch:null;ARCH_INFO=ARCH?{state:'ok',from:'server'}:{state:'none'}}
+    else if(!ARCH||!opt.silent)await archLoad(opt.pass||ssGet('dash-pass')||'');
+    if(!opt.silent||(ISS_INFO.from!=='site'&&ISS_INFO.from!=='online'))await issLoad(opt.pass||ssGet('dash-pass')||'');
     LIVE=r.data;D=withArchive(LIVE);
     META={demo:false,src:'api',name:'Google Sheet',at:Date.now(),updatedAt:meta.updatedAt};
     if(j&&j.cube&&j.wparts)loadWaybills(j.wparts,opt.pass||ssGet('dash-pass')||'',D,String(j.updatedAt||''));
@@ -3163,19 +2812,20 @@ async function loadFromApi(opt){
     say('Live data loaded: '+fmt(s.del)+' out-for-delivery and '+fmt(s.col)+' Signed shipments ('+dl(0)+' to '+dl(D.days.length-1)+').'+(s.dup?' Duplicate waybills removed: '+fmt(s.dup)+'.':'')+(s.bad?' Rows skipped for an unreadable date: '+fmt(s.bad)+'.':'')+tgWarn+((s.late&&s.late.length)?' CHECK: Signed rows dated after the last out-for-delivery day: '+s.late.map(z=>z.day+' = '+fmt(z.n)+' rows (e.g. '+z.ex.join(' | ')+')').join('; ')+'.':'')+(j&&j.cube?' (Data arrives pre-grouped by the Apps Script.)':'')+(D._arch?' Archived months added: '+D._arch.map(ymLabel).join(', ')+'.':'')+(ARCH_INFO.state==='err'?' WARNING: the month archive (archive.dat) could not be opened ('+ARCH_INFO.msg+'), so archived months are missing.':'')+(r.targets?' Targets: '+r.targets.nh+' hubs, '+r.targets.na+' areas'+(r.targets.total?', company total '+pf(r.targets.total[0])+' / '+pf(r.targets.total[1]):'')+'.':' No target sheet was found, so the target cards are blank.'));
   }finally{LOADING=false;btn.disabled=false;btn.textContent=old}
 }
-function forceLogout(msg){ssDel('dash-auth');ssDel('dash-pass');ssDel('dash-data');if(msg)ssSet('dash-lerr',msg);location.reload()}
+function forceLogout(msg){ssDel('dash-auth');ssDel('dash-pass');ssDel('dash-data');ssDel('dash-role');if(msg)ssSet('dash-lerr',msg);location.reload()}
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();
   const u=$('lu').value.trim(),p=$('lp').value,go=$('loginForm').querySelector('.go'),er=$('lerr');
   if(!u||!p)return;
   go.disabled=true;go.textContent='Checking …';er.textContent='';
   try{
+    API_USER=u;
     await loadFromApi({pass:p});
-    ssSet('dash-auth','1');ssSet('dash-pass',p);ssSet('dash-user',u);
+    ssSet('dash-auth','1');ssSet('dash-pass',p);ssSet('dash-user',u);API_USER=null;
     $('lp').value='';document.documentElement.classList.remove('locked');render();
     startAuto();
   }catch(err){
-    er.textContent=err.code==='auth'?'كلمة المرور غير صحيحة':(err.message||'Something went wrong.');
+    API_USER=null;er.textContent=err.code==='auth'?'اسم المستخدم أو كلمة المرور غير صحيحة':(err.message||'Something went wrong.');
     if(err.code==='auth')$('lp').select();
   }finally{go.disabled=false;go.textContent='Sign in'}
 };
