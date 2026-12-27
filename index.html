@@ -448,7 +448,6 @@ a.iq{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cu
 .sso{display:flex;align-items:center;justify-content:space-between;gap:8px}.sso>span{flex:1;min-width:0}.ssex{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--line,#bbb);background:transparent;color:inherit;font:inherit;font-weight:700;line-height:1;cursor:pointer;padding:0}.ssex:hover{background:var(--neg,#d33);border-color:var(--neg,#d33);color:#fff}
 .sso.exd>span{text-decoration:line-through;opacity:.55}.sso.exd .ssex{border-color:var(--neg,#d33);color:var(--neg,#d33)}.ssexh{font-size:11.5px;padding:4px 10px 6px}
 .cminbar .cap{font-size:12px;margin:0 0 0 4px}
-.sendbar .cminbar{margin:0 auto 0 0}
 </style>
 </head>
 <body><div id="pbg" aria-hidden="true"></div>
@@ -830,11 +829,8 @@ document.addEventListener('click',e=>{if(!$('perPop').hidden&&!e.target.closest(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('perPop').hidden)perClose()});
 ['fArea','fHub','fShip','fCust','fCour','fFrom','fTo'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='fArea')fillHubs();if(i==='fHub')fillCours();S.lim=100;render()}));
 function xLabel(){const p=[];if(XF.areas.size||XF.hubs.size)p.push('Excluding: '+[...XF.areas,...XF.hubs].join(', '));if(XF.cmin)p.push('Merchants ≥ '+fmt(XF.cmin)+' out');return p.join(' · ')}
-/* the merchant filter sits on the left of the main table’s “Copy as image” row */
-function xPlace(){const bar=$('cminBar'),th=$('thead');if(!bar||!th)return;const w=th.closest('.wrap'),sb=w&&w.previousElementSibling;
-  if(sb&&sb.classList.contains('sendbar')){if(bar.parentNode!==sb)sb.insertBefore(bar,sb.firstChild);sb.classList.toggle('hascmin',!bar.hidden)}}
 function xSync(){const bar=$('cminBar');if(!bar||typeof D==='undefined'||!D||!D.customers)return;
-  bar.hidden=S.dim!=='cust';xPlace();
+  bar.hidden=S.dim!=='cust';
   const pre=[0,100,200,300,500,1000];document.querySelectorAll('#cminChips button').forEach(b=>b.classList.toggle('on',+b.dataset.n===XF.cmin));
   if(document.activeElement!==$('cminIn'))$('cminIn').value=XF.cmin&&!pre.includes(XF.cmin)?XF.cmin:'';
   const cx=XF.cmin&&S.dim==='cust'?cxFor(F()):null;$('cminInfo').textContent=XF.cmin?(cx?fmt(cx.n)+' merchants':'(needs the waybill numbers with a Courier filter)'):''}
@@ -2461,7 +2457,6 @@ function sendTitle(wrap){
   return h?h.textContent.replace(/\s+/g,' ').trim():tab;
 }
 function addSendBars(){
-  setTimeout(xPlace,0);
   document.querySelectorAll('main .wrap').forEach(w=>{
     if(!w.querySelector('table')||w.closest('#arch,#dr'))return;
     let bar=w.previousElementSibling;
