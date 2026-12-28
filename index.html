@@ -2289,16 +2289,36 @@ function issNS(){
   const f=F(),k=JSON.stringify(f)+'|'+ISS.at+'|'+D.W.d.w.length+'|'+D.days.length;
   if(ISSN&&ISSNK===k)return ISSN;
   const g=drBuild({f}).find(x=>x.key==='not');if(!g)return null;
-  const X=ISS,Dd=X.dict,last=new Map();X.w.forEach((w,i)=>{if(X.L[i])last.set(w,i)});
+  const X=ISS,Dd=X.dict,byW=new Map();
+  X.w.forEach((w,i)=>{let a=byW.get(w);if(!a)byW.set(w,a=[]);a.push(i)});
+  byW.forEach(a=>a.sort((p,q)=>X.tm[p]<X.tm[q]?-1:X.tm[p]>X.tm[q]?1:0));
+  /* every out-for-delivery attempt (period) of the not signed waybills */
+  const want=new Set(g.rows.map(r=>r.w)),outs=new Map(),Wd=D.W.d;
+  for(let i=0;i<Wd.w.length;i++){const w=Wd.w[i];if(!want.has(w))continue;const d=Wd.day[i];if(d<f.from||d>f.to)continue;
+    let a=outs.get(w);if(!a)outs.set(w,a=[]);a.push([D.days[d],Wd.hub[i]<0?'(another hub)':D.hubs[Wd.hub[i]]])}
+  outs.forEach(a=>{a.sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:0);for(let j=a.length-1;j>0;j--)if(a[j][0]===a[j-1][0]&&a[j][1]===a[j-1][1])a.splice(j,1)});
+  const dShort=d=>{const m=+d.slice(5,7),x=+d.slice(8,10);return x+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]};
+  const nm=i=>{const t=Dd.type[X.t[i]],d=Dd.det[X.de[i]];return t+(d&&d!=='(blank)'?' — '+d:'')};
   const dict={hub:[],cust:[],type:[],det:[],op:[],st:[],ret:[],day:[]},mk=k=>{const m=new Map();return v=>{v=String(v==null||v===''?'(blank)':v);let i=m.get(v);if(i==null){i=dict[k].length;dict[k].push(v);m.set(v,i)}return i}};
   const fh=mk('hub'),fc=mk('cust'),ft=mk('type'),fd=mk('det'),fo=mk('op'),fs=mk('st'),fr=mk('ret'),fy=mk('day');
-  const o={w:[],d:[],h:[],c:[],t:[],de:[],op:[],s:[],r:[],n:[],cod:[],tm:[],L:[],ex:[],od:[]};
-  for(const r of g.rows){const i=last.get(r.w);let ty,de='',st,ret='',n=0,cod=0,tm='',ex='';
-    if(i==null){ty=ISS_NONE;st='No issue'}
-    else{const t0=Dd.type[X.t[i]],s0=Dd.st[X.s[i]],h0=Dd.hub[X.h[i]];n=X.n[i];cod=X.cod[i];tm=X.tm[i];ret=Dd.ret[X.r[i]];
-      if(ISS_DONE.test(s0)){ty=ISS_SIGNED;de=t0;st='Signed (issue file)'}else{ty=t0;de=Dd.det[X.de[i]];st=s0}
-      if(h0!==r.hub)ex='Issue registered at '+h0;if(tm&&tm.slice(0,10)<r.day)ex=(ex?ex+'; ':'')+'issue registered before the last out';}
-    o.w.push(r.w);o.tm.push(tm);o.d.push(fy(r.day));o.od.push(r.day);o.h.push(fh(r.hub));o.c.push(fc(r.cust));o.t.push(ft(ty));o.de.push(fd(de));o.op.push(fo(r.cour));o.s.push(fs(st));o.r.push(fr(ret));o.n.push(n);o.cod.push(cod);o.L.push(1);o.ex.push(ex)}
+  const o={w:[],d:[],h:[],c:[],t:[],de:[],op:[],s:[],r:[],n:[],cod:[],tm:[],L:[],ex:[],od:[],att:[],hist:[],ni:[]};
+  for(const r of g.rows){
+    const L=byW.get(r.w)||[],mine=L.filter(i=>Dd.hub[X.h[i]]===r.hub),i=mine.length?mine[mine.length-1]:null,lastAll=L.length?L[L.length-1]:null;
+    let ty,de='',st,ret='',n=0,cod=0,tm='',ex='';
+    const s0=lastAll!=null?Dd.st[X.s[lastAll]]:'';
+    if(lastAll!=null&&ISS_DONE.test(s0)){ty=ISS_SIGNED;de=i!=null?Dd.type[X.t[i]]:'';st='Signed (issue file)';tm=i!=null?X.tm[i]:''}
+    else if(i!=null){ty=Dd.type[X.t[i]];de=Dd.det[X.de[i]];st=Dd.st[X.s[i]];n=X.n[i];cod=X.cod[i];tm=X.tm[i];ret=Dd.ret[X.r[i]]}
+    else{ty=ISS_NONE;st='No issue'}
+    const other=[...new Set(L.filter(j=>Dd.hub[X.h[j]]!==r.hub).map(j=>Dd.hub[X.h[j]]))];
+    if(other.length)ex='Issues also registered at '+other.join(', ')+' (not used)';
+    /* attempts: each out day with the issue this hub registered that day */
+    const at=outs.get(r.w)||[[r.day,r.hub]],used=new Set();
+    const hist=at.map(([d,h],k)=>{const m=L.filter(j=>!used.has(j)&&X.tm[j].slice(0,10)===d&&(Dd.hub[X.h[j]]===h||h==='(another hub)'));
+      const last=m.length?m[m.length-1]:null;m.forEach(j=>used.add(j));
+      return (k+1)+') '+dShort(d)+(h!==r.hub?' · '+h:'')+': '+(last!=null?nm(last):'no issue')});
+    mine.forEach(j=>{if(!used.has(j))hist.push('· '+dShort(X.tm[j].slice(0,10))+' (no out that day): '+nm(j))});
+    o.w.push(r.w);o.tm.push(tm);o.d.push(fy(r.day));o.od.push(r.day);o.h.push(fh(r.hub));o.c.push(fc(r.cust));o.t.push(ft(ty));o.de.push(fd(de));o.op.push(fo(r.cour));o.s.push(fs(st));o.r.push(fr(ret));o.n.push(n);o.cod.push(cod);o.L.push(1);o.ex.push(ex);
+    o.att.push(at.length);o.hist.push(hist.join(' | '));o.ni.push(mine.length)}
   ISSNK=k;return ISSN=Object.assign({ns:1,file:X.file,first:X.first,last:X.last,at:X.at,dict},o);
 }
 function IX(){return ISSV.mode==='ns'&&issNS()||ISS}
@@ -2393,13 +2413,14 @@ const QA=(fn,txt,title)=>{ISSQ.push({fn,title});return`<a href="#" class="iq" da
 const issDk=(X,i)=>{const v=X.dict.det[X.de[i]];return v&&v!=='(blank)'?v:'(no detail)'};
 function issDrill(n){
   const q=ISSQ[n];if(!q)return;const X=IX(),Dd=X.dict,f=F();
-  const rows=issSel().filter(i=>q.fn(i)).map(i=>{const h=Dd.hub[X.h[i]];return{w:X.w[i],ty:Dd.type[X.t[i]],de:issDk(X,i)==='(no detail)'?'':issDk(X,i),st:Dd.st[X.s[i]],d:X.ns?X.od[i]:X.tm[i],n:X.n[i]||'',hub:h,area:issAreaOf(h),cust:Dd.cust[X.c[i]],cour:Dd.op[X.op[i]],ex:X.ex?X.ex[i]:''}});
+  const rows=issSel().filter(i=>q.fn(i)).map(i=>{const h=Dd.hub[X.h[i]];return{w:X.w[i],ty:Dd.type[X.t[i]],de:issDk(X,i)==='(no detail)'?'':issDk(X,i),st:Dd.st[X.s[i]],d:X.ns?X.od[i]:X.tm[i],it:X.tm[i]||'',n:X.n[i]||'',hub:h,area:issAreaOf(h),cust:Dd.cust[X.c[i]],cour:Dd.op[X.op[i]],ex:X.ex?X.ex[i]:'',att:X.att?X.att[i]:'',ni:X.ni?X.ni[i]:'',hist:X.hist?X.hist[i]:''}});
   rows.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:a.w<b.w?-1:1);
   const lab=X.ns?'Not signed':ISSV.mode==='nd'?'Not delivered, with an issue':'Issue records';
   DR={title:'Issues — '+q.title,sub:drSub({f})+' · '+lab,tabs:[{key:'issues',label:lab,rows}],cur:0,
-    cols:['Waybill No.','Reason (issue type)','Issue detail','Waybill Status (issue file)',X.ns?'Last out date':'Registration time','Times registered','Hub','Area','Customer',X.ns?'Courier':'Courier (Operator)','Note'],
-    row:r=>[r.w,r.ty,r.de,r.st,r.d,r.n,r.hub,r.area,r.cust,r.cour,r.ex],
-    note:X.ns?'Not signed waybills of the delivery data with the reason from their latest issue in the issue file.':'From the issue file; each waybill once, with its latest issue.'};
+    cols:X.ns?['Waybill No.','Hub','Last issue from this hub','Issue detail','Last issue time','Attempts (out for delivery)','Issues from this hub','Attempts and issues','Waybill Status (issue file)','Last out date','Area','Customer','Courier','Note']
+      :['Waybill No.','Reason (issue type)','Issue detail','Waybill Status (issue file)','Registration time','Times registered','Hub','Area','Customer','Courier (Operator)','Note'],
+    row:X.ns?r=>[r.w,r.hub,r.ty,r.de,r.it,r.att,r.ni,r.hist,r.st,r.d,r.area,r.cust,r.cour,r.ex]:r=>[r.w,r.ty,r.de,r.st,r.d,r.n,r.hub,r.area,r.cust,r.cour,r.ex],
+    note:X.ns?'Not signed waybills of the delivery data. The reason is the latest issue registered by the hub that took the waybill out; issues from other hubs are not used. “Attempts and issues” lists every out-for-delivery day in the period with the issue registered that day.':'From the issue file; each waybill once, with its latest issue.'};
   $('drQ').value='';$('dr').hidden=false;document.documentElement.classList.add('drOpen');drShow();$('drX').focus();
 }
 function renderIss(){
@@ -2411,7 +2432,7 @@ function renderIss(){
   const NS=ISSV.mode==='ns'&&!!issNS(),SL=issSt(),wNote=ISSV.mode==='ns'&&!NS?`<div class="warnbox">${META.wstate==='loading'?'The waybill numbers are still loading; the Not signed list appears in a few seconds. Meanwhile this shows the waybills with an issue only.':'The waybill numbers are not loaded, so the Not signed list cannot be built. This shows the waybills with an issue only.'}</div>`:'';
   const A=issCalc(),X=IX(),Dd=X.dict,U=ISSV.mode!=='all'?'waybills':'issue records',pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
   const g=[...ISS_GN],tot=A.n||0;
-  const info=`<p class="cap">Issue file <b>${esc(ISS.file||'')}</b>: registrations ${esc(ISS.first)} to ${esc(ISS.last)}, ${fmt(ISS.w.length)} records, loaded ${esc(fdt(ISS.at))}${ISS_INFO.from==='online'?' (published online)':ISS_INFO.from==='site'?' (shared file)':' (this browser)'}. ${NS?'“Not signed (all)” = exactly the Not signed waybills of the delivery data for the filters above (out for delivery in the period, no Signed in the period), with the hub, courier and customer of the delivery data. The reason is the latest issue of the waybill in the file, whatever its date; “No issue registered” = no issue at all in the file; “Signed later (per issue file)” = the file says Signed (delivered after the period or missing from the Signed sheet).':ISSV.mode!=='all'?'“With an issue only” = waybills whose Waybill Status in the file is not Signed; each waybill counted once, with its latest issue as the reason and its Registration Site as the hub.':'Every issue registration is counted.'} ${NS?'':(ISSV.period==='filter'?'Registration dates follow the Period filter.':'All dates in the file.')+' Area, Hub, Courier (= Operator in the file) and Customer filters apply.'} Click a hub to filter on it.</p>`;
+  const info=`<p class="cap">Issue file <b>${esc(ISS.file||'')}</b>: registrations ${esc(ISS.first)} to ${esc(ISS.last)}, ${fmt(ISS.w.length)} records, loaded ${esc(fdt(ISS.at))}${ISS_INFO.from==='online'?' (published online)':ISS_INFO.from==='site'?' (shared file)':' (this browser)'}. ${NS?'“Not signed (all)” = exactly the Not signed waybills of the delivery data for the filters above (out for delivery in the period, no Signed in the period), with the hub, courier and customer of the delivery data. The reason is the latest issue registered <b>by that hub</b> for the waybill (issues from other hubs are not used); “No issue registered” = this hub registered no issue; “Signed later (per issue file)” = the file says Signed (delivered after the period or missing from the Signed sheet).':ISSV.mode!=='all'?'“With an issue only” = waybills whose Waybill Status in the file is not Signed; each waybill counted once, with its latest issue as the reason and its Registration Site as the hub.':'Every issue registration is counted.'} ${NS?'':(ISSV.period==='filter'?'Registration dates follow the Period filter.':'All dates in the file.')+' Area, Hub, Courier (= Operator in the file) and Customer filters apply.'} Click a hub to filter on it.</p>`;
   const st=k=>A.stat.get(k)||0,topR=A.reasons[0];
   const cards=`<div class="acards"><div class="acard main"><h3>${NS?'Not signed':ISSV.mode!=='all'?'Not delivered, with an issue':'Issue records'}</h3><div class="big">${QA(()=>true,fmt(tot),'all')}</div>${NS?`<div class="row"><span>With an issue</span><b>${QA(i=>!/^(No issue|Signed \(issue file\))$/.test(Dd.st[X.s[i]]),fmt(tot-st('No issue')-st('Signed (issue file)')),'with an issue')} · ${pc(tot-st('No issue')-st('Signed (issue file)'),tot)}</b></div><div class="row"><span>No issue registered</span><b>${QA(i=>Dd.st[X.s[i]]==='No issue',fmt(st('No issue')),'no issue registered')} · ${pc(st('No issue'),tot)}</b></div><div class="row"><span>Signed later (issue file)</span><b>${QA(i=>Dd.st[X.s[i]]==='Signed (issue file)',fmt(st('Signed (issue file)')),'signed later (issue file)')} · ${pc(st('Signed (issue file)'),tot)}</b></div>`:`<div class="row"><span>${ISSV.mode!=='all'?'COD value':'Waybills'}</span><b>${ISSV.mode!=='all'?fmt(Math.round(A.cod)):fmt(new Set(A.sel.map(i=>ISS.w[i])).size)}</b></div>`}</div>
   <div class="acard"><h3>Top issue type</h3><div class="big" style="font-size:16px">${A.types[0]?esc(A.types[0][0]):'—'}</div><div class="row"><span>Share</span><b>${A.types[0]?pc(A.types[0][1].n,tot):'—'}</b></div><div class="row"><span>Top detail</span><b>${A.types[0]&&A.types[0][1].dets[0]?esc(A.types[0][1].dets[0][0]):'—'}</b></div></div>
@@ -2445,10 +2466,10 @@ function issWire(){
   const sh=$('issShare');if(sh)sh.onclick=async()=>{if(META.demo){say('Sign in first.',1);return}
     sh.disabled=true;sh.textContent='Publishing …';try{const r=await pubOnline('iss',ISS);ISS_INFO={state:'ok',from:'online'};say('Issue file published online ('+fmt(ISS.w.length)+' records, '+r.parts+' part'+(r.parts>1?'s':'')+'). Every user now sees it when he signs in or refreshes; Area and Hub users see only their own hubs.');renderIss()}catch(err){say('Could not publish the issue file: '+(err.message||err),1);sh.disabled=false;sh.textContent='Publish online for all users'}};
   const cv=$('issCsv');if(cv)cv.onclick=()=>{const X=IX(),Dd=X.dict,sel=issSel(),q=v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-    const lines=X.ns?[['Waybill No.','Last out date','Hub','Area','Customer','Courier','Reason (latest issue type)','Issue detail','Issue registration time','Times registered','Waybill Status (issue file)','Return Status','COD','Note'].join(',')]
+    const lines=X.ns?[['Waybill No.','Last out date','Hub','Area','Customer','Courier','Last issue from this hub','Issue detail','Last issue time','Attempts (out for delivery)','Issues from this hub','Attempts and issues','Waybill Status (issue file)','Return Status','COD','Note'].join(',')]
       :[['Waybill No.','Registration time','Hub (Registration Site)','Area','Customer','Issue type','Issue detail','Times registered','Courier (Operator)','Waybill Status','Return Status','COD'].join(',')];
     const bl=v=>v==='(blank)'?'':v;
-    for(const i of sel)lines.push((X.ns?[X.w[i],X.od[i],Dd.hub[X.h[i]],issAreaOf(Dd.hub[X.h[i]]),Dd.cust[X.c[i]],Dd.op[X.op[i]],Dd.type[X.t[i]],bl(Dd.det[X.de[i]]),X.tm[i],X.n[i]||'',Dd.st[X.s[i]],bl(Dd.ret[X.r[i]]),X.cod[i]||'',X.ex[i]]
+    for(const i of sel)lines.push((X.ns?[X.w[i],X.od[i],Dd.hub[X.h[i]],issAreaOf(Dd.hub[X.h[i]]),Dd.cust[X.c[i]],Dd.op[X.op[i]],Dd.type[X.t[i]],bl(Dd.det[X.de[i]]),X.tm[i],X.att[i],X.ni[i],X.hist[i],Dd.st[X.s[i]],bl(Dd.ret[X.r[i]]),X.cod[i]||'',X.ex[i]]
       :[X.w[i],X.tm[i],Dd.hub[X.h[i]],issAreaOf(Dd.hub[X.h[i]]),Dd.cust[X.c[i]],Dd.type[X.t[i]],bl(Dd.det[X.de[i]]),X.n[i],Dd.op[X.op[i]],Dd.st[X.s[i]],bl(Dd.ret[X.r[i]]),X.cod[i]]).map(q).join(','));
     saveBlob(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),'issue-parcels-'+(X.ns?'not-signed':ISSV.mode==='nd'?'not-delivered':'all')+'.csv');say('Waybill list downloaded ('+fmt(sel.length)+' rows).')};
   $('iss').querySelectorAll('a.ihub').forEach(a=>a.onclick=e=>{e.preventDefault();const i=D.hubs.indexOf(a.dataset.h);if(i<0){say('That hub is not in the delivery data, so it cannot be set as a filter.',1);return}const ar=D.hubArea[i];if($('fArea').value&&$('fArea').value!==ar){$('fArea').value='';fillHubs()}$('fHub').value=String(i);render()});
