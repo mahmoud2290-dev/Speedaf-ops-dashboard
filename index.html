@@ -2327,6 +2327,7 @@ const issGroup=t=>{for(let i=0;i<ISS_TYPES.length;i++)if(ISS_TYPES[i][1].test(t)
 const ISS_GN=ISS_TYPES.map(x=>x[0]).concat('Other');
 function issTime(v){                       /* -> 'yyyy-mm-dd hh:mm:ss' */
   if(v==null||v==='')return'';
+  if(typeof v==='number'&&!(window.XLSX&&XLSX.SSF)&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*86400)*1000),z=n=>String(n).padStart(2,'0');return`${d.getUTCFullYear()}-${z(d.getUTCMonth()+1)}-${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:${z(d.getUTCSeconds())}`}
   if(typeof v==='number'&&window.XLSX&&XLSX.SSF){const p=XLSX.SSF.parse_date_code(v);if(p){const z=n=>String(n).padStart(2,'0');return`${p.y}-${z(p.m)}-${z(p.d)} ${z(p.H)}:${z(p.M)}:${z(Math.floor(p.S))}`}}
   const s=String(v).trim();let m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
   const z=n=>String(n||0).padStart(2,'0');
@@ -2335,28 +2336,70 @@ function issTime(v){                       /* -> 'yyyy-mm-dd hh:mm:ss' */
   if(m){let d=+m[1],mo=+m[2];if(mo>12){const x=d;d=mo;mo=x}return`${m[3]}-${z(mo)}-${z(d)} ${z(m[4])}:${z(m[5])}:${z(m[6])}`}
   return'';
 }
-function issParse(aoa,name){
+/* the issue file is read row by row (a builder), so very big exports (500,000+ rows) fit in the browser */
+function issBuilder(){
   const nrm=v=>String(v==null?'':v).trim().toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  let hr=-1;for(let i=0;i<Math.min(aoa.length,8);i++)if(aoa[i].some(c=>/^waybill no/.test(nrm(c)))){hr=i;break}
-  if(hr<0)throw new Error('This is not the Issue Parcel Entry Search export (no “Waybill No.” column).');
-  const H=aoa[hr].map(nrm),col=(...n)=>{for(const x of n){const i=H.indexOf(x);if(i>=0)return i}return -1};
-  const I={w:col('waybill no'),c:col('customer'),t:col('issue parcel type'),de:col('issue parcel detail'),h:col('registration site'),sc:col('site of last scan'),o:col('operator'),rt:col('registration time'),s:col('waybill status'),r:col('return status'),n:col('the n times issue parcel'),cod:col('cod')};
-  if(I.t<0||I.h<0||I.s<0)throw new Error('The file needs the columns Issue Parcel Type, Registration Site and Waybill Status.');
-  const dict={},mk=k=>{dict[k]=[];const m=new Map();return v=>{v=String(v==null?'':v).trim()||'(blank)';let i=m.get(v);if(i==null){i=dict[k].length;dict[k].push(v);m.set(v,i)}return i}};
+  let I=null,seen=0;
+  /* copies a piece of the big sheet text into its own string, so the sheet text can be freed */
+  const flat=v=>v.length<13?v:JSON.parse(JSON.stringify(v));
+  const dict={},mk=k=>{dict[k]=[];const m=new Map();return v=>{v=String(v==null?'':v).trim()||'(blank)';let i=m.get(v);if(i==null){v=flat(v);i=dict[k].length;dict[k].push(v);m.set(v,i)}return i}};
   const fh=mk('hub'),fc=mk('cust'),ft=mk('type'),fd=mk('det'),fo=mk('op'),fs=mk('st'),fr=mk('ret'),fy=mk('day');
   const o={w:[],d:[],h:[],c:[],t:[],de:[],op:[],s:[],r:[],n:[],cod:[],tm:[]};
-  for(let i=hr+1;i<aoa.length;i++){const x=aoa[i],w=String(x[I.w]==null?'':x[I.w]).trim();if(!w)continue;
-    const tm=issTime(x[I.rt]);o.w.push(w);o.tm.push(tm);o.d.push(fy(tm?tm.slice(0,10):'(blank)'));o.h.push(fh(x[I.h]));o.c.push(fc(I.c>=0?x[I.c]:''));o.t.push(ft(x[I.t]));
-    o.de.push(fd(I.de>=0?x[I.de]:''));o.op.push(fo(I.o>=0?x[I.o]:''));o.s.push(fs(x[I.s]));o.r.push(fr(I.r>=0?x[I.r]:''));
-    o.n.push(I.n>=0?(+x[I.n]||1):1);o.cod.push(I.cod>=0?(+String(x[I.cod]).replace(/,/g,'')||0):0)}
-  if(!o.w.length)throw new Error('No rows found in the file.');
-  /* latest issue of each waybill = its current reason */
-  const best=new Map();o.w.forEach((w,i)=>{const b=best.get(w);if(b==null||o.tm[i]>o.tm[b])best.set(w,i)});
-  const L=new Array(o.w.length).fill(0);for(const i of best.values())L[i]=1;
-  const ds=dict.day.filter(d=>d!=='(blank)').sort();
-  return Object.assign({v:1,at:Date.now(),file:name,first:ds[0]||'',last:ds[ds.length-1]||'',dict,L},o);
+  return{
+    row(x){
+      if(!I){if(++seen>8)throw new Error('This is not the Issue Parcel Entry Search export (no “Waybill No.” column).');
+        if(!x.some(c=>/^waybill no/.test(nrm(c))))return;
+        const H=x.map(nrm),col=(...n)=>{for(const k of n){const i=H.indexOf(k);if(i>=0)return i}return -1};
+        I={w:col('waybill no'),c:col('customer'),t:col('issue parcel type'),de:col('issue parcel detail'),h:col('registration site'),sc:col('site of last scan'),o:col('operator'),rt:col('registration time'),s:col('waybill status'),r:col('return status'),n:col('the n times issue parcel'),cod:col('cod')};
+        if(I.t<0||I.h<0||I.s<0)throw new Error('The file needs the columns Issue Parcel Type, Registration Site and Waybill Status.');return}
+      const w=flat(String(x[I.w]==null?'':x[I.w]).trim());if(!w)return;
+      const tm=issTime(x[I.rt]);o.w.push(w);o.tm.push(tm);o.d.push(fy(tm?tm.slice(0,10):'(blank)'));o.h.push(fh(x[I.h]));o.c.push(fc(I.c>=0?x[I.c]:''));o.t.push(ft(x[I.t]));
+      o.de.push(fd(I.de>=0?x[I.de]:''));o.op.push(fo(I.o>=0?x[I.o]:''));o.s.push(fs(x[I.s]));o.r.push(fr(I.r>=0?x[I.r]:''));
+      o.n.push(I.n>=0?(+x[I.n]||1):1);o.cod.push(I.cod>=0?(+String(x[I.cod]).replace(/,/g,'')||0):0)},
+    finish(name){
+      if(!I)throw new Error('This is not the Issue Parcel Entry Search export (no “Waybill No.” column).');
+      if(!o.w.length)throw new Error('No rows found in the file.');
+      /* latest issue of each waybill = its current reason */
+      const best=new Map();o.w.forEach((w,i)=>{const b=best.get(w);if(b==null||o.tm[i]>o.tm[b])best.set(w,i)});
+      const L=new Array(o.w.length).fill(0);for(const i of best.values())L[i]=1;
+      const ds=dict.day.filter(d=>d!=='(blank)').sort();
+      return Object.assign({v:1,at:Date.now(),file:name,first:ds[0]||'',last:ds[ds.length-1]||'',dict,L},o)}
+  };
+}
+function issParse(aoa,name){const B=issBuilder();for(const x of aoa)B.row(x);return B.finish(name)}
+/* streaming .xlsx reader: unzips the first sheet piece by piece (no 500 MB text in memory) and hands every row to fn */
+async function xlsxStreamRows(buf,fn,prog){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);
+  let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('Not an .xlsx file.');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const ents={};
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),usz=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));ents[name]={meth,csz,usz,off};p+=46+nl+xl+cl}
+  const body=en=>{const o=en.off,nl=dv.getUint16(o+26,true),xl=dv.getUint16(o+28,true),st=o+30+nl+xl;return u8.subarray(st,st+en.csz)};
+  const stream=en=>{const b=new Blob([body(en)]).stream();return en.meth===8?b.pipeThrough(new DecompressionStream('deflate-raw')):b};
+  const unx=t=>t.indexOf('&')<0?t:t.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi,(m,c)=>c[0]==='#'?String.fromCodePoint(c[1]==='x'||c[1]==='X'?parseInt(c.slice(2),16):+c.slice(1)):{amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[c.toLowerCase()]);
+  const tText=x=>{let r='',m;const re=/<t\b[^>]*>([\s\S]*?)<\/t>/g;while(m=re.exec(x))r+=m[1];return unx(r)};
+  let sst=[];if(ents['xl/sharedStrings.xml']){const t=await new Response(stream(ents['xl/sharedStrings.xml'])).text();const re=/<si>([\s\S]*?)<\/si>/g;let m;while(m=re.exec(t))sst.push(tText(m[1]))}
+  const sh=Object.keys(ents).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0])[0];
+  if(!sh)throw new Error('No sheet found in the file.');
+  const colN=s=>{let c=0;for(let i=0;i<s.length;i++){const k=s.charCodeAt(i);if(k<65||k>90)break;c=c*26+k-64}return c-1};
+  const rowRe=/<row\b[^>]*>([\s\S]*?)<\/row>/g,cRe=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  const doRow=x=>{const a=[];let m,k=0;cRe.lastIndex=0;while(m=cRe.exec(x)){const at=m[1],in_=m[2]||'',r=/\br="([A-Z]+)/.exec(at),t=/\bt="(\w+)"/.exec(at);const ci=r?colN(r[1]):k;k=ci+1;let v='';
+      if(t&&t[1]==='inlineStr')v=tText(in_);else{const vv=/<v>([\s\S]*?)<\/v>/.exec(in_);if(vv){v=vv[1];if(t&&t[1]==='s')v=sst[+v]||'';else if(t&&(t[1]==='str'||t[1]==='e'))v=unx(v);else if(!t||t[1]==='n'){const f=+v;v=isNaN(f)?v:f}else v=unx(v)}}
+      a[ci]=v}for(let i=0;i<a.length;i++)if(a[i]===undefined)a[i]='';fn(a)};
+  const rd=stream(ents[sh]).pipeThrough(new TextDecoderStream()).getReader(),tot=ents[sh].usz||1;let buf2='',done=0,last=0;
+  for(;;){const{value,done:dn}=await rd.read();if(dn)break;done+=value.length;buf2+=value;
+    const cut=buf2.lastIndexOf('</row>');if(cut<0)continue;const chunk=buf2.slice(0,cut+6);buf2=buf2.slice(cut+6);
+    let m;rowRe.lastIndex=0;while(m=rowRe.exec(chunk))doRow(m[1]);
+    if(prog&&done-last>8e6){last=done;prog(Math.min(99,Math.round(done/tot*100)));await new Promise(r=>setTimeout(r,0))}}
+  if(buf2){let m;rowRe.lastIndex=0;while(m=rowRe.exec(buf2))doRow(m[1])}
 }
 async function issFromFile(file){
+  if(/\.xlsx$/i.test(file.name)&&typeof DecompressionStream!=='undefined'){
+    const B=issBuilder();
+    try{await xlsxStreamRows(await file.arrayBuffer(),r=>B.row(r),pc=>say('Reading the issue file … '+pc+'%'));return B.finish(file.name)}
+    catch(e){if(/Issue Parcel|columns|No rows/.test(e.message||''))throw e;console.warn('[Issues] stream reader failed, trying SheetJS',e)}}
   if(!await loadXL())throw new Error('The Excel reader (SheetJS) could not be loaded. Check the internet connection and try again.');
   const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array',dense:true});
   const ws=wb.Sheets[wb.SheetNames[0]],aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
