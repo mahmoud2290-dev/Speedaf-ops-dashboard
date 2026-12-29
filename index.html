@@ -3623,7 +3623,11 @@ function build(){
     const g=drBuild({f:Object.assign({},f0,{from:mi0,to:N-1})}).find(x=>x.key==='not');if(g)for(const r of g.rows)if(!hk.has(r.w+'|'+r.hub))noIss.set(r.hub,(noIss.get(r.hub)||0)+1)}
   const areas=[...new Set(D.hubArea.filter(a=>a&&a!=='Unassigned'))].sort();
   const areaN=new Map(areas.map(a=>[nkA(a),a]));
-  return{N,last,cm,half,A0,AL,mtd,yd,noIss,areas,areaN,link:location.origin+location.pathname};
+  /* issues each hub registered yesterday: hub -> type -> waybills */
+  const issY=new Map();
+  if(typeof ISS!=='undefined'&&ISS){const X=ISS;for(let i=0;i<X.w.length;i++){if(!X.tm[i]||X.tm[i].slice(0,10)!==last)continue;const h=X.dict.hub[X.h[i]],t=X.dict.type[X.t[i]];
+    let m=issY.get(h);if(!m)issY.set(h,m=new Map());let st=m.get(t);if(!st)m.set(t,st=new Set());st.add(X.w[i])}}
+  return{N,last,cm,half,A0,AL,mtd,yd,noIss,issY,areas,areaN,hasIss:typeof ISS!=='undefined'&&!!ISS,link:location.origin+location.pathname};
 }
 /* one block of comparisons (All or Local) for hub key k, or for the totals T of an area calc */
 function lines(A,o,t,label){
@@ -3640,6 +3644,10 @@ function shortHub(k,name){
   const g=(A)=>{if(!A)return'';const o=A.get(k),r=A.rt,c=CTX.half===1?o.c1:o.c2,pv=CTX.half===1?o.p1:o.p2,rc=r(c),rp=r(pv),rm=r(o.cm),t=A.tgtHub(k);
     if(rc==null&&rm==null)return'';let s=rc!=null?p1(rc)+(rp!=null?' ('+gp((rc-rp)*100)+' '+dot(rc-rp)+')':''):'';if(rm!=null&&t!=null)s+=' · هدف '+gp((rm-t)*100)+' '+dot(rm-t);return s};
   const a=g(CTX.A0),l=g(CTX.AL);return '• *'+name+'*: '+(a||'—')+(l?' | محلي '+l:'')}
+/* top issue registered yesterday by these hubs */
+function topIss(hubs){const tot=new Map();let all=new Set();for(const h of hubs){const m=CTX.issY.get(h);if(!m)continue;for(const[t,st]of m){let x=tot.get(t);if(!x)tot.set(t,x=new Set());st.forEach(w=>{x.add(w);all.add(w)})}}
+  if(!all.size)return CTX.hasIss?'❗ امبارح ما اتسجلش أي issue':'';const top=[...tot].sort((a,b)=>b[1].size-a[1].size)[0];
+  return '❗ أعلى issue امبارح: *'+top[0]+'* ('+fmt(top[1].size)+' من '+fmt(all.size)+' شحنة · '+p1(top[1].size/all.size)+')'}
 function msgFor(c){
   if(!CTX)return'';const T=tpl(),fill=s=>s.replace(/\{name\}/g,c.name||'').replace(/\{date\}/g,dAr(CTX.last)).replace(/\{link\}/g,CTX.link).replace(/\{hub\}/g,c.hub);
   const L=[fill(T.greet).replace(/أ\/ +👋/,'👋'),fill(T.intro),''];
@@ -3652,14 +3660,14 @@ function msgFor(c){
     L.push('*الفروع* ('+hl+' · الفرق عنه في الشهر اللي فات · الفرق عن الهدف):');
     A.keys.forEach(k=>{const x=shortHub(k,A.nameOf(k));if(!/: —$/.test(x))L.push(x)});
     let yo=0,yc=0,ni=0,d1=0,d2=0,dc=0;D.hubs.forEach((h,i)=>{if(D.hubArea[i]!==aKey)return;const y=CTX.yd.get(h),m=CTX.mtd.get(h);if(y){yo+=y.del;yc+=y.col}if(m){d1+=m.d1;d2+=m.d2;dc+=m.d1+m.d2+m.d3}ni+=CTX.noIss.get(h)||0});
-    L.push('');if(dc)L.push('• D1 *'+p1(d1/dc)+'* · D2 '+p1(d2/dc));L.push('📅 امبارح: خرج '+fmt(yo)+' · اتسلم '+fmt(yc)+(yo?' ('+p1(yc/yo)+')':''));if(ni)L.push('⚠️ '+fmt(ni)+' شحنة ما اتسلمتش ومالهاش أي issue مسجّل');
+    L.push('');if(dc)L.push('• D1 *'+p1(d1/dc)+'* · D2 '+p1(d2/dc));L.push('📅 امبارح: خرج '+fmt(yo)+' · اتسلم '+fmt(yc)+(yo?' ('+p1(yc/yo)+')':''));{const ti=topIss(D.hubs.filter((h,i)=>D.hubArea[i]===aKey));if(ti)L.push(ti)}if(ni)L.push('⚠️ '+fmt(ni)+' شحنة ما اتسلمتش ومالهاش أي issue مسجّل');
   }else{
     const hi=D.hubs.findIndex(h=>nk(h)===nk(c.hub));if(hi<0)return'';const h=D.hubs[hi],k=nk(h),m=CTX.mtd.get(h)||{del:0,col:0,d1:0,d2:0,d3:0},y=CTX.yd.get(h)||{del:0,col:0};
     L.push('📍 *'+h+'*: '+hl+' ('+rng+' '+AR_MON[+CTX.cm.slice(5)-1]+')','');
     const o0=CTX.A0.get(k),oL=CTX.AL&&CTX.AL.get(k);
     L.push(...lines(CTX.A0,o0,CTX.A0.tgtHub(k),'الإجمالي (All)'));if(oL){const ll=lines(CTX.AL,oL,CTX.AL.tgtHub(k),'المحلي (Local)');if(ll.length)L.push('',...ll)}
     const dc=m.d1+m.d2+m.d3;L.push('');if(dc)L.push('• D1 *'+p1(m.d1/dc)+'* · D2 '+p1(m.d2/dc));
-    L.push('📅 امبارح: خرج '+fmt(y.del)+' · اتسلم '+fmt(y.col)+(y.del?' ('+p1(y.col/y.del)+')':''));
+    L.push('📅 امبارح: خرج '+fmt(y.del)+' · اتسلم '+fmt(y.col)+(y.del?' ('+p1(y.col/y.del)+')':''));{const ti=topIss([h]);if(ti)L.push(ti)}
     const ni=CTX.noIss.get(h)||0;if(ni)L.push('⚠️ '+fmt(ni)+' شحنة ما اتسلمتش ومالهاش أي issue مسجّل');
   }
   L.push('',fill(T.foot));return L.join('\n').replace(/\n{3,}/g,'\n\n');
