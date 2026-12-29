@@ -3679,7 +3679,7 @@ function draw(){
   m.innerHTML=`<div class="nbox" role="dialog" aria-label="Notify managers"><div class="nhd"><h3>إبلاغ المسؤولين: الأرقام اتحدثت (${esc(dAr(CTX.last))})</h3><button type="button" class="gh2" id="nX" aria-label="Close">×</button></div>
   <div class="nbody"><div><div class="npills"><button type="button" data-p="all">All (${CONTACTS.filter(ok).length})</button><button type="button" data-p="none">None</button><button type="button" data-p="new">Not sent today</button>${CTX.areas.map(a=>`<button type="button" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
   <input class="nq" id="nQ" placeholder="Search hub, name or number" value="${esc(Q)}"><div class="nlist" id="nList">${list()}</div><p class="ncap" style="margin-top:6px"><b id="nCnt">${SEL.size}</b> selected · click a row to preview its message</p></div>
-  <div><p class="ncap" id="nPcap">Preview: <b>${esc(c?c.hub:'')}</b>${c&&c.name?' · '+esc(c.name):''}</p><div class="nprev" id="nPrev">${c&&ok(c)?wf(msgFor(c)):'Pick a contact on the left.'}</div>
+  <div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><p class="ncap" id="nPcap" style="margin:0">Preview: <b>${esc(c?c.hub:'')}</b>${c&&c.name?' · '+esc(c.name):''}</p><button type="button" class="gh2" id="nCopy" style="padding:4px 12px;font-size:12.5px">نسخ الرسالة</button></div><div class="nprev" id="nPrev">${c&&ok(c)?wf(msgFor(c)):'Pick a contact on the left.'}</div>
   <details class="nedit" style="margin-top:8px"><summary class="ncap" style="cursor:pointer">Edit the first and last lines (numbers are filled in for each hub)</summary>
   <p class="ncap">{name} = manager · {date} = yesterday · {link} = dashboard link · {hub} = hub</p><textarea id="tG">${esc(T.greet)}</textarea><textarea id="tI">${esc(T.intro)}</textarea><textarea id="tF">${esc(T.foot)}</textarea><button type="button" class="gh2" id="tR">Back to the default text</button></details></div></div>
   <div class="nft"><span class="ncap">WhatsApp opens each chat with the message ready; you press Send there, then “Sent, next” here.</span><button type="button" class="go2" id="nGo">Start sending (${SEL.size})</button></div></div>`;
@@ -3688,6 +3688,7 @@ function refresh(){$('nList').innerHTML=list();$('nCnt').textContent=SEL.size;$(
 function wireList(){$('nList').querySelectorAll('.nrow[data-i]').forEach(r=>r.onclick=e=>{const i=+r.dataset.i;if(e.target.tagName==='INPUT'){e.target.checked?SEL.add(i):SEL.delete(i)}else CUR=i;refresh()})}
 function wire(){
   $('nX').onclick=close;wireList();
+  $('nCopy').onclick=()=>{const c=CONTACTS[CUR];if(!c||!ok(c)){say('Pick a contact first.',1);return}copyTxt(msgFor(c),$('nCopy'))};
   $('nQ').oninput=e=>{Q=e.target.value;$('nList').innerHTML=list();wireList()};
   document.querySelectorAll('#ntf .npills button').forEach(b=>b.onclick=()=>{const st=sentSet();
     if(b.dataset.p==='all')CONTACTS.forEach((c,i)=>{if(ok(c))SEL.add(i)});else if(b.dataset.p==='none')SEL.clear();else if(b.dataset.p==='new'){SEL.clear();CONTACTS.forEach((c,i)=>{if(ok(c)&&!st.has(cKey(c)))SEL.add(i)})}
@@ -3695,6 +3696,8 @@ function wire(){
   const sv=()=>{try{localStorage.setItem(TPL_KEY,JSON.stringify({greet:$('tG').value,intro:$('tI').value,foot:$('tF').value}))}catch(e){}refresh()};
   ['tG','tI','tF'].forEach(id=>$(id).oninput=sv);$('tR').onclick=()=>{try{localStorage.removeItem(TPL_KEY)}catch(e){}draw()};
   $('nGo').onclick=()=>{QUEUE=[...SEL].sort((a,b)=>(areaOfC(CONTACTS[a])||'').localeCompare(areaOfC(CONTACTS[b])||'')||CONTACTS[a].hub.localeCompare(CONTACTS[b].hub));if(!QUEUE.length){say('Pick at least one contact.',1);return}QI=0;sendView()}}
+async function copyTxt(t,b){let ok2=false;try{await navigator.clipboard.writeText(t);ok2=true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok2=document.execCommand('copy');ta.remove()}catch(_){}}
+  if(ok2&&b){const o=b.textContent;b.textContent='✓ اتنسخت';setTimeout(()=>{b.textContent=o},1500)}else if(!ok2)say('Could not copy: select the text and press Ctrl+C.',1)}
 function openChat(c,txt){
   if(c.group){const u=/^https?:/i.test(c.phone)?c.phone:'https://'+c.phone;try{navigator.clipboard.writeText(txt)}catch(e){}window.open(u,'_blank');say('Message copied: paste it in the group chat.');return}
   const n=waNum(c.phone);if(n.length<10){say('That phone number looks too short: '+c.phone,1);return}
@@ -3705,9 +3708,9 @@ function sendView(){
   const c=CONTACTS[QUEUE[QI]],txt=msgFor(c);
   m.innerHTML=`<div class="nbox"><div class="nhd"><h3>${QI+1} of ${QUEUE.length} · ${esc(c.hub)}${c.name?' · '+esc(c.name):''}</h3><button type="button" class="gh2" id="nX">×</button></div>
   <div style="padding:12px 18px;overflow:auto"><div class="ncap">${fmt(SENT)} sent · ${fmt(SKIP)} skipped${c.group?' · WhatsApp group: the message is copied, paste it in the chat':''}</div><div class="nbar"><i style="width:${Math.round(QI/QUEUE.length*100)}%"></i></div><div class="nprev">${wf(txt)}</div></div>
-  <div class="nft"><button type="button" class="gh2" id="nStop">Stop</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gh2" id="nSkip">Skip</button><button type="button" class="gh2" id="nNext">Sent, next</button><button type="button" class="go2 wa" id="nOpen">Open WhatsApp chat</button></span></div></div>`;
+  <div class="nft"><button type="button" class="gh2" id="nStop">Stop</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gh2" id="nCopy2">نسخ الرسالة</button><button type="button" class="gh2" id="nSkip">Skip</button><button type="button" class="gh2" id="nNext">Sent, next</button><button type="button" class="go2 wa" id="nOpen">Open WhatsApp chat</button></span></div></div>`;
   $('nX').onclick=close;$('nStop').onclick=()=>{SENT=SKIP=0;draw()};
-  $('nOpen').onclick=()=>openChat(c,txt);
+  $('nOpen').onclick=()=>openChat(c,txt);$('nCopy2').onclick=()=>copyTxt(txt,$('nCopy2'));
   $('nNext').onclick=()=>{markSent(cKey(c));SENT++;QI++;sendView()};
   $('nSkip').onclick=()=>{SKIP++;QI++;sendView()};
 }
