@@ -523,6 +523,59 @@ html.dark #ntf .nprev,[data-theme="dark"] #ntf .nprev{background:#1f3a2a;color:#
 #ntf .wa{background:#25a35a;border-color:#25a35a}
 #ntf .nbar{height:6px;background:var(--bar,#eee);border-radius:6px;overflow:hidden;margin:6px 0 12px}#ntf .nbar i{display:block;height:100%;background:#E07B39}
 @media (max-width:760px){#ntf .nbody{grid-template-columns:1fr}#ntf .nlist{max-height:30vh}#ntf .nprev{max-height:34vh}}
+#ds .dsold{border-color:#d0453a;background:rgba(208,69,58,.08)}#ds .warnbox{margin:8px 0}
+#ds .dsx{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+#ds table.dsm th.old{color:#d0453a}#ds table.dsm tr.sub td{background:var(--bar,rgba(0,0,0,.03))}#ds table.dsm tr.tot td{border-top:2px solid var(--line)}
+#ds .xpop label .cap{margin-left:auto;font-size:11.5px;color:var(--mut)}#ds .xpop{max-height:380px;width:320px}
+html.scoped #dsLoadBtn,html.scoped #dsPub{display:none!important}
+#ds[hidden],#charts[hidden]{display:none!important}
+#ds .ihead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+#ds .ihead .grow{flex:1}
+#ds .cap{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.5}
+#ds .acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+#ds .acard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#ds .acard.main{border:2px solid var(--acc)}
+#ds .acard h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+#ds .acard .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+#ds .acard .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+#ds .acard .row b{color:var(--ink);font-weight:600}
+#ds .ih{font-size:15px;margin:18px 0 6px}
+#ds table.it{min-width:0}
+#ds .it th{cursor:default;text-align:center}
+#ds .it th.l,#ds .it td.name{text-align:left}
+#ds .it td{text-align:center;font-variant-numeric:tabular-nums}
+#ds .it td.n{text-align:right}
+#ds .it td small{display:block;font-size:11px;color:var(--mut)}
+#ds .it td.sm{font-size:12.5px;color:var(--mut);white-space:normal;min-width:180px;max-width:380px}
+#ds .ibar{display:inline-block;height:8px;width:calc(var(--w) * .6px);background:var(--acc);border-radius:4px;margin-right:6px;vertical-align:middle;opacity:.75}
+#ds .i2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+#ds .warnbox{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
+#ds .it td.name{white-space:normal;max-width:none;overflow:visible;text-overflow:clip;min-width:200px}
+#ds table.mx th[data-s]{cursor:pointer}
+#ds table.mx th.on{color:var(--acc)}
+#ds table.mx th{font-size:12px;white-space:normal;min-width:86px;vertical-align:bottom}
+#ds td.mc{cursor:pointer;text-align:center}
+#ds td.mc b{display:block;font-weight:700}
+#ds td.mc.on{outline:2px solid var(--acc);outline-offset:-2px}
+#ds td.mt{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+#ds .mxd{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:4px 10px 10px}
+#ds tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+#ds tr.ity{cursor:pointer}
+#ds tr.mxt{cursor:default}
+#ds tr.ity td{font-weight:700;background:color-mix(in srgb,var(--acc) 7%,transparent)}
+#ds tr.ity:hover td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#ds .itg{font:inherit;border:0;background:transparent;color:var(--acc);cursor:pointer;width:22px;padding:0;margin-right:4px}
+#ds .idc{display:inline;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:6px}
+#ds tr.idt td.name{padding-left:38px;color:var(--ink);font-weight:400}
+#ds tr.idt td{font-size:13px}
+#ds .ihrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+#ds .ihrow .ih{margin:0}
+#ds a.ihub{color:var(--acc);font-weight:600;text-decoration:none}
+#ds a.ihub:hover{text-decoration:underline}
+#issPer[hidden]{display:none!important}
+#ds table td+td,#ds table th+th{border-left:1px solid color-mix(in srgb,var(--line) 100%,transparent)}
+html.dsOn #more{display:none!important}
+#ds .seg:empty{display:none}
 </style>
 </head>
 <body><div id="pbg" aria-hidden="true"></div>
@@ -578,7 +631,7 @@ html.dark #ntf .nprev,[data-theme="dark"] #ntf .nprev{background:#1f3a2a;color:#
 <div id="bonCard" hidden></div>
 <div class="wrap"><table><thead id="thead"><tr><th>Hub</th><th data-s="del" class="on">Out for delivery ▼</th><th data-s="share" class="">% of total out</th><th data-s="col" class="">Signed</th><th data-s="rate" class="">Delivery rate</th><th data-s="l" class="">Local out</th><th data-s="lc" class="">Local Signed</th><th data-s="lr" class="">Local rate</th><th data-s="f" class="">Fulfillment out</th><th data-s="fc" class="">Fulfillment Signed</th><th data-s="fr" class="">Fulfillment rate</th></tr></thead><tbody id="tbody"><tr><td class="name" title="Nasr City-F">Nasr City-F</td><td class="n">6,612</td><td class="p2" style="--p:18.797441364605543">18.8%</td><td class="n">3,886</td><td class="p" style="--p:58.77192982456141">58.8%</td><td class="n">5,279</td><td class="n">3,517</td><td class="p" style="--p:66.62246637620761">66.6%</td><td class="n">1,333</td><td class="n">369</td><td class="p" style="--p:27.68192048012003">27.7%</td></tr><tr><td class="name" title="New Cairo-F">New Cairo-F</td><td class="n">6,539</td><td class="p2" style="--p:18.589907604832977">18.6%</td><td class="n">4,377</td><td class="p" style="--p:66.93684049548861">66.9%</td><td class="n">5,606</td><td class="n">4,094</td><td class="p" style="--p:73.02889760970389">73.0%</td><td class="n">933</td><td class="n">283</td><td class="p" style="--p:30.332261521972132">30.3%</td></tr><tr><td class="name" title="AinShams-F">AinShams-F</td><td class="n">5,573</td><td class="p2" style="--p:15.84363894811656">15.8%</td><td class="n">3,144</td><td class="p" style="--p:56.41485734792751">56.4%</td><td class="n">4,142</td><td class="n">2,727</td><td class="p" style="--p:65.83775953645582">65.8%</td><td class="n">1,431</td><td class="n">417</td><td class="p" style="--p:29.140461215932913">29.1%</td></tr><tr><td class="name" title="Zayton-F">Zayton-F</td><td class="n">4,908</td><td class="p2" style="--p:13.953091684434968">14.0%</td><td class="n">2,701</td><td class="p" style="--p:55.03259983700082">55.0%</td><td class="n">3,725</td><td class="n">2,343</td><td class="p" style="--p:62.8993288590604">62.9%</td><td class="n">1,183</td><td class="n">358</td><td class="p" style="--p:30.26204564666103">30.3%</td></tr><tr><td class="name" title="Downtown2-F">Downtown2-F</td><td class="n">4,768</td><td class="p2" style="--p:13.555081734186212">13.6%</td><td class="n">2,408</td><td class="p" style="--p:50.50335570469798">50.5%</td><td class="n">3,402</td><td class="n">2,061</td><td class="p" style="--p:60.58201058201058">60.6%</td><td class="n">1,366</td><td class="n">347</td><td class="p" style="--p:25.402635431918007">25.4%</td></tr><tr><td class="name" title="Shorouk-F">Shorouk-F</td><td class="n">4,101</td><td class="p2" style="--p:11.658848614072495">11.7%</td><td class="n">2,444</td><td class="p" style="--p:59.59522067788344">59.6%</td><td class="n">3,396</td><td class="n">2,270</td><td class="p" style="--p:66.84334511189634">66.8%</td><td class="n">705</td><td class="n">174</td><td class="p" style="--p:24.680851063829788">24.7%</td></tr><tr><td class="name" title="Mokattam-F">Mokattam-F</td><td class="n">2,674</td><td class="p2" style="--p:7.601990049751244">7.6%</td><td class="n">1,537</td><td class="p" style="--p:57.4794315632012">57.5%</td><td class="n">2,070</td><td class="n">1,381</td><td class="p" style="--p:66.71497584541063">66.7%</td><td class="n">604</td><td class="n">156</td><td class="p" style="--p:25.82781456953642">25.8%</td></tr></tbody></table></div>
 <section id="asr" hidden aria-label="ASR% Bonus"></section>
-<section id="iss" hidden aria-label="Issue parcels"></section>
+<section id="iss" hidden aria-label="Issue parcels"></section><section id="ds" hidden aria-label="SLA, Pending Delivery and Inventory"></section>
 <button class="more" id="more" hidden="">Show all (7)</button>
 <p class="note" id="note">Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). Rows: 7</p>
 <section class="charts" id="charts" aria-label="Charts"><div class="cgrid">
@@ -636,7 +689,7 @@ opts($('fCust'),D.customers.map((c,i)=>[i,c]),1);
 opts($('fFrom'),D.days.map((d,i)=>[i,dl(i)]));opts($('fTo'),D.days.map((d,i)=>[i,dl(i)]));
 $('fTo').value=D.days.length-1;if(D._arch&&D.days.length){const cm=D.days[D.days.length-1].slice(0,7);$('fFrom').value=D.days.findIndex(d=>d.startsWith(cm))}$('fShip').value='';S.q='';$('q').value='';S.lim=100;}
 initUI();
-$('tabs').innerHTML=Object.entries(DIMS).map(([k,t])=>`<button data-d="${k}">${t}</button>`).join('')+'<button data-d="asr">ASR% Bonus</button><button data-d="iss">Issues</button>';
+$('tabs').innerHTML=Object.entries(DIMS).map(([k,t])=>`<button data-d="${k}">${t}</button>`).join('')+'<button data-d="asr">ASR% Bonus</button><button data-d="iss">Issues</button><button data-d="sla">SLA</button><button data-d="pd">Pending Delivery</button><button data-d="inv">Inventory</button>';
 $('views').innerHTML=Object.entries(VIEWS).map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
 const F=()=>{const f={area:$('fArea').value,hub:$('fHub').value,ship:$('fShip').value,cust:$('fCust').value,cour:$('fCour')?$('fCour').value:'',from:+$('fFrom').value,to:+$('fTo').value};f.xh=xhFor();f.cx=typeof S!=='undefined'&&S.dim==='cust'?cxFor(f):null;return f};
 /* exclusions (areas / hubs taken out of the filter) and the merchant-volume filter (customers with at least N out for delivery) */
@@ -701,7 +754,7 @@ function agg(rows,f,keyFn){
 }
 const gap=(r,t)=>t==null?null:(r-t)*100,ach=(r,t)=>t?r/t:null;
 function render(){
-  const f=F(),DM=(S.dim==='asr'||S.dim==='iss')?'hub':S.dim;
+  const f=F(),DM=['asr','iss','sla','pd','inv'].includes(S.dim)?'hub':S.dim;
   if(f.from>f.to){$('fTo').value=f.from;f.to=f.from}
   perSync();ssSync();fxSync();if(window.mSync)mSync();
   const TGC=tgFor(f);
@@ -791,7 +844,7 @@ function render(){
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
   $('note').textContent=(()=>{const both=(hasCour(f)&&(f.cust!==''||DM==='cust'))||(DM==='cour'&&f.cust!=='');if(!both)return hasCour(f)?'Courier filter on: numbers are that courier’s shipments. ':'';if(!D.W)return'Courier and Customer together need the waybill lists, which are not loaded yet'+(META.wstate==='loading'?' (loading…)':'')+'; until then the '+(DM==='cour'?'Customer filter is not applied to this table. ':'Customer filter is not combined with the courier. ');let a=false;for(let i=f.from;i<=f.to;i++)if(isArchDay(i)){a=true;break}return'Courier and Customer together: numbers built from the waybill lists. '+(a?'Archived months have no waybill lists, so their days show no numbers with this combination. ':'')})()+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with the same days last month ('+CT.R.rp+')'+(CT.R.both?' and with the full last month ('+CT.R.rf+'); “reached” = this month ÷ last month’s full total':''):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills (not available for archived months). ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
   drawCharts();
-  asrToggle();issToggle();addSendBars();
+  asrToggle();issToggle();if(typeof dsToggle==='function')dsToggle();addSendBars();
 }
 /* ---------- Searchable filters: Area, Hub, Ship Mode, Courier, Customer ----------
    The original <select> stays (hidden) and keeps the value; a button + search box shows over it. */
@@ -2256,7 +2309,7 @@ function cmpRanges(){
 function cmpStrip(f){
   const el=$('cmp');if(!el)return;
   const R=cmpRanges();
-  if(!R||S.dim==='asr'||S.dim==='iss'){el.hidden=true;return}
+  if(!R||['asr','iss','sla','pd','inv'].includes(S.dim)){el.hidden=true;return}
   el.hidden=false;
   const one=r=>r?([...agg(cubeFor(f),{...f,from:r[0],to:r[1]},()=>'t').values()][0]||Z()):null;
   const P=one(R.p),PF=R.both?one(R.pFull):null,C=one(R.c);
@@ -3032,6 +3085,7 @@ async function loadFromApi(opt){
     if(ROLE!=='admin'){ARCH=j.arch&&j.arch.months?j.arch:null;ARCH_INFO=ARCH?{state:'ok',from:'server'}:{state:'none'}}
     else if(!ARCH||!opt.silent)await archLoad(opt.pass||ssGet('dash-pass')||'');
     if(!opt.silent||(ISS_INFO.from!=='site'&&ISS_INFO.from!=='online'))await issLoad(opt.pass||ssGet('dash-pass')||'');
+    if(typeof dsLoadAll==='function')dsLoadAll(opt.pass||ssGet('dash-pass')||'');
     LIVE=r.data;D=withArchive(LIVE);
     META={demo:false,src:'api',name:'Google Sheet',at:Date.now(),updatedAt:meta.updatedAt};
     if(j&&j.cube&&j.wparts)loadWaybills(j.wparts,opt.pass||ssGet('dash-pass')||'',D,String(j.updatedAt||''));
@@ -3477,7 +3531,7 @@ async function exportFiltered(){
 /* the bonus breakdown card shown above the table in the Bonus view */
 function bonusCard(rows,f){
   const el=$('bonCard');if(!el)return;
-  if(!rows||S.dim==='asr'||S.dim==='iss'){el.hidden=true;el.innerHTML='';return}
+  if(!rows||['asr','iss','sla','pd','inv'].includes(S.dim)){el.hidden=true;el.innerHTML='';return}
   const R=bonusRates(),t={d1:0,fd1:0,d2:0};rows.forEach(o=>{t.d1+=o.d1;t.fd1+=o.fd1||0;t.d2+=o.d2});
   const fr=[];for(let i=+f.from;i<=+f.to;i++)if(isFri(i))fr.push(i);
   const nd=t.d1-t.fd1,eg=v=>'EGP '+fmt(Math.round(v));
@@ -3618,16 +3672,16 @@ function build(){
   const half=A0.ld>15?2:1;
   const mtd=agg(D.A,Object.assign({},f0,{from:mi0,to:N-1}),r=>D.hubs[r[1]]),yd=agg(D.A,Object.assign({},f0,{from:N-1,to:N-1}),r=>D.hubs[r[1]]);
   /* not signed this month with no issue from the hub that took it out */
-  const noIss=new Map();
+  const noIss=new Map(),noIssY=new Map();
   if(D.W&&typeof ISS!=='undefined'&&ISS){const hk=new Set();ISS.w.forEach((w,i)=>hk.add(w+'|'+ISS.dict.hub[ISS.h[i]]));
-    const g=drBuild({f:Object.assign({},f0,{from:mi0,to:N-1})}).find(x=>x.key==='not');if(g)for(const r of g.rows)if(!hk.has(r.w+'|'+r.hub))noIss.set(r.hub,(noIss.get(r.hub)||0)+1)}
+    const g=drBuild({f:Object.assign({},f0,{from:mi0,to:N-1})}).find(x=>x.key==='not');if(g)for(const r of g.rows)if(!hk.has(r.w+'|'+r.hub)){noIss.set(r.hub,(noIss.get(r.hub)||0)+1);if(r.day===last)noIssY.set(r.hub,(noIssY.get(r.hub)||0)+1)}}
   const areas=[...new Set(D.hubArea.filter(a=>a&&a!=='Unassigned'))].sort();
   const areaN=new Map(areas.map(a=>[nkA(a),a]));
   /* issues each hub registered yesterday: hub -> type -> waybills */
   const issY=new Map();
   if(typeof ISS!=='undefined'&&ISS){const X=ISS;for(let i=0;i<X.w.length;i++){if(!X.tm[i]||X.tm[i].slice(0,10)!==last)continue;const h=X.dict.hub[X.h[i]],t=X.dict.type[X.t[i]];
     let m=issY.get(h);if(!m)issY.set(h,m=new Map());let st=m.get(t);if(!st)m.set(t,st=new Set());st.add(X.w[i])}}
-  return{N,last,cm,half,A0,AL,mtd,yd,noIss,issY,areas,areaN,hasIss:typeof ISS!=='undefined'&&!!ISS,link:location.origin+location.pathname};
+  return{N,last,cm,half,A0,AL,mtd,yd,noIss,noIssY,issY,areas,areaN,hasIss:typeof ISS!=='undefined'&&!!ISS,link:location.origin+location.pathname};
 }
 /* one block of comparisons (All or Local) for hub key k, or for the totals T of an area calc */
 function lines(A,o,t,label){
@@ -3648,6 +3702,7 @@ function shortHub(k,name){
 function topIss(hubs){const tot=new Map();let all=new Set();for(const h of hubs){const m=CTX.issY.get(h);if(!m)continue;for(const[t,st]of m){let x=tot.get(t);if(!x)tot.set(t,x=new Set());st.forEach(w=>{x.add(w);all.add(w)})}}
   if(!all.size)return CTX.hasIss?'❗ امبارح ما اتسجلش أي issue':'';const top=[...tot].sort((a,b)=>b[1].size-a[1].size)[0];
   return '❗ أعلى issue امبارح: *'+top[0]+'* ('+fmt(top[1].size)+' من '+fmt(all.size)+' شحنة · '+p1(top[1].size/all.size)+')'}
+const noIssLine=(n,y)=>n?'⚠️ '+fmt(n)+' شحنة ما اتسلمتش من أول الشهر ومالهاش أي issue مسجّل'+(y?'، منهم *'+fmt(y)+'* خرجوا امبارح':''):'';
 function msgFor(c){
   if(!CTX)return'';const T=tpl(),fill=s=>s.replace(/\{name\}/g,c.name||'').replace(/\{date\}/g,dAr(CTX.last)).replace(/\{link\}/g,CTX.link).replace(/\{hub\}/g,c.hub);
   const L=[fill(T.greet).replace(/أ\/ +👋/,'👋'),fill(T.intro),''];
@@ -3659,8 +3714,8 @@ function msgFor(c){
     L.push(...lines(A,A.T,A.tTot,'الإجمالي (All)'));L.push('');L.push(...lines(Al,Al.T,Al.tTot,'المحلي (Local)'));L.push('');
     L.push('*الفروع* ('+hl+' · الفرق عنه في الشهر اللي فات · الفرق عن الهدف):');
     A.keys.forEach(k=>{const x=shortHub(k,A.nameOf(k));if(!/: —$/.test(x))L.push(x)});
-    let yo=0,yc=0,ni=0,d1=0,d2=0,dc=0;D.hubs.forEach((h,i)=>{if(D.hubArea[i]!==aKey)return;const y=CTX.yd.get(h),m=CTX.mtd.get(h);if(y){yo+=y.del;yc+=y.col}if(m){d1+=m.d1;d2+=m.d2;dc+=m.d1+m.d2+m.d3}ni+=CTX.noIss.get(h)||0});
-    L.push('');if(dc)L.push('• D1 *'+p1(d1/dc)+'* · D2 '+p1(d2/dc));L.push('📅 امبارح: خرج '+fmt(yo)+' · اتسلم '+fmt(yc)+(yo?' ('+p1(yc/yo)+')':''));{const ti=topIss(D.hubs.filter((h,i)=>D.hubArea[i]===aKey));if(ti)L.push(ti)}if(ni)L.push('⚠️ '+fmt(ni)+' شحنة ما اتسلمتش ومالهاش أي issue مسجّل');
+    let yo=0,yc=0,ni=0,nY=0,d1=0,d2=0,dc=0;D.hubs.forEach((h,i)=>{if(D.hubArea[i]!==aKey)return;const y=CTX.yd.get(h),m=CTX.mtd.get(h);if(y){yo+=y.del;yc+=y.col}if(m){d1+=m.d1;d2+=m.d2;dc+=m.d1+m.d2+m.d3}ni+=CTX.noIss.get(h)||0;nY+=CTX.noIssY.get(h)||0});
+    L.push('');if(dc)L.push('• D1 *'+p1(d1/dc)+'* · D2 '+p1(d2/dc));L.push('📅 امبارح: خرج '+fmt(yo)+' · اتسلم '+fmt(yc)+(yo?' ('+p1(yc/yo)+')':''));{const ti=topIss(D.hubs.filter((h,i)=>D.hubArea[i]===aKey));if(ti)L.push(ti)}if(ni)L.push(noIssLine(ni,nY));
   }else{
     const hi=D.hubs.findIndex(h=>nk(h)===nk(c.hub));if(hi<0)return'';const h=D.hubs[hi],k=nk(h),m=CTX.mtd.get(h)||{del:0,col:0,d1:0,d2:0,d3:0},y=CTX.yd.get(h)||{del:0,col:0};
     L.push('📍 *'+h+'*: '+hl+' ('+rng+' '+AR_MON[+CTX.cm.slice(5)-1]+')','');
@@ -3668,7 +3723,7 @@ function msgFor(c){
     L.push(...lines(CTX.A0,o0,CTX.A0.tgtHub(k),'الإجمالي (All)'));if(oL){const ll=lines(CTX.AL,oL,CTX.AL.tgtHub(k),'المحلي (Local)');if(ll.length)L.push('',...ll)}
     const dc=m.d1+m.d2+m.d3;L.push('');if(dc)L.push('• D1 *'+p1(m.d1/dc)+'* · D2 '+p1(m.d2/dc));
     L.push('📅 امبارح: خرج '+fmt(y.del)+' · اتسلم '+fmt(y.col)+(y.del?' ('+p1(y.col/y.del)+')':''));{const ti=topIss([h]);if(ti)L.push(ti)}
-    const ni=CTX.noIss.get(h)||0;if(ni)L.push('⚠️ '+fmt(ni)+' شحنة ما اتسلمتش ومالهاش أي issue مسجّل');
+    const ni=CTX.noIss.get(h)||0;if(ni)L.push(noIssLine(ni,CTX.noIssY.get(h)||0));
   }
   L.push('',fill(T.foot));return L.join('\n').replace(/\n{3,}/g,'\n\n');
 }
@@ -3731,6 +3786,203 @@ const btn=$('ntfBtn');if(btn)btn.onclick=()=>{
   SEL=new Set();const st=sentSet();CONTACTS.forEach((c,i)=>{if(ok(c)&&!st.has(cKey(c)))SEL.add(i)});
   CUR=Math.max(0,CONTACTS.findIndex(ok));Q='';SENT=SKIP=0;draw()};
 })();
+</script>
+<script>
+/* ---------- SLA / Pending Delivery / Inventory: snapshot files loaded here (like Issues), published online, cut by the filters ----------
+   Aging = days from the date in the file to the day the file was LOADED (like Excel DATEDIF(date,TODAY(),"d") on that day).
+   Area = the hub's area as everywhere in the dashboard (live sheet, then Target tab, then ASR list); other sites = "Other". */
+const DSK={
+  sla:{name:'SLA',need:['waybill no','pick up time','site arrival time','site of last scan'],drop:/^(aging from pickup|aging from arrival|area|agiang|aging)$/,
+       ages:[{k:'arr',lab:'Aging from Arrival',col:'site arrival time'},{k:'pick',lab:'Aging From Pickup',col:'pick up time'}],out:['Aging From Pickup','Aging from Arrival'],cour:'delivery courier',att:'numbers of attemp delivery',xcust:1},
+  pd:{name:'Pending Delivery',need:['waybill no','site arrival time','site of last scan','numbers of attemp delivery','number of issue registrations'],drop:/^(agiang|aging|area)$/,
+       ages:[{k:'arr',lab:'Agiang',col:'site arrival time'}],out:['Agiang'],cour:null,att:'numbers of attemp delivery',fixAtt:1},
+  inv:{name:'Inventory',need:['waybill no','last scan time','site of last scan'],drop:/^(agiang|aging|area)$/,
+       ages:[{k:'ls',lab:'Agiang',col:'last scan time'}],out:['Agiang'],cour:'delivery courier'}
+};
+const DS={sla:null,pd:null,inv:null},DSV={sla:'arr'};let DSQ=[];
+const dsN=v=>String(v==null?'':v).trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
+const dsXC=()=>{try{return new Set(JSON.parse(localStorage.getItem('dash-sla-xc')||'[]'))}catch(e){return new Set()}};
+const dsXCsave=s=>{try{localStorage.setItem('dash-sla-xc',JSON.stringify([...s]))}catch(e){}};
+const dsToday=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const dsDays=(v,asof)=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||''));if(!m)return'';const a=/^(\d{4})-(\d{2})-(\d{2})/.exec(asof);return Math.round((Date.UTC(+a[1],a[2]-1,+a[3])-Date.UTC(+m[1],m[2]-1,+m[3]))/864e5)};
+function dsArea(site){const k=nk(site),i=D.hubs.findIndex(h=>nk(h)===k),a=(TG.hubMap&&TG.hubMap[k])||(i>=0&&D.hubArea[i]!=='Unassigned'?D.hubArea[i]:'')||(typeof ASR_AREA!=='undefined'&&ASR_AREA[k])||'';return a||'Other'}
+function dsIdx(X){const h=X.H.map(dsN),K=DSK[X.kind],f=n=>h.indexOf(n);return{w:f('waybill no'),site:f('site of last scan'),cust:f('customer'),cour:K.cour?f(K.cour):-1,att:K.att?f(K.att):-1,ages:K.ages.map(a=>f(a.col))}}
+/* read a file (streamed for big .xlsx) into {kind,file,at,asof,H,R,si} */
+async function dsFromFile(kind,file){
+  const K=DSK[kind];let H=null,keep=null,dateC=null,seen=0;const R=[];
+  const flat=v=>v.length<13?v:JSON.parse(JSON.stringify(v));
+  const row=x=>{
+    if(!H){if(++seen>8)throw new Error('This is not the '+K.name+' export: it needs the columns '+K.need.join(', ')+'.');
+      const h=x.map(dsN);if(!K.need.every(n=>h.includes(n)))return;
+      keep=[];x.forEach((c,i)=>{const n=dsN(c);if(n&&!K.drop.test(n))keep.push(i)});H=keep.map(i=>String(x[i]).trim());dateC=new Set(keep.map((i,j)=>/time|date/.test(dsN(x[i]))?j:-1).filter(j=>j>=0));return}
+    if(String(x[keep[0]]==null?'':x[keep[0]]).trim()==='')return;
+    R.push(keep.map((i,j)=>{let v=x[i];if(v==null)return'';if(dateC.has(j)&&typeof v==='number')return issTime(v);if(typeof v==='string'){v=v.trim();return flat(v)}return v}))};
+  if(/\.xlsx$/i.test(file.name)&&typeof DecompressionStream!=='undefined'){
+    try{await xlsxStreamRows(await file.arrayBuffer(),row,pc=>say('Reading the '+K.name+' file … '+pc+'%'))}
+    catch(e){if(/export|columns/.test(e.message||''))throw e;console.warn('[DS] stream failed, using SheetJS',e);H=null;R.length=0;seen=0;await viaXL()}}
+  else await viaXL();
+  async function viaXL(){if(!await loadXL())throw new Error('Could not load the Excel reader.');const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array',dense:true});
+    for(const x of XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}))row(x)}
+  if(!H)throw new Error('This is not the '+K.name+' export: it needs the columns '+K.need.join(', ')+'.');
+  if(!R.length)throw new Error('No rows found in the file.');
+  const X={v:1,kind,file:file.name,at:Date.now(),asof:dsToday(),H,R,fixed:0};const I=dsIdx(X);X.si=I.site;
+  /* Pending Delivery: attempts without any issue registration = never out (0) */
+  if(K.fixAtt){const ii=X.H.map(dsN).indexOf('number of issue registrations');for(const r of R){if((+r[I.att]||0)>0&&!((+r[ii]||0)>0)){r[I.att]=0;X.fixed++}}}
+  return X;
+}
+async function dsServer(kind,pass){
+  if(!CONFIG.API_URL||!pass)return null;
+  try{const r=await fetch(apiUrl(pass,'what='+kind),{redirect:'follow',cache:'no-store'});const t=(await r.text()).trim();if(!t||/^[<{]/.test(t)||/^(unauthori|bad)/i.test(t))return null;return await unB64(t)}catch(e){console.warn('[DS online]',kind,e);return null}}
+async function dsLoadAll(pass){for(const k of Object.keys(DSK)){let srv=await dsServer(k,pass),loc=null;if(ROLE==='admin'){try{loc=await idbGet('ds-'+k)}catch(e){}}
+  DS[k]=[srv,loc].filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;if(DS[k])DS[k].from=DS[k]===srv?'online':'browser'}
+  if(['sla','pd','inv'].includes(S.dim))dsRender(S.dim)}
+/* rows on screen: top filters (+ SLA merchant exclusions) */
+function dsSel(kind,opt){
+  const X=DS[kind];if(!X)return[];const I=dsIdx(X),f=F(),xc=kind==='sla'&&!(opt&&opt.noX)?dsXC():null;
+  const hubN=f.hub!==''?nk(D.hubs[+f.hub]):null,custN=f.cust!==''?String(D.customers[+f.cust]).trim().toLowerCase():null,courN=hasCour(f)&&I.cour>=0?String(D.couriers[+f.cour]).trim().toLowerCase():null;
+  const xh=new Set([...XF.hubs].map(nk)),ac=new Map(),out=[];
+  for(let i=0;i<X.R.length;i++){const r=X.R[i],s=String(r[I.site]||''),k=nk(s);
+    if(hubN&&k!==hubN)continue;if(xh.size&&xh.has(k))continue;
+    if(f.area||XF.areas.size){let a=ac.get(s);if(a==null){a=dsArea(s);ac.set(s,a)}if(f.area&&a!==f.area)continue;if(XF.areas.has(a))continue}
+    const c=I.cust>=0?String(r[I.cust]).trim():'';if(custN&&c.toLowerCase()!==custN)continue;if(xc&&xc.has(c))continue;
+    if(courN&&String(r[I.cour]).trim().toLowerCase()!==courN)continue;out.push(i)}
+  return out}
+const dsAgeCol=kind=>{const K=DSK[kind];return K.ages.find(a=>a.k===(DSV[kind]||K.ages[0].k))||K.ages[0]};
+function dsDrill(kind,n){
+  const q=DSQ[n],X=DS[kind];if(!q||!X)return;const I=dsIdx(X),K=DSK[kind],ai=K.ages.map(a=>X.H.map(dsN).indexOf(a.col));
+  const rows=dsSel(kind).filter(q.fn).map(i=>{const r=X.R[i],ag=ai.map(j=>dsDays(r[j],X.asof));const extra=K.out.map(o=>{const a=K.ages.find(x=>x.lab===o);return ag[K.ages.indexOf(a)]});
+    return{w:String(r[I.w]),cust:I.cust>=0?r[I.cust]:'',cour:I.cour>=0?r[I.cour]:'',hub:r[I.site],vals:[...r,...extra,dsArea(r[I.site])]}});
+  DR={title:K.name+' — '+q.title,sub:drSub({f:F()})+' · file of '+dAr2(X),tabs:[{key:kind,label:K.name,rows}],cur:0,cols:[...X.H,...K.out,'Area'],row:r=>r.vals,note:'Aging counted to '+X.asof+' (the day the file was loaded).'};
+  $('drQ').value='';$('dr').hidden=false;document.documentElement.classList.add('drOpen');drShow();$('drX').focus()}
+const dAr2=X=>{const d=new Date(X.at);return d.getDate()+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][d.getMonth()]+' '+d.getFullYear()+' الساعة '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function dsRender(kind){
+  const box=$('ds'),X=DS[kind],K=DSK[kind];DSQ=[];
+  const QL=(fn,txt,title)=>{DSQ.push({fn,title});return`<a href="#" class="iq" data-dq="${DSQ.length-1}" title="Show the waybills">${txt}</a>`};
+  const adm=ROLE==='admin';
+  let h=`<div class="ihead"><div class="seg">${K.ages.length>1?K.ages.map(a=>`<button data-age="${a.k}" class="${dsAgeCol(kind).k===a.k?'on':''}">${a.lab}</button>`).join(''):''}</div><span class="grow"></span>
+   <input type="file" id="dsFile" accept=".xlsx,.xls,.csv" hidden>${adm?`<button type="button" class="upbtn alt" id="dsLoadBtn">Load ${K.name} file…</button>`:''}
+   ${X?`<button type="button" class="upbtn alt" id="dsXl">Download Excel (pivot)</button>`:''}${adm&&X?`<button type="button" class="upbtn alt" id="dsPub">Publish online for all users</button>`:''}</div>`;
+  if(!X){box.innerHTML=h+`<div class="empty">No ${K.name} file yet.${adm?' Press “Load '+K.name+' file…” and pick the export.':' The admin has not published it yet.'}</div>`;dsWire(kind);return}
+  const old=X.asof<dsToday(),ago=old?dsDays(X.asof+' ',dsToday()):0;
+  h+=`<div class="warnbox${old?' dsold':''}" dir="rtl">⚠️ آخر تحديث لبيانات ${K.name}: <b>${dAr2(X)}</b>. الأيام محسوبة لحد يوم ${(+X.asof.slice(8))+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][+X.asof.slice(5,7)-1]}.${old?` <b>الملف ده بقاله ${-ago} يوم</b>، حمّل ملف جديد عشان الأرقام تبقى مظبوطة.`:''}</div>`;
+  const sel=dsSel(kind),I=dsIdx(X),A=dsAgeCol(kind),aj=X.H.map(dsN).indexOf(A.col),age=i=>dsDays(X.R[i][aj],X.asof);
+  const xc=kind==='sla'?dsXC():null;
+  h+=`<p class="cap">${esc(X.file)}: ${fmt(X.R.length)} waybills${X.from==='online'?' (published online)':X.from==='browser'?' (this browser)':''}${X.fixed?` · ${fmt(X.fixed)} had attempts but no issue registration, so their attempts count as 0`:''}. Follows the Area, Hub${I.cour>=0?', Courier':''} and Customer filters (Period and Ship Mode do not apply). Showing <b>${fmt(sel.length)}</b>.</p>`;
+  if(xc){const L=[...xc];h+=`<div class="dsx"><button type="button" class="xbtn" id="dsXBtn">− Exclude merchants${L.length?' ('+L.length+')':''}</button>${L.map(c=>`<button type="button" class="xchip" data-xc="${esc(c)}" title="Put it back">− ${esc(c)} ×</button>`).join('')}<div id="dsXPop" class="xpop" hidden></div></div>`}
+  /* cards */
+  let sum=0,n5=0,att=0,attN=0,zero=0;for(const i of sel){const a=age(i);if(a!==''){sum+=a;if(a>=5)n5++}if(I.att>=0){const v=+X.R[i][I.att]||0;att+=v;attN++;if(!v)zero++}}
+  const withA=sel.filter(i=>age(i)!=='').length;
+  h+=`<div class="acards"><div class="acard main"><h3>Waybills</h3><div class="big">${QL(()=>true,fmt(sel.length),'all')}</div></div><div class="acard"><h3>Average days (${esc(A.lab)})</h3><div class="big">${withA?(sum/withA).toFixed(1):'—'}</div></div><div class="acard"><h3>5 days or more</h3><div class="big">${QL(i=>{const a=age(i);return a!==''&&a>=5},fmt(n5),'5 days or more')}</div><div class="row"><span>Share</span><b>${sel.length?(n5/sel.length*100).toFixed(1)+'%':'—'}</b></div></div>${I.att>=0?`<div class="acard"><h3>Attempts</h3><div class="big">${attN?(att/attN).toFixed(1):'—'}</div><div class="row"><span>Never out (0 attempts)</span><b>${QL(i=>!(+X.R[i][I.att]>0),fmt(zero),'0 attempts')}</b></div></div>`:''}</div>`;
+  /* matrix: site x aging day */
+  const days=[...new Set(sel.map(age))].sort((a,b)=>a===''?1:b===''?-1:a-b),bySite=new Map();
+  for(const i of sel){const s=String(X.R[i][I.site]||'(blank)');let o=bySite.get(s);if(!o)bySite.set(s,o={n:0,d:new Map()});o.n++;const a=age(i);o.d.set(a,(o.d.get(a)||0)+1)}
+  const sites=[...bySite.keys()].sort((a,b)=>dsArea(a).localeCompare(dsArea(b))||a.localeCompare(b));let mx=0;bySite.forEach(o=>o.d.forEach(v=>{if(v>mx)mx=v}));
+  const cell=(v,fn,t,d)=>{if(!v)return'<td class="n"></td>';const p=v/mx,bg=d!==''&&d>=5?`rgba(208,69,58,${.12+.5*p})`:`rgba(224,123,57,${.08+.42*p})`;return`<td class="n" style="background:${bg}">${QL(fn,fmt(v),t)}</td>`};
+  const dl=d=>d===''?'No date':d;
+  let rows='',cur=null,at={n:0,d:new Map()};
+  const flush=()=>{if(cur==null)return;rows+=`<tr class="sub"><td class="name"><b>${esc(cur)}</b></td><td></td>${days.map(d=>{const v=at.d.get(d)||0;return v?`<td class="n"><b>${QL(i=>dsArea(X.R[i][I.site])===cur&&age(i)===d,fmt(v),cur+' — '+dl(d)+' days')}</b></td>`:'<td class="n"></td>'}).join('')}<td class="n"><b>${QL(i=>dsArea(X.R[i][I.site])===cur,fmt(at.n),cur)}</b></td></tr>`};
+  for(const s of sites){const a=dsArea(s);if(a!==cur){flush();cur=a;at={n:0,d:new Map()}}const o=bySite.get(s);at.n+=o.n;o.d.forEach((v,d)=>at.d.set(d,(at.d.get(d)||0)+v));
+    rows+=`<tr><td class="name">${esc(s)}</td><td>${esc(a)}</td>${days.map(d=>cell(o.d.get(d)||0,i=>String(X.R[i][I.site]||'(blank)')===s&&age(i)===d,s+' — '+dl(d)+' days',d)).join('')}<td class="n"><b>${QL(i=>String(X.R[i][I.site]||'(blank)')===s,fmt(o.n),s)}</b></td></tr>`}
+  flush();
+  const tot=new Map();sel.forEach(i=>{const a=age(i);tot.set(a,(tot.get(a)||0)+1)});
+  rows+=`<tr class="tot"><td class="name"><b>Grand Total</b></td><td></td>${days.map(d=>`<td class="n"><b>${QL(i=>age(i)===d,fmt(tot.get(d)||0),dl(d)+' days')}</b></td>`).join('')}<td class="n"><b>${fmt(sel.length)}</b></td></tr>`;
+  h+=`<h3 class="ih">Site of Last Scan × ${esc(A.lab)} (days)</h3><div class="wrap"><table class="it dsm"><thead><tr><th class="l">Site of Last Scan</th><th class="l">Area</th>${days.map(d=>`<th${d!==''&&d>=5?' class="old"':''}>${dl(d)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  /* customers and couriers */
+  const top=(ix,label)=>{if(ix<0)return'';const m=new Map();for(const i of sel){const k=String(X.R[i][ix]||'(blank)');let o=m.get(k);if(!o)m.set(k,o={n:0,s:0,c:0,o5:0});o.n++;const a=age(i);if(a!==''){o.s+=a;o.c++;if(a>=5)o.o5++}}
+    const L=[...m].sort((a,b)=>b[1].n-a[1].n).slice(0,20);return`<div><h3 class="ih">${label} (top 20)</h3><div class="wrap"><table class="it"><thead><tr><th class="l">${label}</th><th>Waybills</th><th>Avg days</th><th>5+ days</th></tr></thead><tbody>${L.map(([k,o])=>`<tr><td class="name">${esc(k)}</td><td class="n">${QL(i=>String(X.R[i][ix]||'(blank)')===k,fmt(o.n),k)}</td><td class="n">${o.c?(o.s/o.c).toFixed(1):'—'}</td><td class="n">${o.o5?QL(i=>String(X.R[i][ix]||'(blank)')===k&&age(i)!==''&&age(i)>=5,fmt(o.o5),k+' — 5+ days'):''}</td></tr>`).join('')}</tbody></table></div></div>`};
+  h+=`<div class="i2">${top(I.cust,'Customer')}${top(I.cour,'Courier')}</div>`;
+  box.innerHTML=h;dsWire(kind);if(typeof addSendBars==='function')addSendBars()}
+function dsWire(kind){
+  const box=$('ds');
+  box.querySelectorAll('a.iq[data-dq]').forEach(a=>a.onclick=e=>{e.preventDefault();dsDrill(kind,+a.dataset.dq)});
+  box.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{DSV[kind]=b.dataset.age;dsRender(kind)});
+  const fi=$('dsFile'),lb=$('dsLoadBtn');if(lb)lb.onclick=()=>fi.click();
+  if(fi)fi.onchange=async()=>{const file=fi.files[0];fi.value='';if(!file)return;say('Reading the '+DSK[kind].name+' file …');
+    try{const X=await dsFromFile(kind,file);X.from='browser';DS[kind]=X;try{await idbSet('ds-'+kind,X)}catch(e){}say(DSK[kind].name+' file loaded: '+fmt(X.R.length)+' waybills'+(X.fixed?', '+fmt(X.fixed)+' attempts set to 0 (no issue registration)':'')+'. Press “Publish online for all users” so everyone sees it.');dsRender(kind)}
+    catch(e){console.error(e);say(DSK[kind].name+' file: '+(e.message||e),1)}};
+  const pb=$('dsPub');if(pb)pb.onclick=async()=>{pb.disabled=true;pb.textContent='Publishing …';try{const r=await pubOnline(kind,Object.assign({},DS[kind],{from:undefined}));DS[kind].from='online';say(DSK[kind].name+' published online ('+fmt(DS[kind].R.length)+' waybills). Area and Hub users see only their hubs.');dsRender(kind)}catch(e){say('Could not publish: '+(e.message||e),1);pb.disabled=false;pb.textContent='Publish online for all users'}};
+  const xl=$('dsXl');if(xl)xl.onclick=()=>dsExport(kind).catch(e=>{console.error(e);say('Excel: '+(e.message||e),1)});
+  const xb=$('dsXBtn'),pop=$('dsXPop');
+  if(xb){xb.onclick=e=>{e.stopPropagation();if(!pop.hidden){pop.hidden=true;return}dsXFill(kind);pop.hidden=false};pop.onclick=e=>e.stopPropagation();
+    box.querySelectorAll('[data-xc]').forEach(b=>b.onclick=()=>{const s=dsXC();s.delete(b.dataset.xc);dsXCsave(s);dsRender(kind)})}
+}
+document.addEventListener('click',()=>{const p=$('dsXPop');if(p&&!p.hidden)p.hidden=true});
+function dsXFill(kind){
+  const X=DS[kind],I=dsIdx(X),s=dsXC(),cnt=new Map();for(const i of dsSel(kind,{noX:1})){const c=String(X.R[i][I.cust]||'').trim();cnt.set(c,(cnt.get(c)||0)+1)}
+  const L=[...new Set([...cnt.keys(),...s])].sort((a,b)=>(cnt.get(b)||0)-(cnt.get(a)||0)),pop=$('dsXPop');
+  pop.innerHTML=`<h4>Take merchants out of the SLA numbers</h4><input id="dsXQ" placeholder="Search merchant" style="width:100%;margin-bottom:6px"><div id="dsXL">${L.map(c=>`<label data-n="${esc(c.toLowerCase())}"><input type="checkbox" data-c="${esc(c)}"${s.has(c)?' checked':''}> ${esc(c||'(blank)')} <span class="cap">${fmt(cnt.get(c)||0)}</span></label>`).join('')}</div><div class="xft"><button type="button" class="ghost" id="dsXNone">Put all back</button><button type="button" class="ghost" id="dsXDone">Done</button></div>`;
+  $('dsXQ').oninput=e=>{const q=e.target.value.trim().toLowerCase();pop.querySelectorAll('#dsXL label').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))};
+  pop.querySelectorAll('input[data-c]').forEach(cb=>cb.onchange=()=>{const st=dsXC();cb.checked?st.add(cb.dataset.c):st.delete(cb.dataset.c);dsXCsave(st);const keep=$('dsXQ').value;dsRender(kind);$('dsXPop').hidden=false;dsXFill(kind);$('dsXQ').value=keep;$('dsXQ').dispatchEvent(new Event('input'));$('dsXQ').focus()});
+  $('dsXNone').onclick=()=>{dsXCsave(new Set());dsRender(kind)};$('dsXDone').onclick=()=>{pop.hidden=true}}
+function dsToggle(){
+  const on=['sla','pd','inv'].includes(S.dim);$('ds').hidden=!on;document.documentElement.classList.toggle('dsOn',on);if(!on)return;
+  const w=$('thead').closest('.wrap');w.hidden=true;$('views').hidden=true;$('q').hidden=true;$('asr').hidden=true;$('iss').hidden=true;$('more').hidden=true;$('charts').hidden=true;if($('bonCard'))$('bonCard').hidden=true;const c=$('cmp');if(c)c.hidden=true;
+  $('note').textContent=DSK[S.dim].name+' comes from its own export, loaded here (or published online by the admin), not from the Google Sheet.';
+  dsRender(S.dim)}
+/* ---------- Excel with a real pivot table (Data + Table) ---------- */
+async function dsExport(kind){
+  const X=DS[kind],K=DSK[kind],I=dsIdx(X),A=dsAgeCol(kind),sel=dsSel(kind),hn=X.H.map(dsN);if(!sel.length){say('No rows for these filters.',1);return}
+  const ai=K.ages.map(a=>hn.indexOf(a.col));
+  const H=[...X.H,...K.out,'Area'],rows=sel.map(i=>{const r=X.R[i],ag=K.ages.map((a,j)=>dsDays(r[ai[j]],X.asof));return[...r,...K.out.map(o=>{const j=K.ages.findIndex(a=>a.lab===o);return ag[j]}),dsArea(r[I.site])]});
+  /* unique header names for the pivot cache */
+  const seenH=new Map(),HU=H.map(h=>{let n=h||'Column',k=n.toLowerCase(),c=seenH.get(k)||0;seenH.set(k,c+1);return c?n+' '+(c+1):n});
+  const C=H.length,N=rows.length,cl=fxCol(C-1);
+  const cellX=(r,c,v,st)=>{const ref=fxCol(c)+r;if(v===''||v==null)return'';if(typeof v==='number'&&isFinite(v))return`<c r="${ref}"${st?` s="${st}"`:''}><v>${v}</v></c>`;return`<c r="${ref}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${fxX(v)}</t></is></c>`};
+  let d=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+H.map((h,i)=>`<col min="${i+1}" max="${i+1}" width="${Math.min(40,Math.max(10,String(h).length+4))}" customWidth="1"/>`).join('')+'</cols><sheetData>'];
+  d.push('<row r="1">'+HU.map((h,c)=>cellX(1,c,h,1)).join('')+'</row>');
+  rows.forEach((r,k)=>d.push(`<row r="${k+2}">`+r.map((v,c)=>cellX(k+2,c,v,0)).join('')+'</row>'));
+  d.push(`</sheetData><autoFilter ref="A1:${cl}${N+1}"/></worksheet>`);
+  /* pivot cache: every field with its shared items; records point to them */
+  const fields=HU.map((name,c)=>{const map=new Map(),items=[];let str=0,num=0,blank=0,int=1,mn=Infinity,mxv=-Infinity;
+    for(const r of rows){let v=r[c];if(v===''||v==null){blank=1;v=null}else if(typeof v==='number'){num=1;if(!Number.isInteger(v))int=0;if(v<mn)mn=v;if(v>mxv)mxv=v}else{str=1;v=String(v).slice(0,255)}
+      const key=v===null?'\u0000':(typeof v)+':'+v;if(!map.has(key)){map.set(key,items.length);items.push(v)}}
+    return{name,map,items,str,num,blank,int,mn,mx:mxv}});
+  const fS=HU.indexOf(HU[I.site]),fA=H.indexOf(A.lab),fAr=C-1,fC=I.cust,fW=I.w;
+  /* sort the row field (site) and the column field (days) */
+  const sortF=(F,cmp)=>{const ord=F.items.map((v,i)=>i).sort((a,b)=>cmp(F.items[a],F.items[b]));const nm=new Map();ord.forEach((o,i)=>nm.set(o,i));F.items=ord.map(o=>F.items[o]);for(const[k,v]of F.map)F.map.set(k,nm.get(v))};
+  sortF(fields[fS],(a,b)=>a===null?1:b===null?-1:String(a).localeCompare(String(b)));sortF(fields[fA],(a,b)=>a===null?1:b===null?-1:(typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b))));
+  const shared=F=>{if(!F.str&&!F.num)return'<sharedItems containsNonDate="0" containsString="0" containsBlank="1" count="1"><m/></sharedItems>';
+    let at='';if(F.num&&!F.str)at=(F.blank?'':' containsSemiMixedTypes="0"')+' containsString="0" containsNumber="1"'+(F.int?' containsInteger="1"':'')+` minValue="${F.mn}" maxValue="${F.mx}"`;else if(F.num&&F.str)at=' containsMixedTypes="1" containsNumber="1"'+(F.int?' containsInteger="1"':'')+` minValue="${F.mn}" maxValue="${F.mx}"`;
+    if(F.blank)at+=' containsBlank="1"';
+    return`<sharedItems${at} count="${F.items.length}">`+F.items.map(v=>v===null?'<m/>':typeof v==='number'?`<n v="${v}"/>`:`<s v="${fxX(v)}"/>`).join('')+'</sharedItems>'};
+  const cdef=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1" refreshOnLoad="1" createdVersion="6" refreshedVersion="6" minRefreshableVersion="3" recordCount="${N}"><cacheSource type="worksheet"><worksheetSource ref="A1:${cl}${N+1}" sheet="Data"/></cacheSource><cacheFields count="${C}">`+fields.map(F=>`<cacheField name="${fxX(F.name)}" numFmtId="0">${shared(F)}</cacheField>`).join('')+'</cacheFields></pivotCacheDefinition>';
+  const rec=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" count="'+N+'">'];
+  for(const r of rows){let s='<r>';for(let c=0;c<C;c++){let v=r[c];const key=v===''||v==null?'\u0000':(typeof v)+':'+(typeof v==='number'?v:String(v).slice(0,255));s+='<x v="'+fields[c].map.get(key)+'"/>'}rec.push(s+'</r>')}
+  rec.push('</pivotCacheRecords>');
+  /* the pivot table: rows = Site of Last Scan, columns = days, count of waybills, Area and Customer as report filters */
+  const fRow=fields[fS],fCol=fields[fA],nR=fRow.items.length,nC=fCol.items.length,top=4,lastR=top+1+nR+1,lastC=fxCol(1+nC);
+  const pageF=[fAr,fC].filter(x=>x>=0&&x!==fS&&x!==fA);
+  const items=F=>`<items count="${F.items.length+1}">`+F.items.map((v,i)=>`<item x="${i}"/>`).join('')+'<item t="default"/></items>';
+  const pf=fields.map((F,c)=>c===fS?`<pivotField axis="axisRow" showAll="0">${items(F)}</pivotField>`:c===fA?`<pivotField axis="axisCol" showAll="0">${items(F)}</pivotField>`:pageF.includes(c)?`<pivotField axis="axisPage" showAll="0">${items(F)}</pivotField>`:c===fW?'<pivotField dataField="1" showAll="0"/>':'<pivotField showAll="0"/>').join('');
+  const ri=`<rowItems count="${nR+1}">`+fRow.items.map((v,i)=>i?`<i><x v="${i}"/></i>`:'<i><x/></i>').join('')+'<i t="grand"><x/></i></rowItems>';
+  const ci=`<colItems count="${nC+1}">`+fCol.items.map((v,i)=>i?`<i><x v="${i}"/></i>`:'<i><x/></i>').join('')+'<i t="grand"><x/></i></colItems>';
+  const ptab=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" name="PivotTable1" cacheId="1" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="6" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" outline="1" outlineData="1" multipleFieldFilters="0" rowHeaderCaption="${fxX(HU[fS])}" colHeaderCaption="${fxX(HU[fA])}"><location ref="A${top}:${lastC}${lastR}" firstHeaderRow="1" firstDataRow="2" firstDataCol="1" rowPageCount="${pageF.length}" colPageCount="1"/><pivotFields count="${C}">${pf}</pivotFields><rowFields count="1"><field x="${fS}"/></rowFields>${ri}<colFields count="1"><field x="${fA}"/></colFields>${ci}<pageFields count="${pageF.length}">${pageF.map(x=>`<pageField fld="${x}" hier="-1"/>`).join('')}</pageFields><dataFields count="1"><dataField name="Count of ${fxX(HU[fW])}" fld="${fW}" subtotal="count" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/></pivotTableDefinition>`;
+  /* the same numbers written in the Table sheet (shown before Excel refreshes the pivot) */
+  const cnt=new Map(),rt=new Map(),ct=new Map();for(const r of rows){const s=fRow.map.get(r[fS]===''||r[fS]==null?'\u0000':(typeof r[fS])+':'+String(r[fS]).slice(0,255)),a=fCol.map.get(r[fA]===''||r[fA]==null?'\u0000':(typeof r[fA])+':'+r[fA]);cnt.set(s+'|'+a,(cnt.get(s+'|'+a)||0)+1);rt.set(s,(rt.get(s)||0)+1);ct.set(a,(ct.get(a)||0)+1)}
+  const lab=v=>v===null?'(blank)':v;let t=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><cols><col min="1" max="1" width="24" customWidth="1"/></cols><sheetData>'];
+  pageF.forEach((x,k)=>t.push(`<row r="${k+1}">${cellX(k+1,0,HU[x],1)}${cellX(k+1,1,'(All)',0)}</row>`));
+  t.push(`<row r="${top}">${cellX(top,0,'Count of '+HU[fW],1)}${cellX(top,1,HU[fA],1)}</row>`);
+  t.push(`<row r="${top+1}">${cellX(top+1,0,HU[fS],1)}`+fCol.items.map((v,j)=>cellX(top+1,1+j,lab(v),1)).join('')+cellX(top+1,1+nC,'Grand Total',1)+'</row>');
+  fRow.items.forEach((v,i)=>{const r=top+2+i;t.push(`<row r="${r}">${cellX(r,0,lab(v),0)}`+fCol.items.map((x,j)=>cellX(r,1+j,cnt.get(i+'|'+j)||'',0)).join('')+cellX(r,1+nC,rt.get(i)||0,0)+'</row>')});
+  t.push(`<row r="${lastR}">${cellX(lastR,0,'Grand Total',1)}`+fCol.items.map((x,j)=>cellX(lastR,1+j,ct.get(j)||0,1)).join('')+cellX(lastR,1+nC,N,1)+'</row>');
+  t.push('</sheetData></worksheet>');
+  const files=[
+   {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/pivotTables/pivotTable1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"/><Override PartName="/xl/pivotCache/pivotCacheDefinition1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml"/><Override PartName="/xl/pivotCache/pivotCacheRecords1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml"/></Types>'},
+   {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+   {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="1"/></bookViews><sheets><sheet name="Data" sheetId="1" r:id="rId1"/><sheet name="Table" sheetId="2" r:id="rId2"/></sheets><pivotCaches><pivotCache cacheId="1" r:id="rId3"/></pivotCaches></workbook>'},
+   {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition" Target="pivotCache/pivotCacheDefinition1.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+   {name:'xl/styles.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+   {name:'xl/worksheets/sheet1.xml',data:d.join('')},
+   {name:'xl/worksheets/sheet2.xml',data:t.join('')},
+   {name:'xl/worksheets/_rels/sheet2.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>'},
+   {name:'xl/pivotTables/pivotTable1.xml',data:ptab},
+   {name:'xl/pivotTables/_rels/pivotTable1.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition" Target="../pivotCache/pivotCacheDefinition1.xml"/></Relationships>'},
+   {name:'xl/pivotCache/pivotCacheDefinition1.xml',data:cdef},
+   {name:'xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheRecords" Target="pivotCacheRecords1.xml"/></Relationships>'},
+   {name:'xl/pivotCache/pivotCacheRecords1.xml',data:rec.join('')}];
+  say('Building the Excel file …');
+  const blob=await fxZip(files),f=F(),sc=f.hub!==''?D.hubs[+f.hub]:f.area||'All';
+  saveBlob(blob,`${K.name.replace(/ /g,'_')}_${sc.replace(/[^\w-]+/g,'_')}_${X.asof}.xlsx`);say(K.name+' Excel ready: '+fmt(N)+' waybills, pivot on the Table sheet.')}
 </script>
 </body>
 </html>
