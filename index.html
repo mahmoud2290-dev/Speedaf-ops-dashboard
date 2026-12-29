@@ -3795,7 +3795,7 @@ const DSK={
   sla:{name:'SLA',need:['waybill no','pick up time','site arrival time','site of last scan'],drop:/^(aging from pickup|aging from arrival|area|agiang|aging)$/,
        ages:[{k:'arr',lab:'Aging from Arrival',col:'site arrival time'},{k:'pick',lab:'Aging From Pickup',col:'pick up time'}],out:['Aging From Pickup','Aging from Arrival'],cour:'delivery courier',att:'numbers of attemp delivery',xcust:1},
   pd:{name:'Pending Delivery',need:['waybill no','site arrival time','site of last scan','numbers of attemp delivery','number of issue registrations'],drop:/^(agiang|aging|area)$/,
-       ages:[{k:'arr',lab:'Agiang',col:'site arrival time'}],out:['Agiang'],cour:null,att:'numbers of attemp delivery',fixAtt:1},
+       ages:[{k:'arr',lab:'Agiang',col:'site arrival time'}],out:['Agiang'],cour:null,att:'numbers of attemp delivery',fixAtt:1,pendOnly:1},
   inv:{name:'Inventory',need:['waybill no','last scan time','site of last scan'],drop:/^(agiang|aging|area)$/,
        ages:[{k:'ls',lab:'Agiang',col:'last scan time'}],out:['Agiang'],cour:'delivery courier'}
 };
@@ -3840,8 +3840,8 @@ async function dsLoadAll(pass){for(const k of Object.keys(DSK)){let srv=await ds
 function dsSel(kind,opt){
   const X=DS[kind];if(!X)return[];const I=dsIdx(X),f=F(),xc=kind==='sla'&&!(opt&&opt.noX)?dsXC():null;
   const hubN=f.hub!==''?nk(D.hubs[+f.hub]):null,custN=f.cust!==''?String(D.customers[+f.cust]).trim().toLowerCase():null,courN=hasCour(f)&&I.cour>=0?String(D.couriers[+f.cour]).trim().toLowerCase():null;
-  const xh=new Set([...XF.hubs].map(nk)),ac=new Map(),out=[];
-  for(let i=0;i<X.R.length;i++){const r=X.R[i],s=String(r[I.site]||''),k=nk(s);
+  const xh=new Set([...XF.hubs].map(nk)),ac=new Map(),out=[],pend=DSK[kind].pendOnly&&!(opt&&opt.all)&&I.att>=0;
+  for(let i=0;i<X.R.length;i++){const r=X.R[i],s=String(r[I.site]||''),k=nk(s);if(pend&&(+r[I.att]||0)>0)continue;
     if(hubN&&k!==hubN)continue;if(xh.size&&xh.has(k))continue;
     if(f.area||XF.areas.size){let a=ac.get(s);if(a==null){a=dsArea(s);ac.set(s,a)}if(f.area&&a!==f.area)continue;if(XF.areas.has(a))continue}
     const c=I.cust>=0?String(r[I.cust]).trim():'';if(custN&&c.toLowerCase()!==custN)continue;if(xc&&xc.has(c))continue;
@@ -3867,12 +3867,12 @@ function dsRender(kind){
   h+=`<div class="warnbox${old?' dsold':''}" dir="rtl">⚠️ آخر تحديث لبيانات ${K.name}: <b>${dAr2(X)}</b>. الأيام محسوبة لحد يوم ${(+X.asof.slice(8))+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][+X.asof.slice(5,7)-1]}.${old?` <b>الملف ده بقاله ${-ago} يوم</b>، حمّل ملف جديد عشان الأرقام تبقى مظبوطة.`:''}</div>`;
   const sel=dsSel(kind),I=dsIdx(X),A=dsAgeCol(kind),aj=X.H.map(dsN).indexOf(A.col),age=i=>dsDays(X.R[i][aj],X.asof);
   const xc=kind==='sla'?dsXC():null;
-  h+=`<p class="cap">${esc(X.file)}: ${fmt(X.R.length)} waybills${X.from==='online'?' (published online)':X.from==='browser'?' (this browser)':''}${X.fixed?` · ${fmt(X.fixed)} had attempts but no issue registration, so their attempts count as 0`:''}. Follows the Area, Hub${I.cour>=0?', Courier':''} and Customer filters (Period and Ship Mode do not apply). Showing <b>${fmt(sel.length)}</b>.</p>`;
+  h+=`<p class="cap">${esc(X.file)}: ${fmt(X.R.length)} waybills${X.from==='online'?' (published online)':X.from==='browser'?' (this browser)':''}${X.fixed?` · ${fmt(X.fixed)} had attempts but no issue registration, so their attempts count as 0`:''}. Follows the Area, Hub${I.cour>=0?', Courier':''} and Customer filters (Period and Ship Mode do not apply). Showing <b>${fmt(sel.length)}</b>${K.pendOnly?' pending waybills (0 in Numbers of Attemp Delivery); the table and the Excel use only these':''}.</p>`;
   if(xc){const L=[...xc];h+=`<div class="dsx"><button type="button" class="xbtn" id="dsXBtn">− Exclude merchants${L.length?' ('+L.length+')':''}</button>${L.map(c=>`<button type="button" class="xchip" data-xc="${esc(c)}" title="Put it back">− ${esc(c)} ×</button>`).join('')}<div id="dsXPop" class="xpop" hidden></div></div>`}
   /* cards */
   let sum=0,n5=0,att=0,attN=0,zero=0;for(const i of sel){const a=age(i);if(a!==''){sum+=a;if(a>=5)n5++}if(I.att>=0){const v=+X.R[i][I.att]||0;att+=v;attN++;if(!v)zero++}}
   const withA=sel.filter(i=>age(i)!=='').length;
-  h+=`<div class="acards"><div class="acard main"><h3>Waybills</h3><div class="big">${QL(()=>true,fmt(sel.length),'all')}</div></div><div class="acard"><h3>Average days (${esc(A.lab)})</h3><div class="big">${withA?(sum/withA).toFixed(1):'—'}</div></div><div class="acard"><h3>5 days or more</h3><div class="big">${QL(i=>{const a=age(i);return a!==''&&a>=5},fmt(n5),'5 days or more')}</div><div class="row"><span>Share</span><b>${sel.length?(n5/sel.length*100).toFixed(1)+'%':'—'}</b></div></div>${I.att>=0?`<div class="acard"><h3>Attempts</h3><div class="big">${attN?(att/attN).toFixed(1):'—'}</div><div class="row"><span>Never out (0 attempts)</span><b>${QL(i=>!(+X.R[i][I.att]>0),fmt(zero),'0 attempts')}</b></div></div>`:''}</div>`;
+  h+=`<div class="acards"><div class="acard main"><h3>${K.pendOnly?'Pending (0 attempts)':'Waybills'}</h3><div class="big">${QL(()=>true,fmt(sel.length),'all')}</div></div><div class="acard"><h3>Average days (${esc(A.lab)})</h3><div class="big">${withA?(sum/withA).toFixed(1):'—'}</div></div><div class="acard"><h3>5 days or more</h3><div class="big">${QL(i=>{const a=age(i);return a!==''&&a>=5},fmt(n5),'5 days or more')}</div><div class="row"><span>Share</span><b>${sel.length?(n5/sel.length*100).toFixed(1)+'%':'—'}</b></div></div>${K.pendOnly?(()=>{const all=dsSel(kind,{all:1}).length;return`<div class="acard"><h3>Out before (not pending)</h3><div class="big">${fmt(all-sel.length)}</div><div class="row"><span>In the file for these filters</span><b>${fmt(all)}</b></div></div>`})():I.att>=0?`<div class="acard"><h3>Attempts</h3><div class="big">${attN?(att/attN).toFixed(1):'—'}</div><div class="row"><span>Never out (0 attempts)</span><b>${QL(i=>!(+X.R[i][I.att]>0),fmt(zero),'0 attempts')}</b></div></div>`:''}</div>`;
   /* matrix: site x aging day */
   const days=[...new Set(sel.map(age))].sort((a,b)=>a===''?1:b===''?-1:a-b),bySite=new Map();
   for(const i of sel){const s=String(X.R[i][I.site]||'(blank)');let o=bySite.get(s);if(!o)bySite.set(s,o={n:0,d:new Map()});o.n++;const a=age(i);o.d.set(a,(o.d.get(a)||0)+1)}
