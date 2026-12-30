@@ -2756,6 +2756,8 @@ function reportText(lang){
   return lines.join('\n');
 }
 /* ---------- "Text only" messages: a complete summary written for WhatsApp, no file ---------- */
+/* wa.me redirects and breaks emoji (4-byte characters show as �) in WhatsApp Desktop/Web, so open api.whatsapp.com directly */
+function waLink(n,txt){let a=Array.from(txt);if(a.length>3800)txt=a.slice(0,3790).join('')+'…';return'https://api.whatsapp.com/send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(txt)}
 const TXT_MAX=3800;   /* keep the message short enough for a wa.me link */
 function fitText(lines,more){let t=lines.join('\n');if(t.length<=TXT_MAX)return t;const out=[];let n=0;for(const l of lines){if((out.join('\n')+'\n'+l).length>TXT_MAX-80)break;out.push(l);n++}return out.join('\n')+'\n'+more(lines.length-n)}
 function rowsText(lang,tbl,max){
@@ -2858,7 +2860,7 @@ function sendOpen(wrap){
     $('sendGoList').innerHTML=L.map((c,k)=>`<a class="upbtn golink" href="#" target="_blank" rel="noopener" data-g="${k}">${c.any?'Open WhatsApp (choose the chat there)':c.group?'Open group: '+esc(c.name||c.hub)+' (message copied)':'Open chat: '+esc(c.name||c.phone)}</a>`).join('');
     $('sendGoList').querySelectorAll('a[data-g]').forEach(a=>a.onclick=e=>{const c=L[+a.dataset.g],txt=$('sendMsg').value;
       if(c.group){a.href=/^https?:/i.test(c.phone)?c.phone:'https://'+c.phone;try{navigator.clipboard.writeText(txt)}catch(_){}}
-      else{const n=c.any?'':waNum(c.phone);if(!c.any&&n.length<10){e.preventDefault();say('That phone number looks too short: '+c.phone,1);return}a.href='https://wa.me/'+n+'?text='+encodeURIComponent(txt)}
+      else{const n=c.any?'':waNum(c.phone);if(!c.any&&n.length<10){e.preventDefault();say('That phone number looks too short: '+c.phone,1);return}a.href=waLink(n,txt)}
       if(SEND.mode==='file'&&!canSh&&!SEND.dl&&SEND.file){saveBlob(SEND.file,SEND.file.name);SEND.dl=true}
       a.classList.add('done');if(!a.textContent.startsWith('✓ '))a.textContent='✓ '+a.textContent;
       if(c.group)say('Message copied: paste it in the group, attach the file and send.');});
@@ -3770,7 +3772,7 @@ async function copyTxt(t,b){let ok2=false;try{await navigator.clipboard.writeTex
 function openChat(c,txt){
   if(c.group){const u=/^https?:/i.test(c.phone)?c.phone:'https://'+c.phone;try{navigator.clipboard.writeText(txt)}catch(e){}window.open(u,'_blank');say('Message copied: paste it in the group chat.');return}
   const n=waNum(c.phone);if(n.length<10){say('That phone number looks too short: '+c.phone,1);return}
-  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt.length>3800?txt.slice(0,3790)+'…':txt),'_blank')}
+  window.open(waLink(n,txt),'_blank')}
 let SENT=0,SKIP=0;
 function sendView(){
   const m=ui();if(QI>=QUEUE.length){m.innerHTML=`<div class="nbox"><div class="nhd"><h3>Done</h3><button type="button" class="gh2" id="nX">×</button></div><div style="padding:18px">${fmt(SENT)} sent · ${fmt(SKIP)} skipped.</div><div class="nft"><span></span><button type="button" class="go2" id="nBack">Back to the list</button></div></div>`;$('nX').onclick=close;$('nBack').onclick=()=>{SENT=SKIP=0;draw()};return}
