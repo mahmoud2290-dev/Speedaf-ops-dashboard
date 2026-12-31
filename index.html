@@ -3420,7 +3420,6 @@ function fxReportNow(){
   const CR=cmpReport();if(CR)xCmp(wb,CR);
   const IR=issReport();if(IR)xIss(wb,IR);
   const BR=bonusReport();if(BR)xBonus(wb,BR);
-  ['sla','pd','inv'].forEach(k=>{try{xDs(wb,k)}catch(e){console.warn('fx '+k,e)}});
   try{xZones(wb)}catch(e){console.warn('fx zones',e)}
   try{xWd(wb)}catch(e){console.warn('fx wd',e)}
   wb.sheets.forEach(ws=>{try{xHeat(ws,ws.name==='Issues')}catch(e){}});
@@ -3554,7 +3553,7 @@ async function fxBuild(R,meta){
     x+=`<row r="1">${cellS('A1','Area',3)+cellF('B1',`${FL}!$B$3`,4)+cellS('C1','← these follow the Filter tab until you pick here',9)+cellF(hk+'1',keyF('$B$1','$B$2','$B$3'))}</row>`;
     x+=`<row r="2">${cellS('A2','Hub',3)+cellF('B2',`${FL}!$B$4`,4)+cellF(hk+'2',`IFERROR(MATCH(${key},'_idx'!$A:$A,0),0)`)}</row>`;
     x+=`<row r="3">${cellS('A3','Courier',3)+cellF('B3',`${FL}!$B$5`,4)+cellF(hk+'3',`IF(${ri}=0,0,INDEX('_idx'!$${startCol}:$${startCol},${ri}))`)}</row>`;
-    x+=`<row r="4">${cellF('A4',`IF(${cn}=0,"No data for this choice: this table does not exist for it","Showing: "&IF(LEFT(${key},1)="C",$B$2&" · "&$B$3,IF(LEFT(${key},1)="H",$B$2,IF(LEFT(${key},1)="A",$B$1,"All hubs"))))`,8)+cellF(hk+'4',`IF(${ri}=0,0,INDEX('_idx'!$${cntCol}:$${cntCol},${ri}))`)}</row>`;
+    x+=`<row r="4">${cellF('A4',`IF(${cn}=0,"No data for this choice: this table does not exist for it","Showing: "&IF(LEFT(${key},1)="C",$B$2&" · "&$B$3,IF(LEFT(${key},1)="H",$B$2,IF(LEFT(${key},1)="A",$B$1,"${String(meta&&meta.scope||'All hubs').replace(/"/g,'""')}"))))`,8)+cellF(hk+'4',`IF(${ri}=0,0,INDEX('_idx'!$${cntCol}:$${cntCol},${ri}))`)}</row>`;
     for(let i=0;i<N;i++){const r=G0+i;let s='';
       for(let c=0;c<W;c++)s+=cellF(fxCol(c)+r,`IF(ROW()-${G0-1}>${cn},"",IF(INDEX(${D}!${fxCol(c)}:${fxCol(c)},${st}+ROW()-${G0})="","",INDEX(${D}!${fxCol(c)}:${fxCol(c)},${st}+ROW()-${G0})))`,c===0?6:1);
       for(let c=0;c<W;c++)s+=cellF(fxCol(HC+2+c)+r,`IF(ROW()-${G0-1}>${cn},0,INDEX(${D}!${fxCol(W+c)}:${fxCol(W+c)},${st}+ROW()-${G0}))`);
@@ -3592,10 +3591,14 @@ async function exportFiltered(){
     const sel=i=>{const s=$(i);return s&&s.selectedOptions[0]?s.selectedOptions[0].text:''};
     const fixed=[['Ship Mode',sel('fShip')||'All'],['Customer',sel('fCust')||'All'],['Period',($('perTxt')?$('perTxt').textContent.trim():'')||(D.days[+$('fFrom').value]+' to '+D.days[+$('fTo').value])],['Generated',new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})]];
     /* the keys */
-    const areas=[...new Set(D.hubArea)].filter(a=>a!=null&&a!=='').sort((x,y)=>String(x).localeCompare(String(y)));
-    const keys=[{key:'N',set:['','','']}];
+    /* scope: the Area / Hub chosen on the dashboard (empty = the whole company) */
+    const scH=keep.h!==''?+keep.h:null,scA=scH==null&&keep.a?keep.a:'';
+    const scLabel=scH!=null?'Hub: '+D.hubs[scH]:scA?'Area: '+scA:'All hubs';
+    fixed.unshift(['Scope',scLabel]);
+    const areas=scH!=null?[]:[...new Set(D.hubArea)].filter(a=>a!=null&&a!==''&&(!scA||a===scA)).sort((x,y)=>String(x).localeCompare(String(y)));
+    const keys=[{key:'N',set:[scA,scH!=null?String(scH):'','']}];
     areas.forEach(a=>keys.push({key:'A|'+a,set:[a,'','']}));
-    const hubIdx=D.hubs.map((h,i)=>i).sort((x,y)=>String(D.hubs[x]).localeCompare(String(D.hubs[y])));
+    const hubIdx=D.hubs.map((h,i)=>i).filter(i=>scH!=null?i===scH:!scA||D.hubArea[i]===scA).sort((x,y)=>String(D.hubs[x]).localeCompare(String(D.hubs[y])));
     const hubRows=[['All','All',''],...hubIdx.map(i=>['All',D.hubs[i],i])];
     areas.forEach(a=>{hubRows.push([a,'All','']);hubIdx.filter(i=>D.hubArea[i]===a).forEach(i=>hubRows.push([a,D.hubs[i],i]))});
     const courRows=[['All','All','']];
@@ -3640,10 +3643,10 @@ async function exportFiltered(){
     const order=['Hub Summary','Hubs','Customers','Couriers','Courier working days','Zones','SLA','Pending Delivery','Inventory','ASR% Bonus','vs Last month','Issues','Bonus'];
     const list=[...reports.values()].sort((a,b)=>(order.indexOf(a.name)+99)%99-(order.indexOf(b.name)+99)%99);
     list.forEach(rp=>{rp.blocks.forEach(b=>b.forEach(row=>{while(row.length<rp.W)row.push(null)}))});
-    const blob=await fxBuild({keys,reports:list,lists:{areas:['All',...areas],hubRows,courRows},notes:[...notes]},{fixed});
+    const blob=await fxBuild({keys,reports:list,lists:{areas:['All',...areas],hubRows,courRows},notes:[...notes]},{fixed,scope:scLabel});
     const day=new Date().toISOString().slice(0,10);
-    saveBlob(blob,'speedaf-report-with-filters_'+day+'.xlsx');
-    say('Excel with filters exported: '+areas.length+' areas, '+D.hubs.length+' hubs and '+(courRows.length-1-D.hubs.length)+' couriers inside it. Open the Filter tab to choose.');
+    saveBlob(blob,'speedaf-report-with-filters_'+(scLabel==='All hubs'?'':scLabel.replace(/^\w+: /,'').replace(/[^\w-]+/g,'_')+'_')+day+'.xlsx');
+    say('Excel with filters exported ('+scLabel+'): '+(scH!=null?'':areas.length+' areas, ')+hubIdx.length+' hubs and '+(courRows.length-1-hubIdx.length)+' couriers inside it. Open the Filter tab to choose.');
   }catch(e){console.error(e);say('Could not build the Excel with filters: '+(e&&e.message||e),1)}
   finally{
     fxCutDone();
