@@ -3378,15 +3378,15 @@ function xZones(wb){
   const pl=R.P?R.P.label:'last month';
   let DL=null;if(znDelAny()){const keep2=ZN.mode;ZN.mode='hub';try{DL=znDel(F(),F().from,F().to,{cour:false})}finally{ZN.mode=keep2}}
   const LV=DL&&DL.live,IMK=DL?new Map((znImpact(F())||[]).map(o=>[o.h+'|'+o.z,o.cost])):null;
-  const head=[s('Hub'),s('Area'),s('Receiver area'),s('Delivered'),...(DL?[s('Out for delivery'),s('Delivery rate'),s('vs hub (pp)'),s('Cost to the hub (pp)')]:[]),s('Share of hub'),s('Per day'),s('Per day '+pl),s('vs '+pl),s('D1'),s('D2+'),
+  const head=[s('Hub'),s('Area'),s('Receiver area'),s('Delivered'),...(DL?[s('Out for delivery'),s('Delivery rate'),s('vs hub (pp)'),s('Cost to the hub (pp)')]:[]),s('Share of hub'),s('Delivered per day'),...(DL?[s('OFD per day')]:[]),s('Per day '+pl),s('vs '+pl),s('D1'),s('D2+'),
     ...(LV?[s('Attempts per waybill'),s('First-attempt success'),s('Not signed'),s('Why not signed (latest issue)')]:[]),s('Main couriers')],rows=[];
   for(const t of [...R.hubT.values()].sort((a,b)=>b.n-a.n)){
     const list=[...R.cell.values()].filter(o=>o.h===t.h).sort((a,b)=>b.n-a.n);
-    const ht=DL?DL.hubT.get(t.h):null,hr=ht&&ht.out?t.n/ht.out:null;
-    for(const o of list){if(XF.zmin&&o.n<XF.zmin)continue;const k=R.key(o.h,o.z),pv=R.P?(R.prev.get(k)||0)/R.P.nd:null,sp=o.d1+o.d2+o.d3,cm=R.cour.get(k);
+    const ht=DL?DL.hubT.get(t.h):null,hr=ht&&ht.out?t.n/ht.out:null,pOk=R.P&&[...R.prevH.values()].some(v=>v>0);
+    for(const o of list){if(XF.zmin&&o.n<XF.zmin)continue;const k=R.key(o.h,o.z),pv=pOk?(R.prev.get(k)||0)/R.P.nd:null,sp=o.d1+o.d2+o.d3,cm=R.cour.get(k);
       const dc=DL?DL.cell.get(k):null,rt=dc&&dc.out?o.n/dc.out:null;
       rows.push([s(t.h<0?'All hubs':D.hubs[t.h]),s(t.h<0?'':D.hubArea[t.h]||''),s(znBlank(D.zones[o.z])),n(o.n),
-        ...(DL?[n(dc?dc.out:null),n(rt,'p'),n(rt!=null&&hr!=null?Math.round((rt-hr)*1000)/10:null,'g'),n(IMK.has(k)?-Math.round(IMK.get(k)*100)/100:null,'g')]:[]),n(t.n?o.n/t.n:null,'p'),n(o.n/R.nd,'n1'),n(pv,'n1'),n(pv?(o.n/R.nd-pv)/pv:null,'gp'),
+        ...(DL?[n(dc?dc.out:null),n(rt,'p'),n(rt!=null&&hr!=null?Math.round((rt-hr)*1000)/10:null,'g'),n(IMK.has(k)?-Math.round(IMK.get(k)*100)/100:null,'g')]:[]),n(t.n?o.n/t.n:null,'p'),n(o.n/R.nd,'n1'),...(DL?[n(dc?(DL.live?dc.att:dc.out)/R.nd:null,'n1')]:[]),n(pv,'n1'),n(pv?(o.n/R.nd-pv)/pv:null,'gp'),
         n(sp?o.d1/sp:null,'p'),n(sp?(o.d2+o.d3)/sp:null,'p'),
         ...(LV?[n(dc&&dc.out?Math.round(dc.att/dc.out*100)/100:null,'n1'),n(dc&&dc.out?dc.first/dc.out:null,'p'),n(dc?dc.ns:null),s(dc&&DL.iss?znTopReasons(dc.rs,dc.ns).replace(/&amp;/g,'&'):'')]:[]),
         s(cm?[...cm.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,v])=>(D.couriers[c]||'(blank)')+' ('+v+')').join(', '):'')])}}
@@ -4278,8 +4278,9 @@ function znRender(){
   if(ZN.view==='cour'){el.innerHTML=head+znCourHtml(f);return}
   const R=znData(f);
   if(R.wait){el.innerHTML=head+'<p class="cap">The Customer / Courier filter needs the waybill list, which is still loading. One moment …</p>';return}
-  const {nd,cell,hubT,zoneT,all,P,prev,prevH,cour,courOk}=R;
+  const {nd,cell,hubT,zoneT,all,prev,prevH,cour,courOk}=R;const P=R.P&&[...prevH.values()].some(v=>v>0)?R.P:null;
   const DL=znDelAny()?znDel(f,f.from,f.to,{cour:false,reasons:false}):null;
+  const zOD=(o,b)=>{const v=o?(DL.live?o.att:o.out)/nd:0;return`<td class="n">${v?(b?'<b>'+znF1(v)+'</b>':znF1(v)):'—'}</td>`};
   const zOR=(o,sig)=>{const out=o?o.out:0;return`<td class="n">${out?fmt(out):'—'}</td><td class="n">${znPc(znRate(sig,out))}</td>`};
   if(!all.n){el.innerHTML=head+empty();return}
   const named=[...zoneT.entries()].filter(([z])=>D.zones[z]!=='(blank)').sort((a,b)=>b[1].n-a[1].n),blank=[...zoneT.entries()].find(([z])=>D.zones[z]==='(blank)');
@@ -4291,19 +4292,19 @@ function znRender(){
     <div class="acard"><h3>Waybills with no area</h3><div class="big">${fmt(blank?blank[1].n:0)}</div><div class="row"><span>of delivered</span><b>${znPct(blank?blank[1].n:0,all.n)}</b></div></div>
     <div class="acard"><h3>Last month per day</h3><div class="big">${P?znF1(znAvg([...prevH.values()].reduce((a,b)=>a+b,0),P.nd)):'—'}</div><div class="row"><span>${P?esc(P.label):'no data for last month'}</span><b>${P?znChg(znAvg(all.n,nd),znAvg([...prevH.values()].reduce((a,b)=>a+b,0),P.nd)):''}</b></div></div></div>`;
   const pl=P?esc(P.label.split(' ')[0]):'last month';
-  const th=`<tr><th class="l">${ZN.mode==='all'?'Receiver area':'Hub / receiver area'}</th><th>Delivered</th>${DL?'<th>Out for delivery</th><th>Delivery rate</th>':''}<th>Share of hub</th><th>Per day</th><th>Per day ${pl}</th><th>vs ${pl}</th><th>D1</th><th>D2+</th><th class="l">Main couriers</th></tr>`;
+  const th=`<tr><th class="l">${ZN.mode==='all'?'Receiver area':'Hub / receiver area'}</th><th>Delivered</th>${DL?'<th>Out for delivery</th><th>Delivery rate</th>':''}<th>Share of hub</th><th>Delivered per day</th>${DL?'<th>OFD per day</th>':''}<th>Per day ${pl}</th><th>vs ${pl}</th><th>D1</th><th>D2+</th><th class="l">Main couriers</th></tr>`;
   const hubs=[...hubT.values()].sort((a,b)=>b.n-a.n);let body='',zCnt=0;
   const LIM=8;
   for(const t of hubs){
     const rows=[...cell.values()].filter(o=>o.h===t.h&&(!XF.zmin||o.n>=XF.zmin)).sort((a,b)=>b.n-a.n),hn=t.h<0?'All hubs':D.hubs[t.h],pd=P?znAvg(prevH.get(t.h)||0,P.nd):0,sp=znSp(t);zCnt+=rows.filter(o=>D.zones[o.z]!=='(blank)').length;
     if(XF.zmin&&!rows.length)continue;
     const t3=rows.filter(o=>D.zones[o.z]!=='(blank)').slice(0,3).reduce((s,o)=>s+o.n,0);
-    body+=`<tr class="sub"><td class="name"><b>${esc(hn)}</b> <small>${(n=>fmt(n)+(n===1?' area':' areas'))(rows.filter(o=>D.zones[o.z]!=='(blank)').length)} · top 3 = ${znPct(t3,t.n)}</small></td><td class="n"><b>${znLink(t.n,{h:t.h,z:null,title:hn})}</b></td>${DL?zOR(DL.hubT.get(t.h),t.n):''}<td class="n">100%</td><td class="n"><b>${znF1(znAvg(t.n,nd))}</b></td><td class="n">${P?znF1(pd):'—'}</td><td class="n">${P?znChg(znAvg(t.n,nd),pd):'—'}</td><td class="n">${sp[0]}</td><td class="n">${sp[1]}</td><td></td></tr>`;
+    body+=`<tr class="sub"><td class="name"><b>${esc(hn)}</b> <small>${(n=>fmt(n)+(n===1?' area':' areas'))(rows.filter(o=>D.zones[o.z]!=='(blank)').length)} · top 3 = ${znPct(t3,t.n)}</small></td><td class="n"><b>${znLink(t.n,{h:t.h,z:null,title:hn})}</b></td>${DL?zOR(DL.hubT.get(t.h),t.n):''}<td class="n">100%</td><td class="n"><b>${znF1(znAvg(t.n,nd))}</b></td>${DL?zOD(DL.hubT.get(t.h),1):''}<td class="n">${P?znF1(pd):'—'}</td><td class="n">${P?znChg(znAvg(t.n,nd),pd):'—'}</td><td class="n">${sp[0]}</td><td class="n">${sp[1]}</td><td></td></tr>`;
     const open=one||ZN.open.has(t.h),show=open?rows:rows.slice(0,LIM);
     for(const o of show){const k=R.key(o.h,o.z),pv=P?znAvg(prev.get(k)||0,P.nd):0,s2=znSp(o),sh=o.n/t.n*100,zn=znBlank(D.zones[o.z]);
       const cm=cour.get(k),ct=cm?[...cm.entries()].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c,v])=>esc(String(D.couriers[c]||'(blank)').replace(/^OS-/,''))+' '+fmt(v)).join(' · '):(courOk?'':'…');
-      body+=`<tr><td class="name" style="padding-left:22px">${esc(zn)}</td><td class="n">${znLink(o.n,{h:o.h,z:o.z,title:(o.h<0?'':D.hubs[o.h]+' — ')+zn})}</td>${DL?zOR(DL.cell.get(k),o.n):''}<td class="n" style="background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 22%,transparent) ${sh.toFixed(1)}%,transparent ${sh.toFixed(1)}%)">${sh.toFixed(1)}%</td><td class="n">${znF1(znAvg(o.n,nd))}</td><td class="n">${P?znF1(pv):'—'}</td><td class="n"${P&&pv?` data-ht="${Math.max(0,Math.min(1,.5+(znAvg(o.n,nd)-pv)/pv*1.25)).toFixed(3)}"`:''}>${P?znChg(znAvg(o.n,nd),pv):'—'}</td><td class="n">${s2[0]}</td><td class="n">${s2[1]}</td><td class="sm">${ct}</td></tr>`}
-    if(!one&&rows.length>LIM)body+=`<tr><td colspan="${DL?11:9}" class="name" style="padding-left:22px"><a href="#" data-zo="${t.h}">${open?'▴ Show the top '+LIM+' only':'▾ Show all '+fmt(rows.length)+' areas of '+esc(hn)}</a></td></tr>`;
+      body+=`<tr><td class="name" style="padding-left:22px">${esc(zn)}</td><td class="n">${znLink(o.n,{h:o.h,z:o.z,title:(o.h<0?'':D.hubs[o.h]+' — ')+zn})}</td>${DL?zOR(DL.cell.get(k),o.n):''}<td class="n" style="background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 22%,transparent) ${sh.toFixed(1)}%,transparent ${sh.toFixed(1)}%)">${sh.toFixed(1)}%</td><td class="n">${znF1(znAvg(o.n,nd))}</td>${DL?zOD(DL.cell.get(k)):''}<td class="n">${P?znF1(pv):'—'}</td><td class="n"${P&&pv?` data-ht="${Math.max(0,Math.min(1,.5+(znAvg(o.n,nd)-pv)/pv*1.25)).toFixed(3)}"`:''}>${P?znChg(znAvg(o.n,nd),pv):'—'}</td><td class="n">${s2[0]}</td><td class="n">${s2[1]}</td><td class="sm">${ct}</td></tr>`}
+    if(!one&&rows.length>LIM)body+=`<tr><td colspan="${DL?12:9}" class="name" style="padding-left:22px"><a href="#" data-zo="${t.h}">${open?'▴ Show the top '+LIM+' only':'▾ Show all '+fmt(rows.length)+' areas of '+esc(hn)}</a></td></tr>`;
   }
   XCNT.zn=zCnt;
   /* area × day for one hub (or all hubs together): signed, out for delivery or delivery rate */
@@ -4320,7 +4321,7 @@ function znRender(){
     const totH=o=>{const k=R.key(o.h,o.z);let s2=0,o2=0;days.forEach(d=>{s2+=gs.get(k).get(d)||0;o2+=go.get(k).get(d)||0});return`<td class="n"><b>${M==='sig'?fmt(s2):M==='out'?fmt(o2):znPc(znRate(s2,o2))}</b></td>`};
     mx=`<div class="ihead" style="margin-top:14px"><h3 class="ih" style="margin:0">Top ${top.length} areas per day</h3>${sw}</div><div class="wrap"><table class="it zmx"><thead><tr><th class="l">Receiver area</th>${days.map(d=>`<th>${+D.days[d].slice(8)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${top.map(o=>{const k=R.key(o.h,o.z);
       return`<tr><td class="name">${esc(znBlank(D.zones[o.z]))}</td>${days.map(d=>cellH(val(k,d))).join('')}${totH(o)}</tr>`}).join('')}</tbody></table></div>`}
-  const note=`<p class="cap">Signed waybills by the receiver's area (Collected sheet). <b>Per day</b> = delivered ÷ ${nd} day(s) in the selected period${P?'; <b>per day '+esc(P.label)+'</b> = that month\'s delivered ÷ its '+P.nd+' days':''}. D1 / D2+ = delivery speed (share of the signed waybills with a speed). Area names are merged by the <b>Zones</b> tab of the Google Sheet (English / Arabic spellings of the same area).${znUseW(f)?' Customer / Courier filter: counted from the waybill list (days of archived months are not included).':''}</p>`;
+  const note=`<p class="cap">Signed waybills by the receiver's area (Collected sheet). <b>Delivered per day</b> = delivered ÷ ${nd} day(s) in the selected period${DL?'; <b>OFD per day</b> = waybills out for delivery per day (a waybill out on 2 days counts on both days) ÷ '+nd+' day(s)':''}${P?'; <b>per day '+esc(P.label)+'</b> = that month\'s delivered ÷ its '+P.nd+' days':''}. D1 / D2+ = delivery speed (share of the signed waybills with a speed). Area names are merged by the <b>Zones</b> tab of the Google Sheet (English / Arabic spellings of the same area).${znUseW(f)?' Customer / Courier filter: counted from the waybill list (days of archived months are not included).':''}</p>`;
   el.innerHTML=head+note+cards+`<div class="wrap"><table class="it znt"><thead>${th}</thead><tbody>${body}</tbody></table></div>`+mx;
 }
 /* ---------- zones vs last month: same days of last month (and the full last month) against this month, per receiver area ---------- */
