@@ -4876,11 +4876,44 @@ window.aiRun=run;window.aiRoute=route;window.aiCtx=ctxPack;
 })();
 </script>
 
+<style>
+/* Customer tab, Areas view: same look as the Zones tab */
+#cz .ihead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+#cz .ihead .grow{flex:1}
+#cz .cap{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.5}
+#cz .acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+#cz .acard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#cz .acard.main{border:2px solid var(--acc)}
+#cz .acard h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+#cz .acard .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+#cz .acard .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+#cz .acard .row b{color:var(--ink);font-weight:600}
+#cz .ih{font-size:15px;margin:18px 0 6px}
+#cz table.it{min-width:0}
+#cz .it th{cursor:default;text-align:center}
+#cz .it th.l,#cz .it td.name{text-align:left}
+#cz .it td{text-align:center;font-variant-numeric:tabular-nums}
+#cz .it td.n{text-align:right}
+#cz .it td small{display:block;font-size:11px;color:var(--mut)}
+#cz .it td.sm{font-size:12.5px;color:var(--mut);white-space:normal;min-width:180px;max-width:380px}
+#cz .it td.name{white-space:normal;max-width:none;overflow:visible;text-overflow:clip;min-width:200px}
+#cz table.czt tr.sub td{background:var(--bar,rgba(0,0,0,.035));border-top:2px solid var(--line)}
+#cz .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#cz .seg button{border:0;background:transparent;padding:6px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+#cz .seg button.on{background:var(--acc);color:#fff}
+#cz a.iq{color:inherit}
+#cz .it td.sm{min-width:200px}
+#cz .wmin{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#cz table.czt tr.sub td{background:var(--bar,rgba(0,0,0,.035));border-top:2px solid var(--line)}
+</style>
 <script>
 /* ===== Customer tab, view "Areas": each merchant and the receiver areas his shipments went to (OFD, signed, delivery rate) =====
    OFD = distinct waybills out for delivery in the period (waybill list with the area id of the Delivery sheet);
    Signed = signed waybills of the merchant in that area (Collected sheet). Follows the Area / Hub / Ship Mode / Courier / Customer filters and the dates. */
-const CZ={open:new Set(),last:null};
+const CZ={open:new Set(),last:null,min:0,max:0,by:'out'};
+/* the ≥ / ≤ boxes: keep the areas whose OFD (or signed) is in the range; a merchant with no area left is hidden */
+const czOk=x=>{const v=x[CZ.by];return(!CZ.min||v>=CZ.min)&&(!CZ.max||v<=CZ.max)};
+const czOn=()=>!!(CZ.min||CZ.max);
 function czData(f){
   const Wd=D.W&&D.W.d,S2=D.W&&D.W.s;if(!Wd||!Wd.zone)return{none:!znDelAny||!znDelAny()?'nozone':'wait'};
   const zb=typeof znBlankId==='function'?znBlankId():-1,M=new Map(),seen=new Set();
@@ -4897,27 +4930,34 @@ function czData(f){
 function czRender(){
   const el=$('cz'),f=F();if(!D||!D.days||!D.days.length){el.innerHTML=empty();return}
   const R=czData(f);
-  const head=`<div class="ihead"><b style="font-size:16px">Merchants × receiver areas</b><span class="grow"></span><button type="button" class="upbtn alt" id="czXl">⬇ Excel</button></div>`;
+  const head=`<div class="ihead"><b style="font-size:16px">Merchants × receiver areas</b><span class="grow"></span>
+    <span class="wmin czr">Areas with <span class="seg" role="group" aria-label="Count"><button type="button" data-czb="out" class="${CZ.by==='out'?'on':''}">OFD</button><button type="button" data-czb="sig" class="${CZ.by==='sig'?'on':''}">Signed</button></span>
+    ≥ <input id="czMin" class="cmin" type="number" min="0" step="1" value="${CZ.min||''}" placeholder="any" style="width:76px" title="Keep only the areas with at least this many">
+    ≤ <input id="czMax" class="cmin" type="number" min="0" step="1" value="${CZ.max||''}" placeholder="any" style="width:76px" title="Keep only the areas with at most this many">
+    ${czOn()?'<button type="button" class="ghost" id="czClr" title="Clear the range">✕</button>':''}</span>
+    <button type="button" class="upbtn alt" id="czXl">⬇ Excel</button></div>`;
   if(R.none==='nozone'){el.innerHTML=head+'<p class="cap">Needs the <b>Receiver\'s Area/County</b> column in the Delivery sheet. Add it and refresh.</p>';return}
   if(R.none){el.innerHTML=head+'<p class="cap">The waybill list is still loading. One moment …</p>';return}
   const q=(S.q||'').toLowerCase(),one=f.cust!=='';
-  let L=R.list.filter(o=>(!XF.cmin||o.out>=XF.cmin)&&(!q||String(D.customers[o.c]).toLowerCase().includes(q))).sort((a,b)=>b.out-a.out||b.sig-a.sig);
+  let L=R.list.filter(o=>(!XF.cmin||o.out>=XF.cmin)&&(!q||String(D.customers[o.c]).toLowerCase().includes(q)));
+  if(czOn())L=L.map(o=>{const zs=new Map([...o.zones].filter(([z,x])=>czOk(x)));if(!zs.size)return null;let out=0,sig=0;zs.forEach(x=>{out+=x.out;sig+=x.sig});return Object.assign({},o,{zones:zs,allOut:o.out,allSig:o.sig,out,sig})}).filter(Boolean);
+  L.sort((a,b)=>b.out-a.out||b.sig-a.sig);
   if(typeof XCNT!=='undefined')XCNT.cust=L.length;
   CZ.last={L,f};
   const pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—',LIM=8,MAXC=150;
   const tot=L.reduce((t,o)=>{t.out+=o.out;t.sig+=o.sig;o.zones.forEach((x,z)=>t.z.add(z));return t},{out:0,sig:0,z:new Set()});
   let body='';
   for(const o of L.slice(0,MAXC)){const zs=[...o.zones.values()].sort((a,b)=>b.out-a.out||b.sig-a.sig),open=one||CZ.open.has(o.c),show=open?zs:zs.slice(0,LIM);
-    body+=`<tr class="sub"><td class="name"><b>${esc(String(D.customers[o.c]||'(blank)'))}</b> <small>${fmt(zs.length)} area${zs.length===1?'':'s'}</small></td><td class="n"><b>${fmt(o.out)}</b></td><td class="n"><b>${fmt(o.sig)}</b></td><td class="n">${pc(o.sig,o.out)}</td><td class="n">100%</td></tr>`;
-    for(const x of show)body+=`<tr><td class="name" style="padding-left:22px">${esc(znBlank(D.zones[x.z]))}</td><td class="n">${fmt(x.out)}</td><td class="n">${fmt(x.sig)}</td><td class="n">${pc(x.sig,x.out)}</td><td class="n">${pc(x.out,o.out)}</td></tr>`;
+    body+=`<tr class="sub"><td class="name"><b>${esc(String(D.customers[o.c]||'(blank)'))}</b> <small>${fmt(zs.length)} area${zs.length===1?'':'s'}</small></td><td class="n"><b>${fmt(o.out)}</b></td><td class="n"><b>${fmt(o.sig)}</b></td><td class="n">${pc(o.sig,o.out)}</td><td class="n">${o.allOut?pc(o.out,o.allOut):'100%'}</td></tr>`;
+    for(const x of show)body+=`<tr><td class="name" style="padding-left:22px">${esc(znBlank(D.zones[x.z]))}</td><td class="n">${fmt(x.out)}</td><td class="n">${fmt(x.sig)}</td><td class="n">${pc(x.sig,x.out)}</td><td class="n">${pc(x.out,o.allOut||o.out)}</td></tr>`;
     if(!one&&zs.length>LIM)body+=`<tr><td colspan="5" class="name" style="padding-left:22px"><a href="#" data-czo="${o.c}">${open?'▴ Show the top '+LIM+' only':'▾ Show all '+fmt(zs.length)+' areas of this merchant'}</a></td></tr>`}
-  el.innerHTML=head+`<p class="cap">For each merchant: the receiver areas his shipments went to, <b>OFD</b> (waybills out for delivery in the area, each once in the period), <b>Signed</b> (signed waybills in the area) and the <b>delivery rate</b> (Signed ÷ OFD). Pick a merchant in the <b>Customer</b> filter to see all his areas at once. Follows the Area, Hub, Ship Mode, Courier filters and the dates; the "≥" box filters merchants by OFD.${L.length>MAXC?' Showing the '+MAXC+' merchants with the most OFD; search or pick a merchant to see the others.':''}</p>
+  el.innerHTML=head+`<p class="cap">For each merchant: the receiver areas his shipments went to, <b>OFD</b> (waybills out for delivery in the area, each once in the period), <b>Signed</b> (signed waybills in the area) and the <b>delivery rate</b> (Signed ÷ OFD). Pick a merchant in the <b>Customer</b> filter to see all his areas at once.${czOn()?` <b>Range on:</b> only areas with ${CZ.by==='out'?'OFD':'signed'} ${CZ.min?'≥ '+CZ.min:''}${CZ.min&&CZ.max?' and ':''}${CZ.max?'≤ '+CZ.max:''}; the merchant line then adds up these areas, and the share is of all his OFD.`:''} Follows the Area, Hub, Ship Mode, Courier filters and the dates; the "≥" box filters merchants by OFD.${L.length>MAXC?' Showing the '+MAXC+' merchants with the most OFD; search or pick a merchant to see the others.':''}</p>
     <div class="acards"><div class="acard main"><h3>Merchants</h3><div class="big">${fmt(L.length)}</div></div><div class="acard"><h3>Receiver areas</h3><div class="big">${fmt(tot.z.size)}</div></div><div class="acard"><h3>OFD</h3><div class="big">${fmt(tot.out)}</div></div><div class="acard"><h3>Signed</h3><div class="big">${fmt(tot.sig)}</div><div class="row"><span>delivery rate</span><b>${pc(tot.sig,tot.out)}</b></div></div></div>
     <div class="wrap"><table class="it czt"><thead><tr><th class="l">Merchant / receiver area</th><th>OFD</th><th>Signed</th><th>Delivery rate</th><th>Share of merchant's OFD</th></tr></thead><tbody>${body||'<tr><td colspan="5">No shipments for this selection.</td></tr>'}</tbody></table></div>`;
   if(typeof addSendBars==='function')addSendBars();
 }
 function czRows(L){const rows=[['Merchant','Receiver area','OFD','Signed','Delivery rate',"Share of merchant's OFD"]];
-  for(const o of L){const nm=String(D.customers[o.c]||'(blank)');for(const x of [...o.zones.values()].sort((a,b)=>b.out-a.out||b.sig-a.sig))rows.push([nm,znBlank(D.zones[x.z]),x.out,x.sig,x.out?x.sig/x.out:null,o.out?x.out/o.out:null])}return rows}
+  for(const o of L){const nm=String(D.customers[o.c]||'(blank)'),all=o.allOut||o.out;for(const x of [...o.zones.values()].sort((a,b)=>b.out-a.out||b.sig-a.sig))rows.push([nm,znBlank(D.zones[x.z]),x.out,x.sig,x.out?x.sig/x.out:null,all?x.out/all:null])}return rows}
 async function czExport(){const C=CZ.last;if(!C)return;say('Preparing the Excel file …');
   const blob=await znXlsx([{name:'Merchants x areas',rows:czRows(C.L),widths:[34,28,10,10,13,16],fmt:{2:'int',3:'int',4:'pct',5:'pct'},freeze:[2,1]}]);
   saveBlob(blob,'Merchants by receiver area '+D.days[C.f.from]+' to '+D.days[C.f.to]+'.xlsx');say('Excel file ready.')}
@@ -4925,7 +4965,7 @@ async function czExport(){const C=CZ.last;if(!C)return;say('Preparing the Excel 
 function xCustZone(wb){
   const R=czData(F());if(!R||R.none)return;const s=v=>({v:v==null?'':String(v),k:'s'}),n=(v,k)=>v==null||!isFinite(v)?null:{v,k:k||'n'};
   const L=R.list.filter(o=>!XF.cmin||o.out>=XF.cmin).sort((a,b)=>b.out-a.out);const rows=[];
-  for(const o of L){const nm=String(D.customers[o.c]||'(blank)');for(const x of [...o.zones.values()].sort((a,b)=>b.out-a.out)){if(rows.length>=5000)break;rows.push([s(nm),s(znBlank(D.zones[x.z])),n(x.out),n(x.sig),n(x.out?x.sig/x.out:null,'p'),n(o.out?x.out/o.out:null,'p')])}}
+  for(const o of L){const nm=String(D.customers[o.c]||'(blank)');for(const x of [...o.zones.values()].filter(czOk).sort((a,b)=>b.out-a.out)){if(rows.length>=5000)break;rows.push([s(nm),s(znBlank(D.zones[x.z])),n(x.out),n(x.sig),n(x.out?x.sig/x.out:null,'p'),n(o.out?x.out/o.out:null,'p')])}}
   if(!rows.length)rows.push([s('No shipments for this selection')]);
   xList(wb,'Customer x area',[s('Merchant'),s('Receiver area'),s('OFD'),s('Signed'),s('Delivery rate'),s("Share of merchant's OFD")],rows)}
 function czToggle(){
@@ -4937,7 +4977,11 @@ function czToggle(){
 {const v=$('views');if(v&&!v.querySelector('[data-v="cz"]')){const b=document.createElement('button');b.dataset.v='cz';b.textContent='Areas';b.hidden=true;v.appendChild(b)}}
 $('cz').addEventListener('click',e=>{
   const o=e.target.closest('[data-czo]');if(o){e.preventDefault();const c=+o.dataset.czo;CZ.open.has(c)?CZ.open.delete(c):CZ.open.add(c);czRender();return}
-  if(e.target.closest('#czXl'))czExport()});
+  if(e.target.closest('#czXl'))czExport();
+  const bb=e.target.closest('[data-czb]');if(bb){CZ.by=bb.dataset.czb;czRender();return}
+  if(e.target.closest('#czClr')){CZ.min=0;CZ.max=0;czRender()}});
+{let tz=null;$('cz').addEventListener('input',e=>{const id=e.target.id;if(id!=='czMin'&&id!=='czMax')return;clearTimeout(tz);tz=setTimeout(()=>{const v=Math.max(0,Math.round(+e.target.value||0));if(id==='czMin')CZ.min=v;else CZ.max=v;
+  const pos=e.target.selectionStart;czRender();const b=$(id);if(b){b.focus();try{b.setSelectionRange(pos,pos)}catch(x){}}},350)})}
 </script>
 <style>
 
