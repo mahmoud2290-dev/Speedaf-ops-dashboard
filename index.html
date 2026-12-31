@@ -4,6 +4,14 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Speedaf Ops Dashboard</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#E8792F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Speedaf Ops">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <script>
 /* =====================  SETTINGS - edit here  =====================
    API_URL           : your Google Apps Script web-app link (the dashboard adds ?pass=PASSWORD when you sign in)
@@ -4950,6 +4958,37 @@ th.srt[data-sd="-1"]::after{content:' ▼'}
     ST.set(k,{col,dir,flip:!!(s&&s.col===col)});sortTable(t,col,dir);mark(t,col,dir);t.dataset.srtDone=k+'|'+col+'|'+dir+'|'+t.tBodies[0].rows.length},true);
   new MutationObserver(()=>{if(busy)return;clearTimeout(tm);tm=setTimeout(prep,60)}).observe(document.body,{childList:true,subtree:true});
   setTimeout(prep,500);
+})();
+</script>
+
+<style>
+#pwaBtn{white-space:nowrap}
+#pwaTip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;width:min(420px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px 16px;font-size:14px;line-height:1.6}
+#pwaTip b{color:var(--acc)}#pwaTip .x{float:right;background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;line-height:1}
+html.pwa header{padding-top:env(safe-area-inset-top)}
+</style>
+<script>
+/* ===== Install as an app (PWA) =====
+   Android / Chrome / Edge: the "Install app" button appears when the browser allows it and opens the install box.
+   iPhone / iPad (Safari): the button shows how to add it from the Share menu. Hidden once the dashboard runs as an app. */
+(function(){
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone)document.documentElement.classList.add('pwa');
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+  if(standalone)return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let ev=null;
+  function btn(){let b=document.getElementById('pwaBtn');if(b)return b;const lo=document.getElementById('logout');if(!lo)return null;
+    b=document.createElement('button');b.id='pwaBtn';b.type='button';b.className='ghost';b.textContent='📲 Install app';b.title='Add the dashboard to your phone or computer as an app';b.hidden=true;lo.parentNode.insertBefore(b,lo);
+    b.onclick=async()=>{if(ev){ev.prompt();try{await ev.userChoice}catch(e){}ev=null;b.hidden=true;return}tip()};return b}
+  function tip(){let t=document.getElementById('pwaTip');if(t){t.remove();return}t=document.createElement('div');t.id='pwaTip';
+    t.innerHTML=ios?'<button class="x" aria-label="Close">×</button><b>Install on iPhone / iPad</b><br>1. Open this page in <b>Safari</b>.<br>2. Tap the <b>Share</b> button (square with an arrow).<br>3. Choose <b>Add to Home Screen</b>, then <b>Add</b>.<div dir="rtl" style="margin-top:8px">افتح الصفحة من <b>Safari</b> ← زر <b>المشاركة</b> ← <b>إضافة إلى الشاشة الرئيسية</b> ← <b>إضافة</b>.</div>'
+      :'<button class="x" aria-label="Close">×</button><b>Install the app</b><br>Open the browser menu <b>⋮</b> and choose <b>Install app</b> (or <b>Add to Home screen</b>).<div dir="rtl" style="margin-top:8px">افتح قائمة المتصفح <b>⋮</b> واختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</div>';
+    t.querySelector('.x').onclick=()=>t.remove();document.body.appendChild(t)}
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;const b=btn();if(b)b.hidden=false});
+  window.addEventListener('appinstalled',()=>{const b=document.getElementById('pwaBtn');if(b)b.hidden=true;const t=document.getElementById('pwaTip');if(t)t.remove()});
+  /* iPhone has no install event: offer the steps */
+  if(ios)window.addEventListener('load',()=>{const b=btn();if(b)b.hidden=false});
 })();
 </script>
 </body>
