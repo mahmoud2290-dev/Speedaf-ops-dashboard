@@ -3909,7 +3909,12 @@ async function dsFromFile(kind,file){
       keep=[];x.forEach((c,i)=>{const n=dsN(c);if(n&&!K.drop.test(n))keep.push(i)});H=keep.map(i=>String(x[i]).trim());dateC=new Set(keep.map((i,j)=>/time|date/.test(dsN(x[i]))?j:-1).filter(j=>j>=0));return}
     if(String(x[keep[0]]==null?'':x[keep[0]]).trim()==='')return;
     R.push(keep.map((i,j)=>{let v=x[i];if(v==null)return'';if(dateC.has(j)&&typeof v==='number')return issTime(v);if(typeof v==='string'){v=v.trim();return flat(v)}return v}))};
-  if(/\.xlsx$/i.test(file.name)&&typeof DecompressionStream!=='undefined'){
+  if(/\.tsv\.gz$/i.test(file.name)&&typeof DecompressionStream!=='undefined'){
+    /* compressed tab-separated copy of the export (used for big files): numbers back to numbers, the rest as text */
+    const t=await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    const num=v=>v.startsWith('\\S')?v.slice(2):v!==''&&/^-?\d+(\.\d+)?$/.test(v)&&!/^-?0\d/.test(v)&&v.length<16?+v:v.indexOf('\\')<0?v:v.replace(/\\(.)/g,(m,c)=>c==='n'?'\n':c==='t'?'\t':c==='r'?'\r':c);
+    for(const line of t.split('\n')){if(line==='')continue;row(line.split('\t').map(num))}}
+  else if(/\.xlsx$/i.test(file.name)&&typeof DecompressionStream!=='undefined'){
     try{await xlsxStreamRows(await file.arrayBuffer(),row,pc=>say('Reading the '+K.name+' file … '+pc+'%'))}
     catch(e){if(/export|columns/.test(e.message||''))throw e;console.warn('[DS] stream failed, using SheetJS',e);H=null;R.length=0;seen=0;await viaXL()}}
   else await viaXL();
@@ -3953,7 +3958,7 @@ function dsRender(kind){
   const QL=(fn,txt,title)=>{DSQ.push({fn,title});return`<a href="#" class="iq" data-dq="${DSQ.length-1}" title="Show the waybills">${txt}</a>`};
   const adm=ROLE==='admin';
   let h=`<div class="ihead"><div class="seg">${K.ages.length>1?K.ages.map(a=>`<button data-age="${a.k}" class="${dsAgeCol(kind).k===a.k?'on':''}">${a.lab}</button>`).join(''):''}</div><span class="grow"></span>
-   <input type="file" id="dsFile" accept=".xlsx,.xls,.csv" hidden>${adm?`<button type="button" class="upbtn alt" id="dsLoadBtn">Load ${K.name} file…</button>`:''}
+   <input type="file" id="dsFile" accept=".xlsx,.xls,.csv,.gz" hidden>${adm?`<button type="button" class="upbtn alt" id="dsLoadBtn">Load ${K.name} file…</button>`:''}
    ${X?`<button type="button" class="upbtn alt" id="dsXl">Download Excel (pivot)</button>`:''}${adm&&X?`<button type="button" class="upbtn alt" id="dsPub">Publish online for all users</button>`:''}</div>`;
   if(!X){box.innerHTML=h+`<div class="empty">No ${K.name} file yet.${adm?' Press “Load '+K.name+' file…” and pick the export.':' The admin has not published it yet.'}</div>`;dsWire(kind);return}
   const old=X.asof<dsToday(),ago=old?dsDays(X.asof+' ',dsToday()):0;
