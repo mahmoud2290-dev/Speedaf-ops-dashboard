@@ -3417,9 +3417,9 @@ function xWd(wb){
   if(typeof wdData!=='function')return;const R=wdData(F());if(!R)return;
   const s=v=>({v:v==null?'':String(v),k:'s'}),n=(v,k)=>v==null||!isFinite(v)?null:{v,k:k||'n'};
   const L=R.list.slice().sort((a,b)=>b.wd-a.wd||b.col-a.col);
-  const head=[s('Courier'),s('Hub'),s('Working days'),s('Days < '+WD.min),s('Signed'),s('Signed on working days'),s('Per working day'),s('Out for delivery'),s('Delivery rate'),s('Zones'),s('Main zones')],rows=[];
+  const head=[s('Courier'),s('Hub'),s('Working days'),s('Days < '+WD.min),s('Signed'),s('Signed on working days'),s('Per working day'),s('OFD on working days'),s('OFD per working day'),s('Out for delivery'),s('Delivery rate'),s('Zones'),s('Main zones')],rows=[];
   for(const x of L){const zs=[...x.zones.entries()].filter(z=>D.zones&&D.zones[z[0]]!=='(blank)').sort((a,b)=>b[1].n-a[1].n),zt=x.zt||1;
-    rows.push([s(D.couriers[x.c]),s(D.hubs[x.h]),n(x.wd),n(x.sd),n(x.col),n(x.colWd),n(x.wd?x.colWd/x.wd:null,'n1'),n(x.out),n(x.out?x.col/x.out:null,'p'),
+    rows.push([s(D.couriers[x.c]),s(D.hubs[x.h]),n(x.wd),n(x.sd),n(x.col),n(x.colWd),n(x.wd?x.colWd/x.wd:null,'n1'),n(x.outWd),n(x.wd?x.outWd/x.wd:null,'n1'),n(x.out),n(x.out?x.col/x.out:null,'p'),
       R.zOk?n(zs.length):null,s(R.zOk?zs.slice(0,3).map(([z,o])=>wdZname(z)+' '+Math.round(o.n/zt*100)+'%').join(' · '):'')])}
   if(!rows.length)rows.push([s('No couriers for this selection')]);
   xList(wb,'Courier working days',head,rows);
@@ -4571,9 +4571,13 @@ const WD={min:5,zmin:0,sort:'wd',dir:-1,open:new Map()};
 function wdData(f){
   const g=Object.assign({},f,{cx:null}),rows=cubeFor(g,'cour');
   const byDay=agg(rows,g,r=>r[3]+'|'+r[1]+'|'+r[0]),byCH=agg(rows,g,r=>r[3]+'|'+r[1]),M=new Map();
-  for(const[k,o]of byCH){const[c,h]=k.split('|').map(Number);M.set(k,{k,c,h,out:o.del,col:o.col,wd:0,sd:0,colWd:0,days:[],zones:new Map()})}
+  /* daily load: every waybill counts on each day it went out (the raw courier cube), not once per period */
+  const dayOut=new Map();
+  if(f.cust===''){for(const r of D.B){if(r[0]<g.from||r[0]>g.to)continue;if(g.hub!==''&&r[1]!=g.hub)continue;if(g.area&&D.hubArea[r[1]]!==g.area)continue;if(g.xh&&g.xh[r[1]])continue;if(g.ship!==''&&r[2]!=g.ship)continue;if(hasCour(g)&&r[3]!=g.cour)continue;
+    const k=r[3]+'|'+r[1]+'|'+r[0];let o=dayOut.get(k);if(!o){o={del:0};dayOut.set(k,o)}o.del+=r[4]}}
+  for(const[k,o]of byCH){const[c,h]=k.split('|').map(Number);M.set(k,{k,c,h,out:o.del,col:o.col,wd:0,sd:0,colWd:0,outWd:0,days:[],zones:new Map()})}
   for(const[k,o]of byDay){const p=k.split('|'),key=p[0]+'|'+p[1],x=M.get(key);if(!x||!o.col)continue;
-    x.days.push([+p[2],o.col]);if(o.col>=WD.min){x.wd++;x.colWd+=o.col}else x.sd++}
+    x.days.push([+p[2],o.col]);if(o.col>=WD.min){x.wd++;x.colWd+=o.col;const od=dayOut.get(k);x.outWd+=od?od.del:o.del}else x.sd++}
   let zOk=false;const S2=D.W&&D.W.s;
   if(S2&&S2.zone&&D.zones){zOk=true;
     for(let i=0;i<S2.w.length;i++){const d=S2.day[i];if(d<f.from||d>f.to)continue;const h=S2.hub[i];if(typeof znHubOk==='function'&&!znHubOk(f,h))continue;
@@ -4588,7 +4592,7 @@ function wdRender(){
   if(!D||!D.days||!D.days.length){el.innerHTML=empty();return}
   const R=wdData(f),q=(S.q||'').toLowerCase();
   let L=R.list.filter(x=>(!XF.kmin||x.out>=XF.kmin)&&(!q||String(D.couriers[x.c]).toLowerCase().includes(q)));
-  const val={c:x=>String(D.couriers[x.c]),h:x=>D.hubs[x.h],wd:x=>x.wd,sd:x=>x.sd,col:x=>x.col,pd:x=>x.wd?x.colWd/x.wd:0,out:x=>x.out,rate:x=>x.out?x.col/x.out:0,zn:x=>x.zones.size};
+  const val={c:x=>String(D.couriers[x.c]),h:x=>D.hubs[x.h],wd:x=>x.wd,sd:x=>x.sd,col:x=>x.col,pd:x=>x.wd?x.colWd/x.wd:0,ofd:x=>x.wd?x.outWd/x.wd:0,out:x=>x.out,rate:x=>x.out?x.col/x.out:0,zn:x=>x.zones.size};
   const fn=val[WD.sort]||val.wd;L.sort((a,b)=>{const p=fn(a),r=fn(b);return(typeof p==='string'?p.localeCompare(r):p-r)*WD.dir||a.c-b.c});
   if(typeof XCNT!=='undefined')XCNT.cour=L.length;
   const th=(k,t)=>`<th data-ws="${k}" class="${WD.sort===k?'on':''}">${t}${WD.sort===k?(WD.dir<0?' ▼':' ▲'):''}</th>`;
@@ -4597,20 +4601,20 @@ function wdRender(){
   for(const x of L){const key=x.k,pd=x.wd?x.colWd/x.wd:0,rate=x.out?x.col/x.out*100:null,zs=[...x.zones.entries()].sort((a,b)=>b[1].n-a[1].n),zt=x.zt||1;
     const main=zs.filter(z=>D.zones[z[0]]!=='(blank)').slice(0,3).map(([z,o])=>esc(wdZname(z))+' '+Math.round(o.n/zt*100)+'%').join(' · ');
     body+=`<tr><td class="name">${esc(String(D.couriers[x.c]||'(blank)'))}</td><td>${esc(D.hubs[x.h])}</td><td class="n"><a href="#" data-wo="d|${key}"><b>${x.wd}</b></a></td><td class="n${x.sd>=5?' wwarn':''}">${x.sd}</td>
-      <td class="n"><a href="#" class="iq" data-wq="${key}">${fmt(x.col)}</a></td><td class="n"><b>${pd?(Math.round(pd*10)/10).toFixed(1):'—'}</b></td><td class="n">${fmt(x.out)}</td><td class="n">${rate==null?'—':rate.toFixed(1)+'%'}</td>
+      <td class="n"><a href="#" class="iq" data-wq="${key}">${fmt(x.col)}</a></td><td class="n"><b>${pd?(Math.round(pd*10)/10).toFixed(1):'—'}</b></td><td class="n">${x.wd?(Math.round(x.outWd/x.wd*10)/10).toFixed(1):'—'}</td><td class="n">${fmt(x.out)}</td><td class="n">${rate==null?'—':rate.toFixed(1)+'%'}</td>
       <td class="n">${R.zOk?`<a href="#" data-wo="z|${key}">${zs.filter(z=>D.zones[z[0]]!=='(blank)').length}</a>`:'—'}</td><td class="zn">${R.zOk?main:''}</td></tr>`;
     const op=WD.open.get(key);
-    if(op==='z')body+=`<tr class="wdet"><td colspan="10">${esc(String(D.couriers[x.c]))} — ${zs.length} areas: ${zs.map(([z,o])=>`<span>${esc(wdZname(z))} <b>${fmt(o.n)}</b> (${Math.round(o.n/zt*100)}%, ${o.days.size} day${o.days.size===1?'':'s'})</span>`).join(' · ')}</td></tr>`;
-    if(op==='d')body+=`<tr class="wdet"><td colspan="10">${esc(String(D.couriers[x.c]))} — signed per day (working day = ${WD.min}+): ${x.days.sort((a,b)=>a[0]-b[0]).map(([d,n])=>`<span class="${n>=WD.min?'':'wshort'}">${D.days[d].slice(5)} <b>${n}</b></span>`).join(' · ')}</td></tr>`}
-  const tot=L.reduce((t,x)=>{t.wd+=x.wd;t.col+=x.col;t.cw+=x.colWd;t.out+=x.out;return t},{wd:0,col:0,cw:0,out:0});
+    if(op==='z')body+=`<tr class="wdet"><td colspan="11">${esc(String(D.couriers[x.c]))} — ${zs.length} areas: ${zs.map(([z,o])=>`<span>${esc(wdZname(z))} <b>${fmt(o.n)}</b> (${Math.round(o.n/zt*100)}%, ${o.days.size} day${o.days.size===1?'':'s'})</span>`).join(' · ')}</td></tr>`;
+    if(op==='d')body+=`<tr class="wdet"><td colspan="11">${esc(String(D.couriers[x.c]))} — signed per day (working day = ${WD.min}+): ${x.days.sort((a,b)=>a[0]-b[0]).map(([d,n])=>`<span class="${n>=WD.min?'':'wshort'}">${D.days[d].slice(5)} <b>${n}</b></span>`).join(' · ')}</td></tr>`}
+  const tot=L.reduce((t,x)=>{t.wd+=x.wd;t.col+=x.col;t.cw+=x.colWd;t.out+=x.out;t.ow+=x.outWd;return t},{wd:0,col:0,cw:0,out:0,ow:0});
   el.innerHTML=`<div class="ihead"><b style="font-size:16px">Working days &amp; zones</b><span class="grow"></span>
     <label class="wmin">Zones with ≥ <input id="wdZmin" class="cmin" type="number" min="0" step="1" value="${WD.zmin||''}" placeholder="any" style="width:72px" title="Keep only the zones where the courier signed at least this many waybills"> waybills</label>
     <label class="wmin">Working day = signed ≥ <input id="wdMin" class="cmin" type="number" min="1" step="1" value="${WD.min}" style="width:64px"></label>
     <button type="button" class="upbtn alt" id="wdXl">⬇ Excel</button></div>
-    <p class="cap">A <b>working day</b> is a day the courier signed ${WD.min} or more waybills; days with 1–${WD.min-1} are <b>short days</b> and are not counted. <b>Per working day</b> = signed on working days ÷ working days. Period: ${nd} day(s). ${R.zOk?'Zones = receiver\'s area of the signed waybills (live days only).':'Zones appear once the Collected sheet has the Receiver\'s Area/County column and the waybill list has loaded.'} Click a number of working days or zones for the details.${WD.zmin?` <b>Zones filter:</b> only zones where the courier signed ${WD.zmin} or more (shares stay of all his signed waybills).`:''}</p>
+    <p class="cap">A <b>working day</b> is a day the courier signed ${WD.min} or more waybills; days with 1–${WD.min-1} are <b>short days</b> and are not counted. <b>Per working day</b> = signed on working days ÷ working days; <b>OFD per working day</b> = waybills out for delivery on his working days ÷ working days (the courier's average daily load). Period: ${nd} day(s). ${R.zOk?'Zones = receiver\'s area of the signed waybills (live days only).':'Zones appear once the Collected sheet has the Receiver\'s Area/County column and the waybill list has loaded.'} Click a number of working days or zones for the details.${WD.zmin?` <b>Zones filter:</b> only zones where the courier signed ${WD.zmin} or more (shares stay of all his signed waybills).`:''}</p>
     <div class="acards"><div class="acard main"><h3>Couriers</h3><div class="big">${fmt(L.length)}</div></div><div class="acard"><h3>Working days (all)</h3><div class="big">${fmt(tot.wd)}</div></div>
-    <div class="acard"><h3>Signed per working day</h3><div class="big">${tot.wd?(Math.round(tot.cw/tot.wd*10)/10).toFixed(1):'—'}</div></div><div class="acard"><h3>Delivery rate</h3><div class="big">${tot.out?(tot.col/tot.out*100).toFixed(1)+'%':'—'}</div></div></div>
-    <div class="wrap"><table class="it wdt"><thead><tr>${th('c','Courier')}${th('h','Hub')}${th('wd','Working days')}${th('sd','Days &lt; '+WD.min)}${th('col','Signed')}${th('pd','Per working day')}${th('out','Out')}${th('rate','Delivery rate')}${th('zn','Zones')}<th class="l">Main zones</th></tr></thead><tbody>${body||'<tr><td colspan="10">No couriers for this selection.</td></tr>'}</tbody></table></div>`;
+    <div class="acard"><h3>Signed per working day</h3><div class="big">${tot.wd?(Math.round(tot.cw/tot.wd*10)/10).toFixed(1):'—'}</div></div><div class="acard"><h3>OFD per working day</h3><div class="big">${tot.wd?(Math.round(tot.ow/tot.wd*10)/10).toFixed(1):'—'}</div></div><div class="acard"><h3>Delivery rate</h3><div class="big">${tot.out?(tot.col/tot.out*100).toFixed(1)+'%':'—'}</div></div></div>
+    <div class="wrap"><table class="it wdt"><thead><tr>${th('c','Courier')}${th('h','Hub')}${th('wd','Working days')}${th('sd','Days &lt; '+WD.min)}${th('col','Signed')}${th('pd','Per working day')}${th('ofd','OFD per working day')}${th('out','Out')}${th('rate','Delivery rate')}${th('zn','Zones')}<th class="l">Main zones</th></tr></thead><tbody>${body||'<tr><td colspan="11">No couriers for this selection.</td></tr>'}</tbody></table></div>`;
   WD.last={L,R};
 }
 function wdDrill(key){
@@ -4623,12 +4627,12 @@ function wdDrill(key){
   $('drQ').value='';$('dr').hidden=false;document.documentElement.classList.add('drOpen');drShow();$('drX').focus()}
 async function wdExport(){
   const W2=WD.last;if(!W2)return;say('Preparing the Excel file …');
-  const r1=[['Courier','Hub','Area','Working days','Days < '+WD.min,'Signed','Signed on working days','Per working day','Out','Delivery rate','Zones','Main zones']];
+  const r1=[['Courier','Hub','Area','Working days','Days < '+WD.min,'Signed','Signed on working days','Per working day','OFD on working days','OFD per working day','Out','Delivery rate','Zones','Main zones']];
   const r2=[['Courier','Hub','Receiver area','Signed','Share','Days']];
   for(const x of W2.L){const zs=[...x.zones.entries()].sort((a,b)=>b[1].n-a[1].n),zt=x.zt||1;
-    r1.push([D.couriers[x.c],D.hubs[x.h],D.hubArea[x.h]||'',x.wd,x.sd,x.col,x.colWd,x.wd?x.colWd/x.wd:null,x.out,x.out?x.col/x.out:null,zs.filter(z=>D.zones[z[0]]!=='(blank)').length,zs.filter(z=>D.zones[z[0]]!=='(blank)').slice(0,3).map(([z,o])=>wdZname(z)+' '+Math.round(o.n/zt*100)+'%').join(' · ')]);
+    r1.push([D.couriers[x.c],D.hubs[x.h],D.hubArea[x.h]||'',x.wd,x.sd,x.col,x.colWd,x.wd?x.colWd/x.wd:null,x.outWd,x.wd?x.outWd/x.wd:null,x.out,x.out?x.col/x.out:null,zs.filter(z=>D.zones[z[0]]!=='(blank)').length,zs.filter(z=>D.zones[z[0]]!=='(blank)').slice(0,3).map(([z,o])=>wdZname(z)+' '+Math.round(o.n/zt*100)+'%').join(' · ')]);
     for(const[z,o]of zs)r2.push([D.couriers[x.c],D.hubs[x.h],wdZname(z),o.n,zt?o.n/zt:null,o.days.size])}
-  const f=F(),sh=[{name:'Couriers',rows:r1,widths:[34,16,10,13,10,10,14,14,10,12,8,60],fmt:{3:'int',5:'int',6:'int',7:'dec',8:'int',9:'pct'},freeze:[1,1]}];
+  const f=F(),sh=[{name:'Couriers',rows:r1,widths:[34,16,10,13,10,10,14,14,14,14,10,12,8,60],fmt:{3:'int',5:'int',6:'int',7:'dec',8:'int',9:'dec',10:'int',11:'pct'},freeze:[1,1]}];
   if(W2.R.zOk)sh.push({name:'Courier zones',rows:r2,widths:[34,16,28,10,10,8],fmt:{3:'int',4:'pct'},freeze:[0,1]});
   saveBlob(await znXlsx(sh),'Courier working days '+D.days[f.from]+' to '+D.days[f.to]+'.xlsx');say('Excel file ready.')}
 function wdToggle(){
@@ -4861,5 +4865,64 @@ window.aiRun=run;window.aiRoute=route;window.aiCtx=ctxPack;
 })();
 </script>
 
+<style>
+th.srt{cursor:pointer;user-select:none}
+th.srt:hover{text-decoration:underline dotted}
+th.srt[data-sd]::after{content:' ▲';font-size:.8em;opacity:.85}
+th.srt[data-sd="-1"]::after{content:' ▼'}
+</style>
+<script>
+/* ===== Click any column title to sort (every table except the main one, which has its own sorting) =====
+   Grouped tables (a hub row followed by its areas / couriers) keep the groups: the groups are ordered by the hub row
+   and the rows inside each group are ordered too. Total rows and "Show all" rows stay where they belong.
+   The chosen order is remembered and put back when the table is drawn again (filters, refresh). */
+(function(){
+  const ST=new Map();let busy=false,tm=null;
+  const isMain=t=>!!t.querySelector('#thead, th[data-s], th[data-ws]');   /* tables that already sort by themselves */
+  const txt=el=>(el?el.textContent:'').replace(/[▲▼]/g,'').replace(/\s+/g,' ').trim();
+  const isTot=tr=>/^(grand )?total\b/i.test(txt(tr.cells[0]));
+  const isExtra=tr=>tr.cells.length===1&&tr.cells[0].colSpan>1;
+  function num(s){if(s==null)return null;let t=String(s).replace(/[\u2212\u2013]/g,'-').replace(/[,%\s]/g,'').replace(/pp$/i,'');const m=/^[+-]?\d+(\.\d+)?/.exec(t);if(!m)return null;return parseFloat(m[0])}
+  /* bottom-row column index of every header cell */
+  function grid(t){const rows=t.tHead?[...t.tHead.rows]:[];const g=[],pos=new Map();
+    rows.forEach((r,ri)=>{g[ri]=g[ri]||[];let c=0;[...r.cells].forEach(th=>{while(g[ri][c])c++;const rs=th.rowSpan||1,cs=th.colSpan||1;for(let y=0;y<rs;y++)for(let x=0;x<cs;x++){g[ri+y]=g[ri+y]||[];g[ri+y][c+x]=th}
+      if(ri+rs===rows.length&&cs===1)pos.set(th,c);c+=cs})});return pos}
+  function cellAt(tr,col){let c=0;for(const td of tr.cells){const cs=td.colSpan||1;if(col>=c&&col<c+cs)return cs===1?td:null;c+=cs}return null}
+  function keyOf(t){const box=t.closest('[id]');const all=box?[...box.querySelectorAll('table')]:[t];return(box?box.id:'')+'|'+all.indexOf(t)+'|'+txt(t.tHead&&t.tHead.rows[t.tHead.rows.length-1])}
+  function sortTable(t,col,dir){
+    const tb=t.tBodies[0];if(!tb)return;const rows=[...tb.rows];if(rows.length<2)return;
+    const val=tr=>{const td=cellAt(tr,col);return td?txt(td):''};
+    let numeric=0,text=0;rows.forEach(tr=>{if(isExtra(tr)||isTot(tr))return;const v=val(tr);if(v===''||v==='—')return;num(v)!=null?numeric++:text++});
+    const isNum=numeric>=text;
+    const cmp=(a,b)=>{const x=val(a),y=val(b);if(isNum){const p=num(x),q=num(y);if(p==null&&q==null)return 0;if(p==null)return 1;if(q==null)return -1;return(p-q)*dir}
+      if(!x&&!y)return 0;if(!x)return 1;if(!y)return -1;return x.localeCompare(y,undefined,{numeric:true,sensitivity:'base'})*dir};
+    const grouped=rows.some(tr=>tr.classList.contains('sub')&&!isTot(tr));
+    const out=[];
+    if(!grouped){const body=rows.filter(tr=>!isTot(tr)&&!isExtra(tr)),tail=rows.filter(tr=>isTot(tr)||isExtra(tr));body.sort(cmp);out.push(...body,...tail)}
+    else{const head=[],groups=[],tail=[];let cur=null;
+      rows.forEach(tr=>{if(tr.classList.contains('sub')){if(isTot(tr)){tail.push(tr);cur=null;return}cur={h:tr,k:[],x:[]};groups.push(cur);return}
+        if(!cur){(isTot(tr)?tail:head).push(tr);return}(isExtra(tr)||isTot(tr)?cur.x:cur.k).push(tr)});
+      groups.sort((a,b)=>cmp(a.h,b.h));groups.forEach(g=>{g.k.sort(cmp);out.push(g.h,...g.k,...g.x)});out.unshift(...head);out.push(...tail)}
+    busy=true;const fr=document.createDocumentFragment();out.forEach(tr=>fr.appendChild(tr));tb.appendChild(fr);busy=false}
+  function mark(t,col,dir){t.tHead&&t.tHead.querySelectorAll('th.srt').forEach(th=>th.removeAttribute('data-sd'));if(col==null)return;const pos=grid(t);for(const[th,c]of pos)if(c===col){th.setAttribute('data-sd',String(dir));break}}
+  function prep(){
+    document.querySelectorAll('table').forEach(t=>{if(isMain(t)||!t.tHead||!t.tBodies[0])return;
+      if(t.closest('#loginForm,.tour,#tourAsk'))return;
+      const pos=grid(t);if(!pos.size)return;
+      pos.forEach((c,th)=>{if(!th.classList.contains('srt')){th.classList.add('srt');th.title=th.title||'Click to sort'}});
+      const k=keyOf(t),s=ST.get(k);
+      if(s&&t.dataset.srtDone!==k+'|'+s.col+'|'+s.dir+'|'+t.tBodies[0].rows.length){sortTable(t,s.col,s.dir);mark(t,s.col,s.dir);t.dataset.srtDone=k+'|'+s.col+'|'+s.dir+'|'+t.tBodies[0].rows.length}})}
+  document.addEventListener('click',e=>{const th=e.target.closest('th.srt');if(!th)return;const t=th.closest('table');if(!t||isMain(t))return;
+    if(e.target.closest('a,button,input,select'))return;
+    const pos=grid(t);const col=pos.get(th);if(col==null)return;
+    const k=keyOf(t),s=ST.get(k);
+    /* first click: numbers biggest first, text A→Z; next click flips; a third click goes back to the original order */
+    let dir;if(s&&s.col===col){if(s.flip){ST.delete(k);t.dataset.srtDone='';mark(t,null);if(typeof render==='function')render();return}dir=-s.dir}
+    else{const tb=t.tBodies[0];let n=0,x=0;[...tb.rows].slice(0,30).forEach(tr=>{const td=cellAt(tr,col);const v=td?txt(td):'';if(!v||v==='—')return;num(v)!=null?n++:x++});dir=n>=x?-1:1}
+    ST.set(k,{col,dir,flip:!!(s&&s.col===col)});sortTable(t,col,dir);mark(t,col,dir);t.dataset.srtDone=k+'|'+col+'|'+dir+'|'+t.tBodies[0].rows.length},true);
+  new MutationObserver(()=>{if(busy)return;clearTimeout(tm);tm=setTimeout(prep,60)}).observe(document.body,{childList:true,subtree:true});
+  setTimeout(prep,500);
+})();
+</script>
 </body>
 </html>
