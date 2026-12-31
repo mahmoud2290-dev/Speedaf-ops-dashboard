@@ -4867,6 +4867,33 @@ window.aiRun=run;window.aiRoute=route;window.aiCtx=ctxPack;
 </script>
 
 <style>
+
+/* ===== Compact, wider tables (less side scrolling) + mobile ===== */
+@media (min-width:1360px){main{max-width:min(1720px,100%);padding:16px 18px}}
+main .wrap table th{white-space:normal;line-height:1.25;padding:7px 8px;font-size:12px;vertical-align:bottom;min-width:0}
+main .wrap table td{padding:5px 8px}
+main .wrap .it td{font-size:13px}
+main .wrap .it td.name{min-width:150px}
+main .wrap .it td.sm,main .wrap .it td.zn{font-size:11.5px;line-height:1.3;min-width:150px;max-width:250px;white-space:normal}
+/* the first column (hub / area / courier name) stays visible while scrolling sideways */
+main .wrap table td:first-child,main .wrap table th:first-child{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:1px 0 0 var(--line)}
+main .wrap table thead th:first-child{z-index:3}
+main .wrap table tr.sub td:first-child{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+main .wrap table tr:hover td:first-child{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+@media (max-width:760px){
+  main{padding:8px 6px}
+  main .wrap table th{font-size:10.5px;padding:5px 5px}
+  main .wrap table td{padding:4px 5px}
+  main .wrap .it td{font-size:11.5px}
+  main .wrap .it td.name{min-width:104px;font-size:11.5px}
+  main .wrap .it td.sm,main .wrap .it td.zn{font-size:10.5px;min-width:120px;max-width:180px}
+  main .wrap{border-radius:8px}
+  .acards{gap:8px}.acard{padding:10px}.acard .big{font-size:20px}
+  .ihead{flex-wrap:wrap;gap:6px}.ihead .seg{flex-wrap:wrap}.ihead .seg button{font-size:11.5px;padding:5px 8px}
+  .sendbar{flex-wrap:wrap!important;justify-content:flex-end;align-items:center;gap:6px}
+  .sendbar>#cminBar{flex:1 1 100%!important;max-width:none!important}
+  .sendbar .copyimg,.sendbar .sendbtn{flex:0 0 auto!important;width:auto!important;height:auto!important;min-height:0!important;border-radius:999px!important;padding:6px 11px!important;font-size:12px!important;white-space:nowrap}
+}
 th.srt{cursor:pointer;user-select:none}
 th.srt:hover{text-decoration:underline dotted}
 th.srt[data-sd]::after{content:' ▲';font-size:.8em;opacity:.85}
