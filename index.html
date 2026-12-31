@@ -4266,7 +4266,7 @@ $('zn').addEventListener('click',e=>{
 /* ===== Courier tab, view "Working days & zones" =====
    Working day = a day the courier signed at least WD.min waybills (default 5); fewer = short day, not counted.
    Per working day = signed on working days ÷ working days. Zones from the receiver's area of the signed waybills. */
-const WD={min:5,sort:'wd',dir:-1,open:new Map()};
+const WD={min:5,zmin:0,sort:'wd',dir:-1,open:new Map()};
 function wdData(f){
   const g=Object.assign({},f,{cx:null}),rows=cubeFor(g,'cour');
   const byDay=agg(rows,g,r=>r[3]+'|'+r[1]+'|'+r[0]),byCH=agg(rows,g,r=>r[3]+'|'+r[1]),M=new Map();
@@ -4278,6 +4278,8 @@ function wdData(f){
     for(let i=0;i<S2.w.length;i++){const d=S2.day[i];if(d<f.from||d>f.to)continue;const h=S2.hub[i];if(typeof znHubOk==='function'&&!znHubOk(f,h))continue;
       if(f.ship!==''&&S2.ship[i]!=f.ship)continue;if(f.cust!==''&&S2.cust[i]!=f.cust)continue;if(hasCour(f)&&S2.cour[i]!=f.cour)continue;
       const x=M.get(S2.cour[i]+'|'+h);if(!x)continue;const z=S2.zone[i];let o=x.zones.get(z);if(!o){o={n:0,days:new Set()};x.zones.set(z,o)}o.n++;o.days.add(d)}}
+  for(const x of M.values()){x.zt=0;for(const o of x.zones.values())x.zt+=o.n}
+  if(WD.zmin>0)for(const x of M.values())for(const[z,o]of x.zones)if(o.n<WD.zmin)x.zones.delete(z);
   return{list:[...M.values()].filter(x=>x.out+x.col>0),zOk}}
 const wdZname=z=>{const n=D.zones&&D.zones[z];return n==null?'?':n==='(blank)'?'(no area)':n};
 function wdRender(){
@@ -4291,7 +4293,7 @@ function wdRender(){
   const th=(k,t)=>`<th data-ws="${k}" class="${WD.sort===k?'on':''}">${t}${WD.sort===k?(WD.dir<0?' ▼':' ▲'):''}</th>`;
   const nd=f.to-f.from+1;
   let body='';
-  for(const x of L){const key=x.k,pd=x.wd?x.colWd/x.wd:0,rate=x.out?x.col/x.out*100:null,zs=[...x.zones.entries()].sort((a,b)=>b[1].n-a[1].n),zt=zs.reduce((t,z)=>t+z[1].n,0);
+  for(const x of L){const key=x.k,pd=x.wd?x.colWd/x.wd:0,rate=x.out?x.col/x.out*100:null,zs=[...x.zones.entries()].sort((a,b)=>b[1].n-a[1].n),zt=x.zt||1;
     const main=zs.filter(z=>D.zones[z[0]]!=='(blank)').slice(0,3).map(([z,o])=>esc(wdZname(z))+' '+Math.round(o.n/zt*100)+'%').join(' · ');
     body+=`<tr><td class="name">${esc(String(D.couriers[x.c]||'(blank)'))}</td><td>${esc(D.hubs[x.h])}</td><td class="n"><a href="#" data-wo="d|${key}"><b>${x.wd}</b></a></td><td class="n${x.sd>=5?' wwarn':''}">${x.sd}</td>
       <td class="n"><a href="#" class="iq" data-wq="${key}">${fmt(x.col)}</a></td><td class="n"><b>${pd?(Math.round(pd*10)/10).toFixed(1):'—'}</b></td><td class="n">${fmt(x.out)}</td><td class="n">${rate==null?'—':rate.toFixed(1)+'%'}</td>
@@ -4301,9 +4303,10 @@ function wdRender(){
     if(op==='d')body+=`<tr class="wdet"><td colspan="10">${esc(String(D.couriers[x.c]))} — signed per day (working day = ${WD.min}+): ${x.days.sort((a,b)=>a[0]-b[0]).map(([d,n])=>`<span class="${n>=WD.min?'':'wshort'}">${D.days[d].slice(5)} <b>${n}</b></span>`).join(' · ')}</td></tr>`}
   const tot=L.reduce((t,x)=>{t.wd+=x.wd;t.col+=x.col;t.cw+=x.colWd;t.out+=x.out;return t},{wd:0,col:0,cw:0,out:0});
   el.innerHTML=`<div class="ihead"><b style="font-size:16px">Working days &amp; zones</b><span class="grow"></span>
+    <label class="wmin">Zones with ≥ <input id="wdZmin" class="cmin" type="number" min="0" step="1" value="${WD.zmin||''}" placeholder="any" style="width:72px" title="Keep only the zones where the courier signed at least this many waybills"> waybills</label>
     <label class="wmin">Working day = signed ≥ <input id="wdMin" class="cmin" type="number" min="1" step="1" value="${WD.min}" style="width:64px"></label>
     <button type="button" class="upbtn alt" id="wdXl">⬇ Excel</button></div>
-    <p class="cap">A <b>working day</b> is a day the courier signed ${WD.min} or more waybills; days with 1–${WD.min-1} are <b>short days</b> and are not counted. <b>Per working day</b> = signed on working days ÷ working days. Period: ${nd} day(s). ${R.zOk?'Zones = receiver\'s area of the signed waybills (live days only).':'Zones appear once the Collected sheet has the Receiver\'s Area/County column and the waybill list has loaded.'} Click a number of working days or zones for the details.</p>
+    <p class="cap">A <b>working day</b> is a day the courier signed ${WD.min} or more waybills; days with 1–${WD.min-1} are <b>short days</b> and are not counted. <b>Per working day</b> = signed on working days ÷ working days. Period: ${nd} day(s). ${R.zOk?'Zones = receiver\'s area of the signed waybills (live days only).':'Zones appear once the Collected sheet has the Receiver\'s Area/County column and the waybill list has loaded.'} Click a number of working days or zones for the details.${WD.zmin?` <b>Zones filter:</b> only zones where the courier signed ${WD.zmin} or more (shares stay of all his signed waybills).`:''}</p>
     <div class="acards"><div class="acard main"><h3>Couriers</h3><div class="big">${fmt(L.length)}</div></div><div class="acard"><h3>Working days (all)</h3><div class="big">${fmt(tot.wd)}</div></div>
     <div class="acard"><h3>Signed per working day</h3><div class="big">${tot.wd?(Math.round(tot.cw/tot.wd*10)/10).toFixed(1):'—'}</div></div><div class="acard"><h3>Delivery rate</h3><div class="big">${tot.out?(tot.col/tot.out*100).toFixed(1)+'%':'—'}</div></div></div>
     <div class="wrap"><table class="it wdt"><thead><tr>${th('c','Courier')}${th('h','Hub')}${th('wd','Working days')}${th('sd','Days &lt; '+WD.min)}${th('col','Signed')}${th('pd','Per working day')}${th('out','Out')}${th('rate','Delivery rate')}${th('zn','Zones')}<th class="l">Main zones</th></tr></thead><tbody>${body||'<tr><td colspan="10">No couriers for this selection.</td></tr>'}</tbody></table></div>`;
@@ -4321,7 +4324,7 @@ async function wdExport(){
   const W2=WD.last;if(!W2)return;say('Preparing the Excel file …');
   const r1=[['Courier','Hub','Area','Working days','Days < '+WD.min,'Signed','Signed on working days','Per working day','Out','Delivery rate','Zones','Main zones']];
   const r2=[['Courier','Hub','Receiver area','Signed','Share','Days']];
-  for(const x of W2.L){const zs=[...x.zones.entries()].sort((a,b)=>b[1].n-a[1].n),zt=zs.reduce((t,z)=>t+z[1].n,0);
+  for(const x of W2.L){const zs=[...x.zones.entries()].sort((a,b)=>b[1].n-a[1].n),zt=x.zt||1;
     r1.push([D.couriers[x.c],D.hubs[x.h],D.hubArea[x.h]||'',x.wd,x.sd,x.col,x.colWd,x.wd?x.colWd/x.wd:null,x.out,x.out?x.col/x.out:null,zs.filter(z=>D.zones[z[0]]!=='(blank)').length,zs.filter(z=>D.zones[z[0]]!=='(blank)').slice(0,3).map(([z,o])=>wdZname(z)+' '+Math.round(o.n/zt*100)+'%').join(' · ')]);
     for(const[z,o]of zs)r2.push([D.couriers[x.c],D.hubs[x.h],wdZname(z),o.n,zt?o.n/zt:null,o.days.size])}
   const f=F(),sh=[{name:'Couriers',rows:r1,widths:[34,16,10,13,10,10,14,14,10,12,8,60],fmt:{3:'int',5:'int',6:'int',7:'dec',8:'int',9:'pct'},freeze:[1,1]}];
@@ -4340,6 +4343,8 @@ $('wd').addEventListener('click',e=>{
   const q=e.target.closest('[data-wq]');if(q){e.preventDefault();wdDrill(q.dataset.wq);return}
   if(e.target.closest('#wdXl'))wdExport()});
 $('wd').addEventListener('change',e=>{if(e.target.id==='wdMin'){WD.min=Math.max(1,Math.round(+e.target.value||5));wdRender()}});
+/* zones filter: applies while typing, keeps the cursor in the box */
+{let tz=null;$('wd').addEventListener('input',e=>{if(e.target.id!=='wdZmin')return;clearTimeout(tz);tz=setTimeout(()=>{WD.zmin=Math.max(0,Math.round(+e.target.value||0));wdRender();const b=$('wdZmin');if(b){b.focus();const v=b.value;b.value='';b.value=v}},350)})}
 </script>
 
 <style>
