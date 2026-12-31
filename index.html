@@ -1896,6 +1896,7 @@ function cmpReport(){
   if(f.hub==='')tables.push(ent('Hub comparison',cubeFor(f),r=>D.hubs[r[1]],'hub'));
   tables.push(ent('Customer comparison',cubeFor(f,'cust'),r=>D.customers[r[3]],'cust'));
   tables.push(ent('Courier comparison'+(f.cust!==''&&!D.W?' (Customer filter does not apply)':''),cubeFor(f,'cour'),r=>D.couriers[r[3]],'cour'));
+  try{const ZT=cmpZoneTable(f);if(ZT)tables.push(ZT)}catch(e){console.warn('zone comparison',e)}
   const info=[[s('This month'),s(R.rc)],[s('Same days last month'),s(R.p?R.rp:'No data')],...(B?[[s('Full last month'),s(R.rf)]]:[]),[s('Data up to'),s(dl(D.days.length-1))],
     ...(D._arch&&D._arch.length?[[s('Archived months'),s(D._arch.map(ymLabel).join(', ')+' (numbers kept from the month archive)')]]:[]),
     ...(!R.pFull?[[s(R.lp+' data'),s('Not loaded or archived, so there is nothing to compare with')]]:[]),
@@ -4193,7 +4194,7 @@ async function dsExport(kind){
    Per hub: delivered per area, share of the hub, delivered per day, last month per day, D1 / D2, main couriers.
    Uses the area cube Z (follows Area / Hub / Ship Mode / dates) and the waybill list (needed for Customer / Courier filters,
    the couriers column and the click-through lists). */
-const ZN={mode:'hub',open:new Set(),q:[]};
+const ZN={mode:'hub',view:'per',open:new Set(),q:[]};
 const znHas=()=>!!(D&&D.zones&&D.Z);
 const znBlank=n=>n==='(blank)'?'(no area)':n;
 function znUseW(f){return f.cust!==''||hasCour(f)}
@@ -4237,10 +4238,13 @@ function znRender(){
   const el=$('zn');ZN.q=[];{const bar=$('cminBar');if(bar&&el.contains(bar))$('q').insertAdjacentElement('afterend',bar)}
   if(!D||!D.days||!D.days.length){el.innerHTML=empty();return}
   if(!znHas()){el.innerHTML='<div class="ihead"><b style="font-size:16px">Receiver areas</b></div><p class="cap">No receiver areas in the data yet. Add the column <b>Receiver\'s Area/County</b> to the Collected (Signed) sheet; the dashboard picks it up on the next refresh.</p>';return}
-  const f=F(),R=znData(f);
+  const f=F();
   const head=`<div class="ihead"><b style="font-size:16px">Receiver areas</b><span class="grow"></span>
+    <div class="seg" role="group" aria-label="View"><button type="button" data-zv="per" class="${ZN.view!=='cmp'?'on':''}">This period</button><button type="button" data-zv="cmp" class="${ZN.view==='cmp'?'on':''}">vs Last month</button></div>
     <div class="seg" role="group" aria-label="Group"><button type="button" data-zm="hub" class="${ZN.mode==='hub'?'on':''}">Per hub</button><button type="button" data-zm="all" class="${ZN.mode==='all'?'on':''}">All hubs together</button></div>
     <button type="button" class="upbtn alt" id="znXl">⬇ Excel</button></div>`;
+  if(ZN.view==='cmp'){el.innerHTML=head+znCmpHtml(f);return}
+  const R=znData(f);
   if(R.wait){el.innerHTML=head+'<p class="cap">The Customer / Courier filter needs the waybill list, which is still loading. One moment …</p>';return}
   const {nd,cell,hubT,zoneT,all,P,prev,prevH,cour,courOk}=R;
   if(!all.n){el.innerHTML=head+empty();return}
@@ -4278,6 +4282,64 @@ function znRender(){
   const note=`<p class="cap">Signed waybills by the receiver's area (Collected sheet). <b>Per day</b> = delivered ÷ ${nd} day(s) in the selected period${P?'; <b>per day '+esc(P.label)+'</b> = that month\'s delivered ÷ its '+P.nd+' days':''}. D1 / D2+ = delivery speed (share of the signed waybills with a speed). Area names are merged by the <b>Zones</b> tab of the Google Sheet (English / Arabic spellings of the same area).${znUseW(f)?' Customer / Courier filter: counted from the waybill list (days of archived months are not included).':''}</p>`;
   el.innerHTML=head+note+cards+`<div class="wrap"><table class="it znt"><thead>${th}</thead><tbody>${body}</tbody></table></div>`+mx;
 }
+/* ---------- zones vs last month: same days of last month (and the full last month) against this month, per receiver area ---------- */
+function cmpZones(f){
+  const R=cmpRanges();if(!R||!R.c||!znHas())return null;
+  const all=ZN.mode==='all',key=(h,z)=>all?'*|'+z:h+'|'+z;
+  const walk=r=>{const m=new Map();if(!r)return m;const ok=znWalk(f,r[0],r[1],(h,z,n,d1,d2,d3)=>{const k=key(h,z);let o=m.get(k);if(!o){o={h:all?-1:h,z,n:0,d1:0,d2:0,d3:0};m.set(k,o)}o.n+=n;o.d1+=d1;o.d2+=d2;o.d3+=d3});if(!ok)m.wait=1;return m};
+  const mc=walk(R.c);if(mc.wait)return{wait:true};
+  const mp=walk(R.p),mf=R.both?walk(R.pFull):new Map(),E=()=>({n:0,d1:0,d2:0,d3:0});
+  const list=[...new Set([...mp.keys(),...mf.keys(),...mc.keys()])].map(k=>{const o=mc.get(k)||mp.get(k)||mf.get(k);return{k,h:o.h,z:o.z,p:mp.get(k)||E(),pf:mf.get(k)||E(),c:mc.get(k)||E()}}).filter(o=>o.p.n+o.pf.n+o.c.n>0);
+  const hubs=new Map();for(const o of list){let t=hubs.get(o.h);if(!t){t={h:o.h,p:E(),pf:E(),c:E(),rows:[]};hubs.set(o.h,t)}for(const s of ['p','pf','c'])for(const q of ['n','d1','d2','d3'])t[s][q]+=o[s][q];t.rows.push(o)}
+  const tot={p:E(),pf:E(),c:E()};for(const t of hubs.values())for(const s of ['p','pf','c'])for(const q of ['n','d1','d2','d3'])tot[s][q]+=t[s][q];
+  return{R,B:R.both,all,list,hubs:[...hubs.values()].sort((a,b)=>b.c.n-a.c.n||b.p.n-a.p.n),tot};
+}
+const zcSp=o=>o.d1+o.d2+o.d3,zcD1=o=>zcSp(o)?o.d1/zcSp(o):null,zcD2=o=>zcSp(o)?(o.d2+o.d3)/zcSp(o):null;
+function znCmpHtml(f){
+  const X=cmpZones(f);
+  if(!X)return'<p class="cap">No comparison yet: the data has no current month or no receiver areas.</p>';
+  if(X.wait)return'<p class="cap">The Customer / Courier filter needs the waybill list, which is still loading. One moment …</p>';
+  const R=X.R,B=X.B,S1=R.ls,F1=R.lf,lc=R.lc;
+  if(!R.pFull)return`<p class="cap">No ${esc(R.lp)} data is loaded or archived, so there is nothing to compare with.</p>`;
+  const pc=v=>v==null?'—':(v*100).toFixed(1)+'%';
+  const chg=(a,b)=>{if(!a)return b?'<span class="pos">new</span>':'—';const g=(b-a)/a*100;return`<span class="${g>=0?'pos':'neg'}">${(g>=0?'+':'−')+Math.abs(g).toFixed(1)}%</span>`};
+  const rch=(a,b)=>a?`<span class="mu">${(b/a*100).toFixed(0)}%</span>`:'—';
+  const ppc=(a,b,inv)=>{if(a==null||b==null)return'—';const g=(b-a)*100,good=inv?g<=0:g>=0;return`<span class="${good?'pos':'neg'}">${(g>=0?'+':'−')+Math.abs(g).toFixed(1)}</span>`};
+  const cells=(o,b)=>{const w=x=>b?`<b>${x}</b>`:x;return`<td class="n">${w(fmt(o.p.n))}</td>${B?`<td class="n">${w(fmt(o.pf.n))}</td>`:''}<td class="n">${w(fmt(o.c.n))}</td><td class="n">${chg(o.p.n,o.c.n)}</td>${B?`<td class="n">${rch(o.pf.n,o.c.n)}</td>`:''}`+
+    `<td class="n">${pc(zcD1(o.p))}</td><td class="n">${w(pc(zcD1(o.c)))}</td><td class="n">${ppc(zcD1(o.p),zcD1(o.c))}</td><td class="n">${pc(zcD2(o.p))}</td><td class="n">${w(pc(zcD2(o.c)))}</td><td class="n">${ppc(zcD2(o.p),zcD2(o.c),1)}</td>`};
+  const nc=B?13:11,one=X.all||X.hubs.length===1,LIM=8;let body='',zCnt=0;
+  for(const t of X.hubs){
+    const rows=t.rows.filter(o=>!XF.zmin||o.c.n>=XF.zmin).sort((a,b)=>b.c.n-a.c.n||b.p.n-a.p.n);zCnt+=rows.length;
+    if(XF.zmin&&!rows.length)continue;const hn=t.h<0?'All hubs':D.hubs[t.h];
+    body+=`<tr class="sub"><td class="name"><b>${esc(hn)}</b> <small>${fmt(rows.length)} area${rows.length===1?'':'s'}</small></td>${cells(t,1)}</tr>`;
+    const open=one||ZN.open.has(t.h),show=open?rows:rows.slice(0,LIM);
+    for(const o of show)body+=`<tr><td class="name" style="padding-left:22px">${esc(znBlank(D.zones[o.z]))}</td>${cells(o)}</tr>`;
+    if(!one&&rows.length>LIM)body+=`<tr><td colspan="${nc}" class="name" style="padding-left:22px"><a href="#" data-zo="${t.h}">${open?'▴ Show the top '+LIM+' only':'▾ Show all '+fmt(rows.length)+' areas of '+esc(hn)}</a></td></tr>`;
+  }
+  XCNT.zn=zCnt;
+  if(!one&&X.hubs.length>1)body+=`<tr class="sub"><td class="name"><b>Total</b></td>${cells(X.tot,1)}</tr>`;
+  const sp=B?5:3;
+  const th=`<tr><th class="l" rowspan="2">${X.all?'Receiver area':'Hub / receiver area'}</th><th colspan="${sp}">Signed</th><th colspan="3">D1 rate</th><th colspan="3">D2+ rate</th></tr>
+    <tr><th>${esc(S1)}</th>${B?`<th>${esc(F1)}</th>`:''}<th>${esc(lc)}</th><th>Change vs ${esc(S1)}</th>${B?`<th>% reached of ${esc(F1)}</th>`:''}<th>${esc(S1)}</th><th>${esc(lc)}</th><th>Change (pp)</th><th>${esc(S1)}</th><th>${esc(lc)}</th><th>Change (pp)</th></tr>`;
+  const note=`<p class="cap"><b>${esc(R.rc)}</b> compared with the same days last month (<b>${esc(R.rp)}</b>)${B?' and with the full last month ('+esc(R.rf)+'): "% reached" = this month ÷ last month\'s full total':''}. Signed waybills by the receiver's area; D1 / D2+ = delivery speed (pp = percentage points; for D2+ lower is better). Follows the Area, Hub, Ship Mode, Customer and Courier filters; the From / To dates do not apply.</p>`;
+  return note+`<div class="wrap"><table class="it znt"><thead>${th}</thead><tbody>${body}</tbody></table></div>`;
+}
+/* the same comparison as a table of the "vs Last month" report sheet */
+function cmpZoneTable(f){
+  const X=cmpZones(f);if(!X||X.wait||!X.R.pFull)return null;
+  const R=X.R,B=X.B,S1=R.ls,F1=R.lf,lc=R.lc,s=v=>({v:v==null?'':String(v),k:'s'}),n=v=>({v:v||0,k:'n'}),NA=s('n/a');
+  const P=v=>v==null||!isFinite(v)?NA:{v,k:'p'},chN=(a,b)=>a?{v:(b-a)/a,k:'gp'}:NA,reach=(a,b)=>a?{v:b/a,k:'p'}:NA,pp=(a,b,inv)=>a==null||b==null?NA:{v:Math.round((b-a)*1000)/10,k:inv?'gi':'g'};
+  const line=(name,o)=>{const r=[s(name),n(o.p.n)];if(B)r.push(n(o.pf.n));r.push(n(o.c.n),chN(o.p.n,o.c.n));if(B)r.push(reach(o.pf.n,o.c.n));
+    r.push(P(zcD1(o.p)),P(zcD1(o.c)),pp(zcD1(o.p),zcD1(o.c)),P(zcD2(o.p)),P(zcD2(o.c)),pp(zcD2(o.p),zcD2(o.c),1));return r};
+  const multi=!X.all&&X.hubs.length>1,rows=[];const LIM=400;let more=0;
+  for(const t of X.hubs){const L=t.rows.filter(o=>!XF.zmin||o.c.n>=XF.zmin).sort((a,b)=>b.c.n-a.c.n||b.p.n-a.p.n);
+    for(const o of L){if(rows.length>=LIM){more++;continue}rows.push(line((multi?D.hubs[o.h]+' — ':'')+znBlank(D.zones[o.z]),o))}}
+  if(more)rows.push([s('… '+fmt(more)+' more areas: pick a Hub (or raise the "≥" filter of the Zones tab) to see them')]);
+  const k=B?1:0;
+  return{title:'Zone comparison (receiver areas, signed)',groups:[['Signed',3+2*k],['D1 rate',3],['D2+ rate',3]],
+    cols:[multi?'Hub — receiver area':'Receiver area',S1,...(B?[F1]:[]),lc,'Change vs '+S1,...(B?['% reached of '+F1]:[]),S1,lc,'Change (pp)',S1,lc,'Change (pp)'],
+    rows,total:X.list.length>1?line('Total',X.tot):null};
+}
 /* like znWalk, with the day */
 function znWalkDays(f,a,b,cb){
   if(znUseW(f)){const S2=D.W&&D.W.s;if(!S2||!S2.zone)return;for(let i=0;i<S2.w.length;i++){const d=S2.day[i];if(d<a||d>b)continue;const h=S2.hub[i];if(!znHubOk(f,h))continue;if(f.ship!==''&&S2.ship[i]!=f.ship)continue;if(f.cust!==''&&S2.cust[i]!=f.cust)continue;if(hasCour(f)&&S2.cour[i]!=f.cour)continue;cb(ZN.mode==='all'?-1:h,S2.zone[i],1,d)}return}
@@ -4308,8 +4370,22 @@ async function znXlsx(sheets){
   return fxZip([{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((sh,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
     {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
     {name:'xl/workbook.xml',data:wbx},{name:'xl/_rels/workbook.xml.rels',data:rel},{name:'xl/styles.xml',data:sty},...files])}
+async function znCmpExport(f){
+  const X=cmpZones(f);if(!X||X.wait||!X.R.pFull){say('Nothing to compare with last month for this selection.',1);return}
+  say('Preparing the Excel file …');const R=X.R,B=X.B,S1=R.ls,F1=R.lf,lc=R.lc;
+  const head=['Hub','Area','Receiver area','Signed '+S1,...(B?['Signed '+F1]:[]),'Signed '+lc,'Change vs '+S1,...(B?['% reached of '+F1]:[]),'D1 '+S1,'D1 '+lc,'D1 change (pp)','D2+ '+S1,'D2+ '+lc,'D2+ change (pp)'];
+  const pp=(a,b)=>a==null||b==null?null:Math.round((b-a)*1000)/10;
+  const line=(hn,ar,zn,o)=>[hn,ar,zn,o.p.n,...(B?[o.pf.n]:[]),o.c.n,o.p.n?(o.c.n-o.p.n)/o.p.n:null,...(B?[o.pf.n?o.c.n/o.pf.n:null]:[]),zcD1(o.p),zcD1(o.c),pp(zcD1(o.p),zcD1(o.c)),zcD2(o.p),zcD2(o.c),pp(zcD2(o.p),zcD2(o.c))];
+  const rows=[head];
+  for(const t of X.hubs){const hn=t.h<0?'All hubs':D.hubs[t.h],ar=t.h<0?'':D.hubArea[t.h]||'';
+    for(const o of t.rows.filter(o=>!XF.zmin||o.c.n>=XF.zmin).sort((a,b)=>b.c.n-a.c.n||b.p.n-a.p.n))rows.push(line(hn,ar,znBlank(D.zones[o.z]),o))}
+  if(X.hubs.length>1)rows.push(line('Total','','',X.tot));
+  const fm={},b0=3,nS=B?5:3;for(let j=0;j<nS;j++)fm[b0+j]=(j===(B?3:2)||j===4)?'pct':'int';
+  [0,1,3,4].forEach(j=>fm[b0+nS+j]='pct');fm[b0+nS+2]='dec';fm[b0+nS+5]='dec';
+  const blob=await znXlsx([{name:'Zones vs last month',rows,widths:[22,12,28,...Array(head.length-3).fill(15)],fmt:fm,freeze:[3,1]}]);
+  saveBlob(blob,'Receiver areas vs last month '+D.days[D.days.length-1]+'.xlsx');say('Excel file ready.')}
 async function znExport(){
-  if(!znHas())return;const f=F();const R=znData(f);if(R.wait){say('The waybill list is still loading.',1);return}
+  if(!znHas())return;const f=F();if(ZN.view==='cmp')return znCmpExport(f);const R=znData(f);if(R.wait){say('The waybill list is still loading.',1);return}
   say('Preparing the Excel file …');
   const pl=R.P?R.P.label:'last month',rows=[['Hub','Area','Receiver area','Delivered','Share of hub','Per day','Per day '+pl,'vs '+pl,'D1','D2+','Main couriers']];
   const hubs=[...R.hubT.values()].sort((a,b)=>b.n-a.n);
@@ -4334,6 +4410,7 @@ $('zn').addEventListener('click',e=>{
   const a=e.target.closest('[data-zq]');if(a){e.preventDefault();znDrill(+a.dataset.zq);return}
   const o=e.target.closest('[data-zo]');if(o){e.preventDefault();const h=+o.dataset.zo;ZN.open.has(h)?ZN.open.delete(h):ZN.open.add(h);znRender();return}
   const m=e.target.closest('[data-zm]');if(m){ZN.mode=m.dataset.zm;znRender();return}
+  const v=e.target.closest('[data-zv]');if(v){ZN.view=v.dataset.zv;znRender();return}
   if(e.target.closest('#znXl'))znExport()});
 </script>
 
