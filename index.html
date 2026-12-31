@@ -530,7 +530,7 @@ html.dark #ntf .nprev,[data-theme="dark"] #ntf .nprev{background:#1f3a2a;color:#
 html.scoped #dsLoadBtn,html.scoped #dsPub{display:none!important}
 #ds[hidden],#charts[hidden]{display:none!important}
 #ds .ihead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-#ds .ihead .grow{flex:1}#ds .ihead .plab{font-size:12.5px;color:var(--mut);margin-left:6px}#ds .ihead .perchips{display:inline-flex;flex-wrap:wrap;gap:4px}
+#ds .ihead .grow{flex:1}#ds .ihead .plab{font-size:12.5px;color:var(--mut);margin-left:6px}#ds .ihead .perchips{display:inline-flex;flex-wrap:wrap;gap:4px}#ds #dsScan .perchips{display:inline-flex;flex-wrap:wrap;gap:4px}#ds #dsScan small{opacity:.7;font-size:11px;margin-left:3px}#ds #dsScan .plab{font-size:12.5px;color:var(--mut);margin-right:4px}
 #ds .cap{margin:0 0 12px;font-size:13px;color:var(--mut);line-height:1.5}
 #ds .acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
 #ds .acard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
@@ -3889,9 +3889,9 @@ const DSK={
   pd:{name:'Pending Delivery',need:['waybill no','site arrival time','site of last scan','numbers of attemp delivery','number of issue registrations'],drop:/^(agiang|aging|area)$/,
        ages:[{k:'arr',lab:'Agiang',col:'site arrival time'}],out:['Agiang'],cour:null,att:'numbers of attemp delivery',fixAtt:1,pendOnly:1},
   inv:{name:'Inventory',need:['waybill no','last scan time','site of last scan'],drop:/^(agiang|aging|area)$/,
-       ages:[{k:'ls',lab:'Agiang',col:'last scan time'}],out:['Agiang'],cour:'delivery courier'}
+       ages:[{k:'ls',lab:'Agiang',col:'last scan time'}],out:['Agiang'],cour:'delivery courier',scan:'last scan'}
 };
-const DS={sla:null,pd:null,inv:null},DSV={sla:'arr'},DSMIN={sla:0,pd:0,inv:0},DSMIN_PRE=[0,1,2,3,5,7,10];let DSQ=[];
+const DS={sla:null,pd:null,inv:null},DSV={sla:'arr'},DSMIN={sla:0,pd:0,inv:0},DSLS={sla:null,pd:null,inv:null},DSMIN_PRE=[0,1,2,3,5,7,10];let DSQ=[];
 const dsN=v=>String(v==null?'':v).trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
 const dsXC=()=>{try{return new Set(JSON.parse(localStorage.getItem('dash-sla-xc')||'[]'))}catch(e){return new Set()}};
 const dsXCsave=s=>{try{localStorage.setItem('dash-sla-xc',JSON.stringify([...s]))}catch(e){}};
@@ -3939,11 +3939,12 @@ function dsSel(kind,opt){
   const hubN=f.hub!==''?nk(D.hubs[+f.hub]):null,custN=f.cust!==''?String(D.customers[+f.cust]).trim().toLowerCase():null,courN=hasCour(f)&&I.cour>=0?String(D.couriers[+f.cour]).trim().toLowerCase():null;
   const xh=new Set([...XF.hubs].map(nk)),ac=new Map(),out=[],pend=DSK[kind].pendOnly&&!(opt&&opt.all)&&I.att>=0;
   const mn=opt&&opt.noMin?0:DSMIN[kind]||0,mj=mn?X.H.map(dsN).indexOf(dsAgeCol(kind).col):-1;
+  const ls=!(opt&&opt.noScan)&&DSK[kind].scan&&DSLS[kind]&&DSLS[kind].size?DSLS[kind]:null,lj=ls?X.H.map(dsN).indexOf(DSK[kind].scan):-1;
   for(let i=0;i<X.R.length;i++){const r=X.R[i],s=String(r[I.site]||''),k=nk(s);if(pend&&(+r[I.att]||0)>0)continue;
     if(hubN&&k!==hubN)continue;if(xh.size&&xh.has(k))continue;
     if(f.area||XF.areas.size){let a=ac.get(s);if(a==null){a=dsArea(s);ac.set(s,a)}if(f.area&&a!==f.area)continue;if(XF.areas.has(a))continue}
     const c=I.cust>=0?String(r[I.cust]).trim():'';if(custN&&c.toLowerCase()!==custN)continue;if(xc&&xc.has(c))continue;
-    if(courN&&String(r[I.cour]).trim().toLowerCase()!==courN)continue;if(mj>=0){const a=dsDays(r[mj],X.asof);if(a===''||a==null||a<mn)continue}out.push(i)}
+    if(courN&&String(r[I.cour]).trim().toLowerCase()!==courN)continue;if(mj>=0){const a=dsDays(r[mj],X.asof);if(a===''||a==null||a<mn)continue}if(lj>=0&&!ls.has(String(r[lj]||'(blank)').trim()))continue;out.push(i)}
   return out}
 const dsAgeCol=kind=>{const K=DSK[kind];return K.ages.find(a=>a.k===(DSV[kind]||K.ages[0].k))||K.ages[0]};
 function dsDrill(kind,n){
@@ -3968,7 +3969,10 @@ function dsRender(kind){
   h+=`<div class="warnbox${old?' dsold':''}" dir="rtl">⚠️ آخر تحديث لبيانات ${K.name}: <b>${dAr2(X)}</b>. الأيام محسوبة لحد يوم ${(+X.asof.slice(8))+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][+X.asof.slice(5,7)-1]}.${old?` <b>الملف ده بقاله ${-ago} يوم</b>، حمّل ملف جديد عشان الأرقام تبقى مظبوطة.`:''}</div>`;
   const sel=dsSel(kind),I=dsIdx(X),A=dsAgeCol(kind),aj=X.H.map(dsN).indexOf(A.col),age=i=>dsDays(X.R[i][aj],X.asof);
   const xc=kind==='sla'?dsXC():null;
-  h+=`<p class="cap">${esc(X.file)}: ${fmt(X.R.length)} waybills${X.from==='online'?' (published online)':X.from==='browser'?' (this browser)':''}${X.fixed?` · ${fmt(X.fixed)} had attempts but no issue registration, so their attempts count as 0`:''}. Follows the Area, Hub${I.cour>=0?', Courier':''} and Customer filters (Period and Ship Mode do not apply). Showing <b>${fmt(sel.length)}</b>${mn?` (${esc(A.lab)} ≥ ${mn} day${mn===1?'':'s'})`:''}${K.pendOnly?' pending waybills (0 in Numbers of Attemp Delivery); the table and the Excel use only these':''}.</p>`;
+  if(K.scan){const lj=X.H.map(dsN).indexOf(K.scan);if(lj>=0){const cnt=new Map();for(const i of dsSel(kind,{noScan:1})){const v=String(X.R[i][lj]||'(blank)').trim();cnt.set(v,(cnt.get(v)||0)+1)}
+    const S2=DSLS[kind],vals=[...cnt.entries()].sort((a,b)=>b[1]-a[1]);
+    h+=`<div class="dsx" id="dsScan" role="group" aria-label="Last Scan"><span class="plab">Last Scan</span><div class="perchips"><button type="button" data-scan="" class="${S2&&S2.size?'':'on'}">All</button>${vals.map(([v,n])=>`<button type="button" data-scan="${esc(v)}" class="${S2&&S2.has(v)?'on':''}" aria-pressed="${S2&&S2.has(v)?'true':'false'}">${esc(v)} <small>${fmt(n)}</small></button>`).join('')}</div></div>`}}
+  h+=`<p class="cap">${esc(X.file)}: ${fmt(X.R.length)} waybills${X.from==='online'?' (published online)':X.from==='browser'?' (this browser)':''}${X.fixed?` · ${fmt(X.fixed)} had attempts but no issue registration, so their attempts count as 0`:''}. Follows the Area, Hub${I.cour>=0?', Courier':''} and Customer filters (Period and Ship Mode do not apply). Showing <b>${fmt(sel.length)}</b>${DSLS[kind]&&DSLS[kind].size?` (Last Scan: ${esc([...DSLS[kind]].join(', '))})`:''}${mn?` (${esc(A.lab)} ≥ ${mn} day${mn===1?'':'s'})`:''}${K.pendOnly?' pending waybills (0 in Numbers of Attemp Delivery); the table and the Excel use only these':''}.</p>`;
   if(xc){const L=[...xc];h+=`<div class="dsx"><button type="button" class="xbtn" id="dsXBtn">− Exclude merchants${L.length?' ('+L.length+')':''}</button>${L.map(c=>`<button type="button" class="xchip" data-xc="${esc(c)}" title="Put it back">− ${esc(c)} ×</button>`).join('')}<div id="dsXPop" class="xpop" hidden></div></div>`}
   /* cards */
   let sum=0,n5=0,att=0,attN=0,zero=0;for(const i of sel){const a=age(i);if(a!==''){sum+=a;if(a>=5)n5++}if(I.att>=0){const v=+X.R[i][I.att]||0;att+=v;attN++;if(!v)zero++}}
@@ -4004,6 +4008,7 @@ function dsWire(kind){
   box.querySelectorAll('a.iq[data-dq]').forEach(a=>a.onclick=e=>{e.preventDefault();dsDrill(kind,+a.dataset.dq)});
   box.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{DSV[kind]=b.dataset.age;dsRender(kind)});
   box.querySelectorAll('[data-dmin]').forEach(b=>b.onclick=()=>{DSMIN[kind]=+b.dataset.dmin;dsRender(kind)});
+  box.querySelectorAll('[data-scan]').forEach(b=>b.onclick=()=>{const v=b.dataset.scan;if(!v){DSLS[kind]=null}else{const S2=DSLS[kind]||new Set();S2.has(v)?S2.delete(v):S2.add(v);DSLS[kind]=S2.size?S2:null}dsRender(kind)});
   {const mi=$('dsMinIn');if(mi)mi.onchange=()=>{DSMIN[kind]=Math.max(0,Math.round(+mi.value||0));dsRender(kind)}}
   const fi=$('dsFile'),lb=$('dsLoadBtn');if(lb)lb.onclick=()=>fi.click();
   if(fi)fi.onchange=async()=>{const file=fi.files[0];fi.value='';if(!file)return;say('Reading the '+DSK[kind].name+' file …');
