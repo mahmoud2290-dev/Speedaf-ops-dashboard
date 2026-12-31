@@ -3343,6 +3343,73 @@ function fxGrid(ws){
   return{name:ws.name,rows,widths,notes};
 }
 /* the report for the current dashboard filters, recorded (same writers as the normal Excel report, without the Table sheet) */
+/* ---------- new tabs in "Excel with filters": SLA / Pending Delivery / Inventory, Zones, Courier working days ---------- */
+const XRED='FF'+XHEAT[0],XORG='FF'+XHEAT[3];
+function xDs(wb,kind){
+  const X=DS[kind];if(!X||!X.R)return;
+  const K=DSK[kind],A=dsAgeCol(kind),I=dsIdx(X),aj=X.H.map(dsN).indexOf(A.col),sel=dsSel(kind);
+  const ws=wb.addWorksheet(K.name),s=v=>({v,k:'s'}),n=v=>({v,k:'n'});
+  xPut(ws,1,1,s(K.name+' · '+A.lab),XS.lb);xPut(ws,1,2,s('As of'),XS.lb);xPut(ws,1,3,s(X.asof||''),null);xPut(ws,1,4,s('Waybills'),XS.lb);xPut(ws,1,5,n(sel.length),null);
+  if(!sel.length){xPut(ws,3,1,s('No waybills for this selection'),null);ws.getColumn(1).width=34;return}
+  const cnt=new Map(),dayT=new Map(),siteT=new Map(),days=new Set();
+  for(const i of sel){const r=X.R[i],st=String(r[I.site]==null?'':r[I.site]).trim()||'(blank)',dv=dsDays(r[aj],X.asof),d=dv===''||dv==null?'(blank)':dv;
+    days.add(d);const k=st+'\u0001'+d;cnt.set(k,(cnt.get(k)||0)+1);dayT.set(d,(dayT.get(d)||0)+1);siteT.set(st,(siteT.get(st)||0)+1)}
+  const D2=[...days].sort((a,b)=>a==='(blank)'?1:b==='(blank)'?-1:a-b),sites=[...siteT.keys()].sort((a,b)=>siteT.get(b)-siteT.get(a)||a.localeCompare(b));
+  const head=[s('Site of Last Scan'),...D2.map(d=>s(String(d))),s('Grand Total')];
+  head.forEach((h,j)=>xPut(ws,3,j+1,h,XS.org));
+  const tone=d=>{const t=dsTone(kind,typeof d==='number'?d:null);return t==='r'?XRED:t==='o'?XORG:null};
+  const tv=sites.map(x=>siteT.get(x)),mn=Math.min(...tv),mx=Math.max(...tv);
+  sites.forEach((st,i)=>{const r=4+i;xPut(ws,r,1,s(st),XS.lb);
+    D2.forEach((d,j)=>{const v=cnt.get(st+'\u0001'+d)||0;xPut(ws,r,2+j,v?n(v):null,v?tone(d):null)});
+    const c=xPut(ws,r,2+D2.length,n(siteT.get(st)),null);if(mx>mn)xHeatFill(c,1-(siteT.get(st)-mn)/(mx-mn))});
+  const g=4+sites.length;xPut(ws,g,1,s('Grand Total'),XS.lb);
+  D2.forEach((d,j)=>xPut(ws,g,2+j,n(dayT.get(d)||0),tone(d)||XS.lb));xPut(ws,g,2+D2.length,n(sel.length),XS.lb);
+  ws.getColumn(1).width=Math.min(40,Math.max(18,...sites.map(x=>x.length+4)));
+  for(let j=0;j<=D2.length;j++)ws.getColumn(2+j).width=j===D2.length?13:j<4?12:8;
+}
+function xZones(wb){
+  if(typeof znHas!=='function'||!znHas())return;
+  const keep=ZN.mode;ZN.mode='hub';let R;try{R=znData(F())}finally{ZN.mode=keep}
+  if(!R||R.wait)return;
+  const s=v=>({v:v==null?'':String(v),k:'s'}),n=(v,k)=>v==null||!isFinite(v)?null:{v,k:k||'n'};
+  const pl=R.P?R.P.label:'last month';
+  const head=[s('Hub'),s('Area'),s('Receiver area'),s('Delivered'),s('Share of hub'),s('Per day'),s('Per day '+pl),s('vs '+pl),s('D1'),s('D2+'),s('Main couriers')],rows=[];
+  for(const t of [...R.hubT.values()].sort((a,b)=>b.n-a.n)){
+    const list=[...R.cell.values()].filter(o=>o.h===t.h).sort((a,b)=>b.n-a.n);
+    for(const o of list){if(XF.zmin&&o.n<XF.zmin)continue;const k=R.key(o.h,o.z),pv=R.P?(R.prev.get(k)||0)/R.P.nd:null,sp=o.d1+o.d2+o.d3,cm=R.cour.get(k);
+      rows.push([s(t.h<0?'All hubs':D.hubs[t.h]),s(t.h<0?'':D.hubArea[t.h]||''),s(znBlank(D.zones[o.z])),n(o.n),n(t.n?o.n/t.n:null,'p'),n(o.n/R.nd,'n1'),n(pv,'n1'),n(pv?(o.n/R.nd-pv)/pv:null,'gp'),
+        n(sp?o.d1/sp:null,'p'),n(sp?(o.d2+o.d3)/sp:null,'p'),
+        s(cm?[...cm.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,v])=>(D.couriers[c]||'(blank)')+' ('+v+')').join(', '):'')])}}
+  if(!rows.length)rows.push([s('No signed waybills for this selection')]);
+  xList(wb,'Zones',head,rows);
+}
+function xWd(wb){
+  if(typeof wdData!=='function')return;const R=wdData(F());if(!R)return;
+  const s=v=>({v:v==null?'':String(v),k:'s'}),n=(v,k)=>v==null||!isFinite(v)?null:{v,k:k||'n'};
+  const L=R.list.slice().sort((a,b)=>b.wd-a.wd||b.col-a.col);
+  const head=[s('Courier'),s('Hub'),s('Working days'),s('Days < '+WD.min),s('Signed'),s('Signed on working days'),s('Per working day'),s('Out for delivery'),s('Delivery rate'),s('Zones'),s('Main zones')],rows=[];
+  for(const x of L){const zs=[...x.zones.entries()].filter(z=>D.zones&&D.zones[z[0]]!=='(blank)').sort((a,b)=>b[1].n-a[1].n),zt=x.zt||1;
+    rows.push([s(D.couriers[x.c]),s(D.hubs[x.h]),n(x.wd),n(x.sd),n(x.col),n(x.colWd),n(x.wd?x.colWd/x.wd:null,'n1'),n(x.out),n(x.out?x.col/x.out:null,'p'),
+      R.zOk?n(zs.length):null,s(R.zOk?zs.slice(0,3).map(([z,o])=>wdZname(z)+' '+Math.round(o.n/zt*100)+'%').join(' · '):'')])}
+  if(!rows.length)rows.push([s('No couriers for this selection')]);
+  xList(wb,'Courier working days',head,rows);
+}
+/* while the filtered export works on one hub, the SLA / Pending / Inventory rows and the signed list are cut to that hub (speed) */
+let FXD=null;
+function fxCutExtra(i){
+  if(!FXD)FXD={DS:Object.assign({},DS),W:D.W,cache:new Map()};
+  if(i==null){Object.assign(DS,FXD.DS);D.W=FXD.W;return}
+  let c=FXD.cache.get(i);
+  if(!c){c={DS:{},W:FXD.W};const hk=nk(D.hubs[i]);
+    for(const k of Object.keys(FXD.DS)){const X=FXD.DS[k];if(!X||!X.R){c.DS[k]=X;continue}const I=dsIdx(X);c.DS[k]=Object.assign({},X,{R:X.R.filter(r=>nk(String(r[I.site]==null?'':r[I.site]))===hk)})}
+    const S=FXD.W&&FXD.W.s;
+    if(S&&S.hub){const keep=[];for(let j=0;j<S.hub.length;j++)if(S.hub[j]==i)keep.push(j);const o={};
+      for(const key of Object.keys(S)){const a=S[key];if(a&&a.length===S.hub.length){const b=Array.isArray(a)?new Array(keep.length):new a.constructor(keep.length);for(let j=0;j<keep.length;j++)b[j]=a[keep[j]];o[key]=b}else o[key]=a}
+      c.W=Object.assign({},FXD.W,{s:o})}
+    FXD.cache.clear();FXD.cache.set(i,c)}
+  Object.assign(DS,c.DS);D.W=c.W;
+}
+function fxCutDone(){if(FXD){Object.assign(DS,FXD.DS);D.W=FXD.W;FXD=null}}
 function fxReportNow(){
   const wb=fxRecWB(),M=hubModel(F());
   xSummary(wb,M.sum);
@@ -3353,6 +3420,9 @@ function fxReportNow(){
   const CR=cmpReport();if(CR)xCmp(wb,CR);
   const IR=issReport();if(IR)xIss(wb,IR);
   const BR=bonusReport();if(BR)xBonus(wb,BR);
+  ['sla','pd','inv'].forEach(k=>{try{xDs(wb,k)}catch(e){console.warn('fx '+k,e)}});
+  try{xZones(wb)}catch(e){console.warn('fx zones',e)}
+  try{xWd(wb)}catch(e){console.warn('fx wd',e)}
   wb.sheets.forEach(ws=>{try{xHeat(ws,ws.name==='Issues')}catch(e){}});
   return wb.sheets.map(fxGrid);
 }
@@ -3544,6 +3614,7 @@ async function exportFiltered(){
     /* speed: while working on one hub (and its couriers) the data is cut down to that hub only */
     FULL={A:D.A,B:D.B,XA:D.XA,XB:D.XB,XW:D.XW};let cut=null;
     const slice=i=>{if(cut===i)return;cut=i;
+      fxCutExtra(i);
       if(i==null){Object.assign(D,FULL);return}
       D.A=FULL.A.filter(r=>r[1]==i);D.B=FULL.B.filter(r=>r[1]==i);
       if(FULL.XA)D.XA=FULL.XA.filter(x=>x[0]==i);if(FULL.XB)D.XB=FULL.XB.filter(x=>x[0]==i);
@@ -3566,7 +3637,7 @@ async function exportFiltered(){
       if(Date.now()-t0>150){say('Excel with filters: working out '+(ki+1)+' of '+keys.length+' (areas, hubs and couriers)…');await pause();t0=Date.now()}
     }
     say('Excel with filters: writing the file…');await pause();
-    const order=['Hub Summary','Hubs','Customers','Couriers','ASR% Bonus','vs Last month','Issues','Bonus'];
+    const order=['Hub Summary','Hubs','Customers','Couriers','Courier working days','Zones','SLA','Pending Delivery','Inventory','ASR% Bonus','vs Last month','Issues','Bonus'];
     const list=[...reports.values()].sort((a,b)=>(order.indexOf(a.name)+99)%99-(order.indexOf(b.name)+99)%99);
     list.forEach(rp=>{rp.blocks.forEach(b=>b.forEach(row=>{while(row.length<rp.W)row.push(null)}))});
     const blob=await fxBuild({keys,reports:list,lists:{areas:['All',...areas],hubRows,courRows},notes:[...notes]},{fixed});
@@ -3575,6 +3646,7 @@ async function exportFiltered(){
     say('Excel with filters exported: '+areas.length+' areas, '+D.hubs.length+' hubs and '+(courRows.length-1-D.hubs.length)+' couriers inside it. Open the Filter tab to choose.');
   }catch(e){console.error(e);say('Could not build the Excel with filters: '+(e&&e.message||e),1)}
   finally{
+    fxCutDone();
     if(FULL){Object.assign(D,FULL);FULL=null;if(typeof CW!=='undefined'){CW.w=null;CW.m.clear()}}
     $('fArea').value=keep.a;fillHubs();$('fHub').value=keep.h;fillCours();if($('fCour'))$('fCour').value=keep.c;
     FX_BUSY=false;try{render()}catch(e){}
