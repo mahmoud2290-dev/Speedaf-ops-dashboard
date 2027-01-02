@@ -766,6 +766,7 @@ function render(){
   if(S.view==='cz'&&S.dim!=='cust')S.view='rate';
   const f=F(),DM=['asr','iss','sla','pd','inv','zn'].includes(S.dim)?'hub':S.dim;
   if(f.from>f.to){$('fTo').value=f.from;f.to=f.from}
+  try{amEnsure(f)}catch(e){console.warn('[Archive lists]',e)}
   perSync();ssSync();fxSync();if(window.mSync)mSync();
   const TGC=tgFor(f);
   $('range').textContent='— '+dl(f.from)+' to '+dl(f.to);
@@ -855,7 +856,7 @@ function render(){
   if(typeof bonusCard==='function')bonusCard(S.view==='bon'?rowsN:null,f);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===S.dim));
   document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
-  $('note').textContent=(()=>{const both=(hasCour(f)&&(f.cust!==''||DM==='cust'))||(DM==='cour'&&f.cust!=='');if(!both)return hasCour(f)?'Courier filter on: numbers are that courier’s shipments. ':'';if(!D.W)return'Courier and Customer together need the waybill lists, which are not loaded yet'+(META.wstate==='loading'?' (loading…)':'')+'; until then the '+(DM==='cour'?'Customer filter is not applied to this table. ':'Customer filter is not combined with the courier. ');let a=false;for(let i=f.from;i<=f.to;i++)if(isArchDay(i)){a=true;break}return'Courier and Customer together: numbers built from the waybill lists. '+(a?'Archived months have no waybill lists, so their days show no numbers with this combination. ':'')})()+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with the same days last month ('+CT.R.rp+')'+(CT.R.both?' and with the full last month ('+CT.R.rf+'); “reached” = this month ÷ last month’s full total':''):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills (not available for archived months). ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
+  $('note').textContent=(()=>{const both=(hasCour(f)&&(f.cust!==''||DM==='cust'))||(DM==='cour'&&f.cust!=='');if(!both)return hasCour(f)?'Courier filter on: numbers are that courier’s shipments. ':'';if(!D.W)return'Courier and Customer together need the waybill lists, which are not loaded yet'+(META.wstate==='loading'?' (loading…)':'')+'; until then the '+(DM==='cour'?'Customer filter is not applied to this table. ':'Customer filter is not combined with the courier. ');let a=false;for(let i=f.from;i<=f.to;i++)if(archNoW(i)){a=true;break}return'Courier and Customer together: numbers built from the waybill lists. '+(a?'Some archived days have no saved waybill list, so they show no numbers with this combination. ':'')})()+(S.view==='tgt'?'Gap = delivery rate − target, in percentage points; Achievement = delivery rate ÷ target. Targets come from the Target sheet and exist per Hub and Area only (no target shows —). The All target applies when Ship Mode is not filtered. ':'')+(S.view==='cmp'?'vs Last month: '+(CT?CT.R.rc+' compared with the same days last month ('+CT.R.rp+')'+(CT.R.both?' and with the full last month ('+CT.R.rf+'); “reached” = this month ÷ last month’s full total':''):'')+'; change = this month − last month (pp = percentage points). Each month is compared with its own target. The From / To filter does not apply to this view; click a number to see its waybills. ':'')+(S.view==='d12'?'D1/D2 rates use classified shipments only (those with a Departure Time). D2 = Signed after 1 to 2 days; "Over 2 days" = the rest of the shipments marked 0. ':'Out for delivery = shipments in the Delivery sheet; Signed = shipments in the Signed (Collected) sheet; rate = Signed ÷ out for delivery (also split by Local and Fulfillment Delivery). ')+'Rows: '+fmt(n);
   drawCharts();
   asrToggle();issToggle();if(typeof dsToggle==='function')dsToggle();if(typeof znToggle==='function')znToggle();if(typeof wdToggle==='function')wdToggle();if(typeof czToggle==='function')czToggle();addSendBars();if(S.dim==='zn'||S.dim==='cour')xSync();
 }
@@ -2185,8 +2186,8 @@ function drSub(s){
 const nameHub=k=>{const i=D.hubs.findIndex(h=>nk(h)===k);return i>=0?D.hubs[i]:k};
 function openDrill(s){
   const m=$('dr');
-  if(s.f&&D._arch){let a=0,t=0;for(let i=s.f.from;i<=s.f.to;i++){t++;if(isArchDay(i))a++}
-    if(a){const note='Archived months ('+D._arch.map(ymLabel).join(', ')+') keep only their numbers, so there is no waybill list for those days.';
+  if(s.f&&D._arch){let a=0,t=0,ld=false;const nm=new Set();for(let i=s.f.from;i<=s.f.to;i++){t++;if(archNoW(i)){a++;const m=D.days[i].slice(0,7);nm.add(m);if(AMST[m]==='loading')ld=true}}
+    if(a){const note=ld?'The waybill lists of '+[...nm].map(ymLabel).join(', ')+' (archived) are still loading. Close this and click the number again in a few seconds.':'No waybill lists were saved for '+[...nm].map(ymLabel).join(', ')+' (archived month), so there is no waybill list for those days.';
       if(a===t){DR={title:s.title,sub:'',tabs:[],cur:0,msg:note};$('drQ').value='';m.hidden=false;document.documentElement.classList.add('drOpen');drShow();$('drX').focus();return}
       s=Object.assign({},s,{msg:(s.msg?s.msg+' ':'')+note})}}
   if(!D.W){DR={title:s.title,sub:'',tabs:[],cur:0,msg:META.wstate==='loading'?'The waybill numbers are still loading in the background (a few seconds). Close this and click the number again.':META.wstate==='err'?'The waybill numbers could not be loaded ('+(META.werr||'error')+'). Press “Refresh data now” and try again.':s.msg||'Waybill lists are not available for this data: the waybill numbers did not arrive with it (the Apps Script sends the data already grouped). Load the data again with “Refresh data now”, or upload the Excel file.'}}
@@ -2336,7 +2337,7 @@ function withArchive(live){
   for(const s of src.slice(1).concat(src[0]))(s.d.hubs||[]).forEach((h,i)=>{const a=s.d.hubArea&&s.d.hubArea[i];if(a&&(a!=='Unassigned'||!ha.has(h)))ha.set(h,a)});
   out.hubArea=hubs.map(h=>(TG.hubMap&&TG.hubMap[nk(h)])||ha.get(h)||'Unassigned');
   out._wmap=src[0].mp;out._arch=AM;out._tg={};AM.forEach(m=>{if(ARCH.months[m].TG)out._tg[m]=ARCH.months[m].TG});
-  if(live.W)out.W=remapW(live.W,out._wmap);
+  if(live.W)out.W=addHeavyW(remapW(live.W,out._wmap),out);
   return out;
 }
 function remapW(W,mp){
@@ -2350,6 +2351,98 @@ function remapW(W,mp){
 const tgMonth=m=>(D._tg&&D._tg[m])||TG;
 function tgFor(f){const a=D.days[f.from],b=D.days[f.to];if(!a||!b||!D._tg)return TG;const m=a.slice(0,7);return b.slice(0,7)===m?tgMonth(m):TG}
 const isArchDay=i=>!!(D._arch&&D.days[i]&&D._arch.includes(D.days[i].slice(0,7)));
+/* ---------- Archived months: waybill lists and Issues ----------
+   Kept on the Apps Script, one pair of files per month (amw_YYYY-MM = waybill lists, ami_YYYY-MM = Issues), saved from the Month archive.
+   They load only when the period (or vs Last month) touches that month, then stay in this browser (IndexedDB) until they change.
+   Area / Hub users get only their own hubs. */
+const AMH={},AMST={};let AMMETA=null,AMMETA_P=null,ISS_BASE=null;
+const ISS_CODED={d:'day',h:'hub',c:'cust',t:'type',de:'det',op:'op',s:'st',r:'ret'};
+const amHasW=m=>!!(AMH[m]&&AMH[m].W);
+const archNoW=i=>isArchDay(i)&&!amHasW(D.days[i].slice(0,7));
+/* one month of the raw waybill lists, with its own name lists (so it fits any later data) */
+function archHeavyW(m){
+  const W=WCACHE&&WCACHE.W,src=LIVE;if(!W||!src)throw new Error('the waybill lists are not loaded yet; wait a few seconds and try again');
+  const dmap=new Map();src.days.forEach((d,i)=>{if(d.slice(0,7)===m)dmap.set(i,dmap.size)});
+  const hu=new Map(),cu=new Map(),ku=new Map(),zu=new Map(),id=(mp,i)=>{if(i==null||i<0)return -1;let v=mp.get(i);if(v==null){v=mp.size;mp.set(i,v)}return v};
+  const cut=(o,isC)=>{const r={w:[],day:[],hub:[],ship:[],cust:[],cour:[]};if(isC)r.cls=[];if(o.zone)r.zone=[];
+    for(let i=0;i<o.w.length;i++){const d=dmap.get(o.day[i]);if(d==null)continue;r.w.push(o.w[i]);r.day.push(d);r.hub.push(id(hu,o.hub[i]));r.ship.push(o.ship[i]);r.cust.push(id(cu,o.cust[i]));r.cour.push(id(ku,o.cour[i]));if(isC)r.cls.push(o.cls[i]);if(r.zone)r.zone.push(id(zu,o.zone[i]))}
+    if(r.zone&&!r.zone.some(z=>z>=0))delete r.zone;return r};
+  const d=cut(W.d,0),s=cut(W.s,1),inv=(mp,names)=>{const a=new Array(mp.size);for(const[i,j]of mp)a[j]=names?names[i]:'';return a};
+  return{v:1,m,at:Date.now(),days:[...dmap.keys()].map(i=>src.days[i]),hubs:inv(hu,src.hubs),customers:inv(cu,src.customers),couriers:inv(ku,src.couriers),zones:inv(zu,src.zones||[]),W:{d,s}};
+}
+/* archived months' waybill lists added to the live ones */
+function addHeavyW(W,DD){
+  if(!W||!DD||!DD._arch)return W;
+  const ms=DD._arch.filter(amHasW);if(!ms.length)return W;
+  const mapN=(list,names)=>{const m=new Map(names.map((h,i)=>[h,i]));return list.map(h=>m.has(h)?m.get(h):-1)};
+  const maps=ms.map(m=>{const P=AMH[m].W;return{P,d:mapN(P.days,DD.days),h:mapN(P.hubs,DD.hubs),c:mapN(P.customers,DD.customers),k:mapN(P.couriers,DD.couriers),z:mapN(P.zones||[],DD.zones||[])}});
+  const one=(b,key,isC)=>{
+    let n=b.w.length,hasZ=!!b.zone;for(const x of maps){const o=x.P.W[key];if(!o)continue;if(o.zone)hasZ=true;for(let i=0;i<o.w.length;i++)if(x.d[o.day[i]]>=0)n++}
+    const r={w:b.w.slice(),day:new Int32Array(n),hub:new Int32Array(n),ship:new Uint8Array(n),cust:new Int32Array(n),cour:new Int32Array(n)};if(isC)r.cls=new Uint8Array(n);if(hasZ)r.zone=new Int32Array(n).fill(-1);
+    const b0=b.w.length;r.day.set(b.day);r.hub.set(b.hub);r.ship.set(b.ship);r.cust.set(b.cust);r.cour.set(b.cour);if(isC)r.cls.set(b.cls);if(hasZ&&b.zone)r.zone.set(b.zone);
+    let j=b0;for(const x of maps){const o=x.P.W[key];if(!o)continue;
+      for(let i=0;i<o.w.length;i++){const d=x.d[o.day[i]];if(!(d>=0))continue;r.w.push(o.w[i]);r.day[j]=d;r.hub[j]=o.hub[i]<0?-1:x.h[o.hub[i]];r.ship[j]=o.ship[i];r.cust[j]=o.cust[i]<0?-1:x.c[o.cust[i]];r.cour[j]=o.cour[i]<0?-1:x.k[o.cour[i]];if(isC)r.cls[j]=o.cls?o.cls[i]:0;if(hasZ&&o.zone)r.zone[j]=o.zone[i]<0?-1:x.z[o.zone[i]];j++}}
+    return r};
+  return{d:one(W.d,'d',0),s:one(W.s,'s',1)};
+}
+/* Issues: pick records, join several issue data sets, latest issue of each waybill */
+function issFinish(o){const best=new Map();o.w.forEach((w,i)=>{const b=best.get(w);if(b==null||o.tm[i]>o.tm[b])best.set(w,i)});const L=new Array(o.w.length).fill(0);for(const i of best.values())L[i]=1;o.L=L;const dy=o.dict.day||[],used=new Set(o.d||[]),ds=[...used].map(i=>dy[i]).filter(d=>d&&d!=='(blank)').sort();o.first=ds[0]||'';o.last=ds[ds.length-1]||'';return o}
+function issConcat(parts){
+  const o={v:1,dict:{}},dm={},keys=new Set();
+  parts.forEach(p=>Object.keys(p.X).forEach(k=>{if(Array.isArray(p.X[k])&&k!=='dict'&&k!=='L')keys.add(k)}));
+  const code=(dk,v)=>{if(!dm[dk]){dm[dk]=new Map();o.dict[dk]=[]}let j=dm[dk].get(v);if(j==null){j=o.dict[dk].length;dm[dk].set(v,j);o.dict[dk].push(v)}return j};
+  keys.forEach(k=>{o[k]=[];const dk=ISS_CODED[k];if(dk)code(dk,'(blank)')});
+  for(const p of parts){const X=p.X,idx=p.keep,n=idx?idx.length:X.w.length;
+    for(const k of keys){const a=X[k],dk=ISS_CODED[k],out=o[k];
+      if(dk){const src=X.dict[dk]||[],loc=new Array(src.length),blank=code(dk,'(blank)');for(let q=0;q<n;q++){const i=idx?idx[q]:q;if(!a){out.push(blank);continue}const v=a[i];let j=loc[v];if(j===undefined)j=loc[v]=code(dk,src[v]);out.push(j)}}
+      else for(let q=0;q<n;q++){const i=idx?idx[q]:q;out.push(a?a[i]:(k==='n'?1:k==='w'||k==='tm'?'':0))}}}
+  Object.keys(ISS_CODED).forEach(k=>{const dk=ISS_CODED[k];if(!o.dict[dk])o.dict[dk]=[]});
+  return o}
+function issMonth(X,m){if(!X)return null;const dy=X.dict.day,keep=[];for(let i=0;i<X.w.length;i++)if(String(dy[X.d[i]]).startsWith(m))keep.push(i);if(!keep.length)return null;
+  const o=issFinish(issConcat([{X,keep}]));o.m=m;o.at=Date.now();o.file=X.file||'';return o}
+/* the issue data every tab uses = the loaded issue file + the Issues of the archived months loaded so far (the file wins where both have a record) */
+function issMerge(){
+  const base=ISS_BASE,ms=((D&&D._arch)||[]).filter(m=>AMH[m]&&AMH[m].I).sort();
+  if(!ms.length)return base;
+  const key=(X,i)=>X.w[i]+'|'+X.tm[i]+'|'+X.dict.type[X.t[i]],seen=new Set(),parts=[],used=[];
+  if(base){for(let i=0;i<base.w.length;i++)seen.add(key(base,i));parts.push({X:base})}
+  for(const m of ms){const X=AMH[m].I,keep=[];for(let i=0;i<X.w.length;i++){const k=key(X,i);if(!seen.has(k)){seen.add(k);keep.push(i)}}if(keep.length){parts.push({X,keep});used.push(m)}}
+  if(!used.length)return base;
+  const o=issFinish(issConcat(parts));o.at=Date.now();o.arch=used;o.file=(base?base.file+' + ':'')+'archived Issues of '+used.map(ymLabel).join(', ');if(base&&base.scoped)o.scoped=1;
+  return o}
+function issSet(x){ISS_BASE=x;ISS=issMerge()}
+/* loading */
+async function amMeta(pass){if(AMMETA)return AMMETA;if(!AMMETA_P)AMMETA_P=(async()=>{try{const r=await fetch(apiUrl(pass,'what=ammeta'),{redirect:'follow',cache:'no-store'});const j=JSON.parse(await r.text());AMMETA=(j&&j.months)||{}}catch(e){console.warn('[Archive lists] meta',e);AMMETA_P=null;return{}}return AMMETA})();return AMMETA_P}
+async function amGet(pass,k){const r=await fetch(apiUrl(pass,'what=am&k='+k),{redirect:'follow',cache:'no-store'});const t=(await r.text()).trim();if(!t||/^[<{]/.test(t)||/^(unauthori|bad)/i.test(t))return null;return await unB64(t)}
+const amCk=k=>'am|'+apiUser()+'|'+k;
+async function amLoad(m){
+  if(AMST[m])return;const pass=ssGet('dash-pass');if(!pass||META.demo)return;AMST[m]='loading';
+  try{const meta=await amMeta(pass);
+    const one=async k=>{const mt=meta[k];if(!mt)return null;const c=await idbGet(amCk(k));if(c&&c.at===mt.at)return c.o;const o=await amGet(pass,k);if(o)await idbSet(amCk(k),{at:mt.at,o});return o};
+    const[w,i]=await Promise.all([one('amw_'+m),one('ami_'+m)]);
+    AMH[m]={W:w||null,I:i||null};AMST[m]=(w||i)?'ok':'none';
+    if(w||i){console.log('[Archive lists] '+ymLabel(m)+': '+(w?fmt(w.W.d.w.length)+' out, '+fmt(w.W.s.w.length)+' Signed':'no waybill lists')+(i?', '+fmt(i.w.length)+' issue records':', no Issues'));amApply()}
+  }catch(e){AMST[m]='err';console.warn('[Archive lists]',e)}}
+function amApply(){if(!D||!D._arch)return;if(WCACHE&&D._wmap&&!FXD)D.W=addHeavyW(remapW(WCACHE.W,D._wmap),D);ISS=issMerge();ISSN=null;render()}
+/* Admin: save one archived month's waybill lists and / or Issues on the Apps Script */
+async function amSave(m,what){
+  const out=[];AMMETA=AMMETA||{};
+  if(what.w){const w=archHeavyW(m);if(!w.W.d.w.length&&!w.W.s.w.length)throw new Error('the loaded data has no waybills for '+ymLabel(m));
+    const r=await pubOnline('amw_'+m,w);AMMETA['amw_'+m]={at:r.at};await idbSet(amCk('amw_'+m),{at:r.at,o:w});AMH[m]=Object.assign({W:null,I:null},AMH[m],{W:w});
+    out.push(fmt(w.W.d.w.length)+' out-for-delivery and '+fmt(w.W.s.w.length)+' Signed waybill rows')}
+  if(what.i){const i=issMonth(ISS_BASE,m);
+    if(i){const r=await pubOnline('ami_'+m,i);AMMETA['ami_'+m]={at:r.at};await idbSet(amCk('ami_'+m),{at:r.at,o:i});AMH[m]=Object.assign({W:null,I:null},AMH[m],{I:i});out.push(fmt(i.w.length)+' issue records')}
+    else if(!what.w)throw new Error('the issue file loaded in the Issues tab has no records for '+ymLabel(m));
+    else out.push('no Issues (the issue file loaded in the Issues tab has no records for this month; you can add them later with “Save Issues”)')}
+  AMST[m]='ok';return out.join(', ')}
+/* months the current view needs: the period, and last month for vs Last month / Zones */
+function amEnsure(f){
+  if(!D||!D._arch||!D._arch.length||META.demo||!f||!D.days.length)return;
+  const ms=new Set();for(let i=f.from;i<=f.to;i++)if(isArchDay(i))ms.add(D.days[i].slice(0,7));
+  if(S.view==='cmp'||S.dim==='zn'||S.dim==='iss'){const c=D.days[f.to].slice(0,7),y=+c.slice(0,4),mo=+c.slice(5),p=mo===1?(y-1)+'-12':y+'-'+String(mo-1).padStart(2,'0');if(D._arch.includes(p))ms.add(p)}
+  ms.forEach(m=>{if(!AMST[m])amLoad(m)});
+}
+const amLoading=f=>{for(let i=f.from;i<=f.to;i++)if(isArchDay(i)&&AMST[D.days[i].slice(0,7)]==='loading')return true;return false};
 
 /* ---------- Archive panel ---------- */
 function archMonthsOf(d){const m=new Map();if(d&&d.days)d.days.forEach(x=>{const k=x.slice(0,7);if(!m.has(k))m.set(k,[]);m.get(k).push(+x.slice(8))});return m}
@@ -2358,13 +2451,19 @@ function archPanel(){
   if(!pass||META.demo){box.innerHTML='<h2>Month archive</h2><p>Sign in and load the live data first.</p><div class="btns"><button type="button" class="ghost" id="archClose">Close</button></div>';$('archClose').onclick=archHide;return}
   const L=LIVE||D,lm=archMonthsOf(L),AMs=ARCH&&ARCH.months?Object.keys(ARCH.months).sort():[];
   const st=ARCH_INFO.state==='ok'?`Archive loaded from ${ARCH_INFO.from==='site'?'the site (archive.dat)':'this browser'}.`:ARCH_INFO.state==='err'?`<span class="neg">The archive file could not be opened: ${esc(ARCH_INFO.msg)}.</span>`:'No archive yet.';
-  let h=`<h2>Month archive</h2><p class="cap">${st} Archived months stay in every tab after you delete their rows from the Google Sheet. Waybill lists (click-through) are not kept for archived months, only the numbers.</p>`;
-  h+='<h3>Archived months</h3>'+(AMs.length?'<table class="at"><tbody>'+AMs.map(m=>{const o=ARCH.months[m],ds=o.days.map(d=>+d.slice(8));return`<tr><td><b>${ymLabel(m)}</b></td><td>${o.days.length} days (${Math.min(...ds)}–${Math.max(...ds)})</td><td>${o.TG?'with targets':'no targets'}</td><td>saved ${esc(fdt(o.at))}</td><td><label class="ck"><input type="checkbox" data-rm="${m}"> remove</label></td><td><button type="button" class="ghost" data-js="${m}" title="Plain file for the Google Apps Script summary (importFromJsonFile)">Download for Apps Script</button></td></tr>`}).join('')+'</tbody></table>':'<p class="cap">None.</p>');
+  let h=`<h2>Month archive</h2><p class="cap">${st} Archived months stay in every tab after you delete their rows from the Google Sheet. With each month the waybill lists (click-through) and that month’s Issues are saved on the Apps Script too; they load only when someone opens a period in that month.</p>`;
+  if(!AMMETA&&AMs.length)amMeta(pass).then(()=>{if(!$('arch').hidden)archPanel()});
+  const amSt=m=>{if(!AMMETA)return'<span class="cap">checking …</span>';const w=AMMETA['amw_'+m],i=AMMETA['ami_'+m];
+    return(w?'✅ waybill lists':'<span class="neg">no waybill lists</span>')+' · '+(i?'✅ Issues':'<span class="neg">no Issues</span>')};
+  const issN=m=>{if(!ISS_BASE)return 0;const dy=ISS_BASE.dict.day,ok=dy.map(d=>String(d).startsWith(m));let n=0;for(let i=0;i<ISS_BASE.d.length;i++)if(ok[ISS_BASE.d[i]])n++;return n};
+  const liveHas=m=>!!(LIVE&&WCACHE&&LIVE.days.some(d=>d.startsWith(m)));
+  h+='<h3>Archived months</h3>'+(AMs.length?'<table class="at"><tbody>'+AMs.map(m=>{const o=ARCH.months[m],ds=o.days.map(d=>+d.slice(8));return`<tr><td><b>${ymLabel(m)}</b></td><td>${o.days.length} days (${Math.min(...ds)}–${Math.max(...ds)})</td><td>${o.TG?'with targets':'no targets'}</td><td>saved ${esc(fdt(o.at))}</td><td>${amSt(m)}</td><td><label class="ck"><input type="checkbox" data-rm="${m}"> remove</label></td><td>${liveHas(m)?`<button type="button" class="ghost" data-uw="${m}" title="Save this month’s waybill lists from the loaded Google Sheet data">Save waybill lists</button> `:''}${(()=>{const n=issN(m);return n?`<button type="button" class="ghost" data-ui="${m}" title="Save the ${fmt(n)} records of ${ymLabel(m)} from the loaded issue file">Save Issues (${fmt(n)})</button> `:''})()}<button type="button" class="ghost" data-js="${m}" title="Plain file for the Google Apps Script summary (importFromJsonFile)">Download for Apps Script</button></td></tr>`}).join('')+'</tbody></table>':'<p class="cap">None.</p>');
   const lms=[...lm.keys()].sort();
   h+='<h3>Months in the loaded Google Sheet data</h3>'+(lms.length&&LIVE?'<table class="at"><tbody>'+lms.map(m=>{const ds=lm.get(m),dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),full=Math.min(...ds)<=1&&Math.max(...ds)>=dim;return`<tr><td><label class="ck"><input type="checkbox" data-add="${m}"${full&&!AMs.includes(m)?' checked':''}> <b>${ymLabel(m)}</b></label></td><td>${ds.length} days (${Math.min(...ds)}–${Math.max(...ds)})${full?'':' <span class="neg">— not a full month</span>'}</td><td>${AMs.includes(m)?'<span class="neg">already archived: ticking it replaces the archived copy with the sheet data</span>':''}</td></tr>`}).join('')+'</tbody></table>':'<p class="cap">'+(LIVE?'None.':'Press “Refresh data now” first, so the months of the Google Sheet are known.')+'</p>');
   h+=`<label class="pw">Password that opens the file <input type="password" id="archPw" placeholder="leave empty = the password you signed in with" autocomplete="new-password"></label>
   <div class="btns"><button type="button" class="upbtn" id="archMake">Create archive file</button><button type="button" class="upbtn alt" id="archOpen">Open an archive file…</button>${AMs.length?'<button type="button" class="upbtn alt" id="archPub" title="Area and Hub users cannot open archive.dat; this sends the archive to the Apps Script so they see their own hubs of these months">Publish archive for users</button>':''}<button type="button" class="ghost" id="archClose">Close</button><input type="file" id="archFile" accept=".dat" hidden></div>
-  <ol class="cap"><li>Tick the month(s) to archive (the month must still be complete in the Google Sheet) and press <b>Create archive file</b>. The file <b>archive.dat</b> downloads and the dashboard starts using it at once in this browser.</li>
+  <ol class="cap"><li>Tick the month(s) to archive (the month must still be complete in the Google Sheet) and press <b>Create archive file</b>. The file <b>archive.dat</b> downloads and the dashboard starts using it at once in this browser. The month’s waybill lists and its Issues (from the issue file loaded in the Issues tab) are saved on the Apps Script at the same time: wait for the message that says they were saved.</li>
+  <li>Issues of an archived month can be saved later too: load that month’s issue export in the Issues tab (no need to publish it), come back here and press <b>Save Issues</b> next to the month. Then load the current issue file again.</li>
   <li>Upload <b>archive.dat</b> to the GitHub repository next to <b>index.html</b> (replace the old one). Everyone who signs in then sees the archived months.</li>
   <li>Only then delete that month’s rows from the Google Sheet.</li>
   <li>If you change the dashboard password: sign in with the old password, open this panel, type the new password in the box above and press Create archive file again, then upload it.</li></ol>`;
@@ -2372,6 +2471,8 @@ function archPanel(){
   $('archClose').onclick=archHide;
   box.querySelectorAll('button[data-js]').forEach(b=>b.onclick=()=>{const m=b.dataset.js;saveBlob(new Blob([JSON.stringify({months:{[m]:ARCH.months[m]}})],{type:'application/json'}),'speedaf_import.json');say('speedaf_import.json downloaded ('+ymLabel(m)+'). Upload it to Google Drive, run importFromJsonFile() then refreshSnapshot() in the Apps Script, then delete the file. It is not encrypted.')});
   $('archOpen').onclick=()=>$('archFile').click();
+  box.querySelectorAll('button[data-uw],button[data-ui]').forEach(b=>b.onclick=async()=>{const m=b.dataset.uw||b.dataset.ui,isW=!!b.dataset.uw,t=b.textContent;b.disabled=true;b.textContent='Saving …';
+    try{const r=await amSave(m,{w:isW,i:!isW});amApply();say(ymLabel(m)+' saved with the archive: '+r+'.');archPanel()}catch(err){say('Could not save '+ymLabel(m)+': '+(err.message||err),1);b.disabled=false;b.textContent=t}});
   if($('archPub'))$('archPub').onclick=async()=>{const b=$('archPub');b.disabled=true;b.textContent='Publishing …';try{await pubOnline('arch',ARCH);say('Archive published for Area / Hub users ('+AMs.map(ymLabel).join(', ')+').')}catch(err){say('Could not publish the archive: '+(err.message||err),1)}finally{b.disabled=false;b.textContent='Publish archive for users'}};
   $('archFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=new Uint8Array(await f.arrayBuffer()),o=await archDecrypt(u,$('archPw').value||pass);ARCH=o;ARCH_INFO={state:'ok',from:'browser'};await idbSet('archive',u);archApply();say('Archive opened: '+Object.keys(o.months).sort().map(ymLabel).join(', ')+'.');archPanel()}catch(err){say('Archive file: '+(err.message||err),1)}};
   $('archMake').onclick=async()=>{
@@ -2379,12 +2480,20 @@ function archPanel(){
     const months=Object.assign({},ARCH&&ARCH.months||{});rm.forEach(m=>delete months[m]);
     for(const m of add){const prevTg=months[m]&&months[m].TG;months[m]=archSlice(LIVE,m,TG&&(TG.nh||TG.na||TG.total)?TG:prevTg)}
     if(!add.length&&!rm.size&&!$('archPw').value){say('Nothing to change: tick a month to add or remove.',1);return}
+    if(add.length&&!WCACHE){say('The waybill lists are still loading (or could not be loaded). Wait until they are loaded, then press Create archive file again, so the month is archived with its waybill lists.',1);return}
     const btn=$('archMake');btn.disabled=true;btn.textContent='Creating …';
     try{const obj={v:1,months,at:Date.now()},u=await archEncrypt(obj,$('archPw').value||pass);
       saveBlob(new Blob([u],{type:'application/octet-stream'}),ARCH_FILE);
       if(!$('archPw').value||$('archPw').value===pass){ARCH=obj;ARCH_INFO={state:'ok',from:'browser'};await idbSet('archive',u);archApply()}
-      say('archive.dat created ('+(Object.keys(months).sort().map(ymLabel).join(', ')||'empty')+', '+(u.length/1048576).toFixed(1)+' MB). Upload it to GitHub next to index.html before deleting rows from the Google Sheet.');archPanel();
-      pubOnline('arch',obj).then(()=>console.log('[Archive] published for users')).catch(e=>say('archive.dat created, but publishing it for Area / Hub users failed: '+(e.message||e)+'. Use “Publish archive for users”.',1))}
+      const made='archive.dat created ('+(Object.keys(months).sort().map(ymLabel).join(', ')||'empty')+', '+(u.length/1048576).toFixed(1)+' MB).';
+      pubOnline('arch',obj).then(()=>console.log('[Archive] published for users')).catch(e=>say('archive.dat created, but publishing it for Area / Hub users failed: '+(e.message||e)+'. Use “Publish archive for users”.',1));
+      if(add.length){const res=[],bad=[];
+        for(const m of add){btn.textContent='Saving '+ymLabel(m)+' waybill lists and Issues …';say(made+' Saving the waybill lists and Issues of '+ymLabel(m)+' on the Apps Script … (keep this page open)');
+          try{res.push(ymLabel(m)+': '+await amSave(m,{w:true,i:true}))}catch(err){bad.push(ymLabel(m)+' ('+(err.message||err)+')')}}
+        amApply();archPanel();
+        if(bad.length)say(made+' But the waybill lists / Issues could NOT be saved for '+bad.join(', ')+'. Do not delete those rows from the Google Sheet yet; open Month archive again and press “Save waybill lists” / “Save Issues” next to the month.',1);
+        else say(made+' Saved on the Apps Script: '+res.join(' | ')+'. Upload archive.dat to GitHub next to index.html before deleting rows from the Google Sheet.')}
+      else{say(made+' Upload it to GitHub next to index.html before deleting rows from the Google Sheet.');archPanel()}}
     catch(err){say('Could not create the archive: '+(err.message||err),1)}finally{btn.disabled=false;btn.textContent='Create archive file'}
   };
 }
@@ -2579,11 +2688,11 @@ async function issFromFile(file){
 }
 async function issLoad(pass){
   let site=null,local=null,srv=await issServer(pass);
-  if(ROLE!=='admin'){ISS=srv;ISS_INFO=srv?{state:'ok',from:'online'}:{state:'none'};return ISS}
+  if(ROLE!=='admin'){issSet(srv);ISS_INFO=srv?{state:'ok',from:'online'}:{state:'none'};return ISS}
   try{if(pass){const r=await fetch(ISS_FILE+'?v='+Date.now(),{cache:'no-store'});if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(new TextDecoder().decode(u.slice(0,ARCH_MAGIC.length))===ARCH_MAGIC)site=await archDecrypt(u,pass)}}}catch(e){ISS_INFO={state:'err',msg:String(e.message||e)}}
   try{local=await idbGet('issues')}catch(e){}
   const pick=[srv,site,local].filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0];
-  if(pick){ISS=pick;ISS_INFO={state:'ok',from:pick===srv?'online':pick===site?'site':'browser'}}
+  if(pick){issSet(pick);ISS_INFO={state:'ok',from:pick===srv?'online':pick===site?'site':'browser'}}
   return ISS;
 }
 function issAreaOf(h){const k=nk(h),i=D.hubs.indexOf(h);return(TG.hubMap&&TG.hubMap[k])||(i>=0?D.hubArea[i]:'')||(typeof ASR_AREA!=='undefined'&&ASR_AREA[k])||'Unassigned'}
@@ -2676,10 +2785,10 @@ function issWire(){
   $('iss').querySelectorAll('tr.ity:not(.mxt)').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.ty;ISSV.open.has(k)?ISSV.open.delete(k):ISSV.open.add(k);renderIss()});
   const ia=$('issAll');if(ia)ia.onclick=()=>{const ks=[...$('iss').querySelectorAll('tr.ity:not(.mxt)')].map(t=>t.dataset.ty);if(ks.every(k=>ISSV.open.has(k)))ISSV.open.clear();else ks.forEach(k=>ISSV.open.add(k));renderIss()};
   $('issFile').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const b=$('issLoadBtn');b.disabled=true;b.textContent='Reading the file …';
-    try{const o=await issFromFile(fl);ISS=o;ISS_INFO={state:'ok',from:'browser'};await idbSet('issues',o);say('Issue file loaded: '+fmt(o.w.length)+' records ('+o.first+' to '+o.last+'). It is kept in this browser; press “Publish online for all users” so every user sees it (each one only his hubs).');renderIss()}
+    try{const o=await issFromFile(fl);issSet(o);ISS_INFO={state:'ok',from:'browser'};await idbSet('issues',o);say('Issue file loaded: '+fmt(o.w.length)+' records ('+o.first+' to '+o.last+'). It is kept in this browser; press “Publish online for all users” so every user sees it (each one only his hubs).');renderIss()}
     catch(err){say('Issue file: '+(err.message||err),1);b.disabled=false;b.textContent='Load issue file…'}};
-  const sh=$('issShare');if(sh)sh.onclick=async()=>{if(META.demo){say('Sign in first.',1);return}
-    sh.disabled=true;sh.textContent='Publishing …';try{const r=await pubOnline('iss',ISS);ISS_INFO={state:'ok',from:'online'};say('Issue file published online ('+fmt(ISS.w.length)+' records, '+r.parts+' part'+(r.parts>1?'s':'')+'). Every user now sees it when he signs in or refreshes; Area and Hub users see only their own hubs.');renderIss()}catch(err){say('Could not publish the issue file: '+(err.message||err),1);sh.disabled=false;sh.textContent='Publish online for all users'}};
+  const sh=$('issShare');if(sh)sh.onclick=async()=>{if(META.demo){say('Sign in first.',1);return}if(!ISS_BASE){say('Load an issue file first (the archived Issues are already saved with their months).',1);return}
+    sh.disabled=true;sh.textContent='Publishing …';try{const r=await pubOnline('iss',ISS_BASE);ISS_INFO={state:'ok',from:'online'};say('Issue file published online ('+fmt(ISS_BASE.w.length)+' records, '+r.parts+' part'+(r.parts>1?'s':'')+'). Every user now sees it when he signs in or refreshes; Area and Hub users see only their own hubs.');renderIss()}catch(err){say('Could not publish the issue file: '+(err.message||err),1);sh.disabled=false;sh.textContent='Publish online for all users'}};
   const cv=$('issCsv');if(cv)cv.onclick=()=>{const X=IX(),Dd=X.dict,sel=issSel(),q=v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     const lines=X.ns?[['Waybill No.','Last out date','Hub','Area','Customer','Courier','Last issue from this hub','Issue detail','Last issue time','Attempts (out for delivery)','Issues from this hub','Attempts and issues','Waybill Status (issue file)','Return Status','COD','Note'].join(',')]
       :[['Waybill No.','Registration time','Hub (Registration Site)','Area','Customer','Issue type','Issue detail','Times registered','Courier (Operator)','Waybill Status','Return Status','COD'].join(',')];
@@ -3152,7 +3261,7 @@ function applyFilters(s){
 /* waybill numbers for the click-through lists (pre-grouped snapshot): fetched in the background, compressed parts */
 let WCACHE=null;
 async function loadWaybills(wp,pass,DD,stamp){
-  if(WCACHE&&WCACHE.stamp===stamp&&stamp){DD.W=remapW(WCACHE.W,DD._wmap);META.wstate='ok';return}
+  if(WCACHE&&WCACHE.stamp===stamp&&stamp){DD.W=addHeavyW(remapW(WCACHE.W,DD._wmap),DD);META.wstate='ok';return}
   META.wstate='loading';
   try{
     const get=async k=>{const r=await fetch(apiUrl(pass,'part='+k),{redirect:'follow',cache:'no-store'});const t=(await r.text()).trim();if(!t||/^[<{]/.test(t)||/^(unauthori|bad part)/i.test(t))throw new Error('waybill part '+k+' could not be read');return t};
@@ -3163,7 +3272,7 @@ async function loadWaybills(wp,pass,DD,stamp){
     const[td,ts]=await Promise.all([unpack('d',wp.d),unpack('s',wp.s)]);
     const W={d:parse(td,0),s:parse(ts,1)};
     if(D!==DD)return;
-    D.W=remapW(W,D._wmap);WCACHE={stamp,W};{const ff=F();if((hasCour(ff)&&(ff.cust!==''||S.dim==='cust'))||(S.dim==='cour'&&ff.cust!=='')||S.dim==='iss'||S.dim==='zn'||(S.dim==='cour'&&S.view==='wd')||(S.dim==='cust'&&S.view==='cz'))setTimeout(render,0)}META.wstate='ok';console.log('[Waybills] loaded: '+W.d.w.length+' out-for-delivery, '+W.s.w.length+' Signed');
+    WCACHE={stamp,W};D.W=addHeavyW(remapW(W,D._wmap),D);{const ff=F();if((hasCour(ff)&&(ff.cust!==''||S.dim==='cust'))||(S.dim==='cour'&&ff.cust!=='')||S.dim==='iss'||S.dim==='zn'||(S.dim==='cour'&&S.view==='wd')||(S.dim==='cust'&&S.view==='cz'))setTimeout(render,0)}META.wstate='ok';console.log('[Waybills] loaded: '+W.d.w.length+' out-for-delivery, '+W.s.w.length+' Signed');
   }catch(e){if(D===DD){META.wstate='err';META.werr=String(e.message||e)}console.warn('[Waybills]',e)}
 }
 let LOADING=false;
@@ -4510,8 +4619,8 @@ function znDrill(n){
     for(let i=0;i<S2.w.length;i++){const d=S2.day[i];if(d<f.from||d>f.to)continue;const h=S2.hub[i];if(!znHubOk(f,h))continue;if(q.h>=0&&h!==q.h)continue;if(q.z!=null&&S2.zone[i]!==q.z)continue;
       if(f.ship!==''&&S2.ship[i]!=f.ship)continue;if(f.cust!==''&&S2.cust[i]!=f.cust)continue;if(hasCour(f)&&S2.cour[i]!=f.cour)continue;
       rows.push({w:S2.w[i],hub:D.hubs[h],cust:D.customers[S2.cust[i]]||'',cour:D.couriers[S2.cour[i]]||'',v:[S2.w[i],D.days[d],D.hubs[h],D.hubArea[h]||'',znBlank(D.zones[S2.zone[i]]),S2.ship[i]?'Fulfillment':'Local',D.customers[S2.cust[i]]||'',D.couriers[S2.cour[i]]||'',SPD[S2.cls[i]]]})}
-    const arch=D._arch&&(()=>{for(let i=f.from;i<=f.to;i++)if(isArchDay(i))return true;return false})();
-    DR=Object.assign(base,{tabs:[{key:'zn',label:'Signed',rows}],cols:['Waybill No.','Signed day','Hub','Area','Receiver area','Ship Mode','Customer','Courier','Speed'],row:r=>r.v,note:arch?'Archived months keep only their numbers, so their waybills are not in this list.':''})}
+    const arch=D._arch&&(()=>{for(let i=f.from;i<=f.to;i++)if(archNoW(i))return true;return false})();
+    DR=Object.assign(base,{tabs:[{key:'zn',label:'Signed',rows}],cols:['Waybill No.','Signed day','Hub','Area','Receiver area','Ship Mode','Customer','Courier','Speed'],row:r=>r.v,note:arch?'Some archived days have no saved waybill list, so their waybills are not in this list.':''})}
   $('drQ').value='';$('dr').hidden=false;document.documentElement.classList.add('drOpen');drShow();$('drX').focus()}
 /* small xlsx writer (no outside library): sheets [{name,rows,widths,fmt:{col:'pct'|'dec'|'int'},freeze:[x,y]}] */
 async function znXlsx(sheets){
