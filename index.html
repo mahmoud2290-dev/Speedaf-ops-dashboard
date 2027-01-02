@@ -695,9 +695,9 @@ function friCalc(SD,dayMap){
   const cache=new Map(),get=i=>{let m=cache.get(i);if(!m){m=dayMap(i);cache.set(i,m)}return m},R=new Map();
   SD.forEach((s,j)=>{const m=get(s.i),bm=s.base.map(get);
     for(const[k,o]of m){if(!o||(o.del<=0&&o.col<=0))continue;
-      let r=R.get(k);if(!r){r={name:k,d:new Array(SD.length).fill(null),sig:0,sigB:0,base:0,d1:0,n:0};R.set(k,r)}
+      let r=R.get(k);if(!r){r={name:k,d:new Array(SD.length).fill(null),sig:0,sigB:0,base:0,d1:0,n:0,del:0};R.set(k,r)}
       let t=0,n=0;for(const x of bm){const b=x.get(k);if(b&&(b.del>0||b.col>0)){t+=b.col;n++}}
-      const base=n?t/n:null;r.d[j]={sig:o.col,base,ach:base?o.col/base:null,d1:o.d1||0,nb:n};r.sig+=o.col;r.d1+=o.d1||0;r.n++;if(base){r.base+=base;r.sigB+=o.col}}});
+      const base=n?t/n:null;r.d[j]={sig:o.col,base,ach:base?o.col/base:null,d1:o.d1||0,nb:n};r.sig+=o.col;r.del+=Math.max(0,o.del||0);r.d1+=o.d1||0;r.n++;if(base){r.base+=base;r.sigB+=o.col}}});
   R.forEach(r=>{r.ach=r.base?r.sigB/r.base:null});return R}
 const friTip=x=>x?fmt(x.sig)+' Signed ÷ average '+(x.base!=null?znF1(x.base):'—')+' of '+x.nb+' day'+(x.nb===1?'':'s')+' before':'';
 /* one Local / Fulfillment cell: bar = Local share, text Local % / Fulfillment % */
@@ -886,7 +886,7 @@ function render(){
   cmpStrip(f);
   if(!C.some(c=>c[0]===S.sort))S.sort=C[0][0];
   const sc=C.find(c=>c[0]===S.sort);
-  const qok=o=>!S.q||o.name.toLowerCase().includes(S.q.toLowerCase()),kok=o=>DM!=='cour'||!XF.kmin||o.del>=XF.kmin,rowsN=[...m.values()].filter(o=>(o.del+o.col)>0&&qok(o)&&kok(o));
+  const qok=o=>!S.q||o.name.toLowerCase().includes(S.q.toLowerCase()),kok=o=>DM!=='cour'||!XF.kmin||(S.view==='fri'?(o.fr?o.fr.del:0):o.del)>=XF.kmin,rowsN=[...m.values()].filter(o=>(o.del+o.col)>0&&qok(o)&&kok(o));
   let rows=CT?CT.rows.filter(o=>qok(o)&&kok(o)):rowsN.slice();if(DM==='cour')XCNT.cour=rows.length;
   rows.sort((a,b)=>{const x=sc[2](a),y=sc[2](b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(y-x)*-S.dir});
   const n=rows.length;LAST={C,rows,dim:DM,view:S.view,cmp:CT&&CT.R};CH={all:CT?rowsN:rows,tot,f,tfor,tA,tL,dim:DM};rows=rows.slice(0,S.lim);
@@ -3903,7 +3903,7 @@ function friCard(FR,f){
   el.hidden=false;
   el.innerHTML=`<div class="bh ihrow"><h3>Friday &amp; holidays</h3><span>${FR.SD.length?FR.SD.length+' bonus day'+(FR.SD.length>1?'s':'')+' in the period':'No Friday or holiday in the period'} · ${fmt(HOL.list.length)} holiday${HOL.list.length===1?'':'s'} set</span>${adm?'<button type="button" id="holEdit">Holidays</button>':''}</div>`
    +(FR.SD.length?`<div class="wrap bonwrap"><table><thead><tr><th>Day</th><th>Type</th><th>Signed</th><th>Average of the days before</th><th>Days compared</th><th>Achievement</th><th>D1</th></tr></thead><tbody>${lines}${T&&T.base?`<tr class="tot"><td colspan="2">All these days</td><td class="be">${fmt(T.sig)}</td><td class="be">${znF1(T.base)}</td><td class="bx">sum of the averages</td><td class="be ${T.ach>=1?'pos':'neg'}">${pf(T.ach)}</td><td class="be">${fmt(T.d1)}</td></tr>`:''}</tbody></table></div>`:'')
-   +`<p class="cap" style="margin:8px 0 0">Achievement = Signed on the day ÷ the average Signed of the normal days (Monday to Thursday, not holidays) from Monday of that week up to the day before; with none, Monday–Thursday of the week before. A holiday on Thursday takes that Friday’s place (the Friday is then a normal day). For a courier the average uses only the days he worked. D1 on these days earns the Friday / holiday bonus extra.${skip.length?' '+esc(skip.join('; '))+'.':''}</p>`;
+   +`<p class="cap" style="margin:8px 0 0">Achievement = Signed on the day ÷ the average Signed of the normal days (Monday to Thursday, not holidays) from Monday of that week up to the day before; with none, Monday–Thursday of the week before. A holiday on Thursday takes that Friday’s place (the Friday is then a normal day). For a courier the average uses only the days he worked. D1 on these days earns the Friday / holiday bonus extra. In this view the Couriers ≥ filter counts the waybills out for delivery on these days only.${skip.length?' '+esc(skip.join('; '))+'.':''}</p>`;
   const hb=$('holEdit');if(hb)hb.onclick=()=>holShow();
 }
 /* ---------- Holidays editor (Admin): kept on the Apps Script, every user gets it ---------- */
@@ -4483,9 +4483,8 @@ function znFriRows(f){
   const SD=friDays(f),all=ZN.mode==='all',key=(h,z)=>all?'*|'+z:h+'|'+z;let wait=false;
   const walk=(i,kf)=>{const m=new Map();if(!znWalk(f,i,i,(h,z,n,d1)=>{const k=kf(h,z);let o=m.get(k);if(!o){o={col:0,del:0,d1:0};m.set(k,o)}o.col+=n;o.del+=n;o.d1+=d1}))wait=true;return m};
   const RZ=friCalc(SD,i=>walk(i,key)),RH=friCalc(SD,i=>walk(i,h=>all?-1:h));
-  /* the "Areas ≥" filter: delivered in the whole selected period, like This period */
-  const pn=new Map();if(XF.zmin&&!znWalk(f,f.from,f.to,(h,z,n)=>{const k=key(h,z);pn.set(k,(pn.get(k)||0)+n)}))wait=true;
-  const ok=r=>!XF.zmin||(pn.get(r.name)||0)>=XF.zmin;
+  /* the "Areas ≥" filter in this view: delivered on the bonus days only */
+  const ok=r=>!XF.zmin||r.sig>=XF.zmin;
   const hubs=[...RH.values()].sort((a,b)=>b.sig-a.sig).map(t=>({t,h:t.name,rows:[...RZ.values()].filter(r=>(all||+String(r.name).split('|')[0]===t.name)&&ok(r)).sort((a,b)=>b.sig-a.sig)})).filter(g=>!XF.zmin||g.rows.length);
   XCNT.zn=hubs.reduce((a,g)=>a+g.rows.length,0);
   return{SD,hubs,wait,all}}
@@ -4500,7 +4499,7 @@ function znFriHtml(f){
   for(const g of X.hubs){const hn=g.h<0?'All hubs':D.hubs[g.h],open=X.all||X.hubs.length===1||ZN.open.has(g.h),show=open?g.rows:g.rows.slice(0,LIM);
     body+=line(hn,g.t,1,0)+show.map(r=>line(zName(r),r,0,1)).join('');
     if(!open&&g.rows.length>LIM)body+=`<tr><td colspan="${X.SD.length+4}" class="name" style="padding-left:22px"><a href="#" data-zo="${g.h}">▾ Show all ${fmt(g.rows.length)} areas of ${esc(hn)}</a></td></tr>`}
-  return`<p class="cap">Signed on each bonus day ÷ the average Signed of the normal days before it (Monday to Thursday, not holidays, from Monday of that week; with none, Monday–Thursday of the week before). A holiday on Thursday takes that Friday’s place. Hover a % to see the numbers.</p>
+  return`<p class="cap">Signed on each bonus day ÷ the average Signed of the normal days before it (Monday to Thursday, not holidays, from Monday of that week; with none, Monday–Thursday of the week before). A holiday on Thursday takes that Friday’s place. Hover a % to see the numbers. In this view the Areas ≥ filter counts the delivered on these days only.</p>
   <div class="wrap"><table class="it znt"><thead><tr><th class="l">${X.all?'Receiver area':'Hub / receiver area'}</th>${X.SD.map(sd=>`<th>${sd.kind.t==='hol'?'🎉 ':''}${esc(friLbl(sd.ds))}</th>`).join('')}<th>Signed on these days</th><th>D1 on these days</th><th>Achievement (all these days)</th></tr></thead><tbody>${body}</tbody></table></div>`}
 function znRender(){
   const el=$('zn');ZN.q=[];{const bar=$('cminBar');if(bar&&el.contains(bar))$('q').insertAdjacentElement('afterend',bar)}
