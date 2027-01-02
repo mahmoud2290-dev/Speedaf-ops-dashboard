@@ -432,7 +432,8 @@ html.printing{background:#fff!important}html.printing body{background:transparen
 #friCard{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;max-width:980px}
 #friCard .bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}#friCard .bh h3{font-size:15px;margin:0}#friCard .bh span{font-size:12.5px;color:var(--mut)}
 #friCard .bh button{margin-left:auto;font:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-#friCard .bonwrap{margin:0;max-height:none}#friCard .bonwrap table{min-width:0;width:100%}#friCard td{font-size:13.5px}#friCard td.bx{color:var(--mut);font-size:12.5px}#friCard td.be{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#friCard tr.tot td{border-top:2px solid var(--line)}
+#friCard .bonwrap{margin:0;max-height:none}#friCard .bonwrap table{min-width:0;width:100%}#friCard td{font-size:13.5px}#friCard td.bx{color:var(--mut);font-size:12.5px}#friCard td.be{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#friCard tr.tot td{border-top:2px solid var(--line)}#friCard td.pos{color:var(--pos,#2e9d5b)}#friCard td.neg{color:var(--neg,#d9534f)}
+#friCard .frnx{margin-top:10px;padding:10px 12px;border:1px dashed var(--acc);border-radius:10px;font-size:14px;line-height:1.6}#friCard .frnx .big{font-size:18px;color:var(--acc)}#friCard .frnx .mu{color:var(--mut);font-size:12.5px}
 #bonCard{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;max-width:720px}
 #bonCard .bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}#bonCard .bh h3{font-size:15px;margin:0}#bonCard .bh span{font-size:12.5px;color:var(--mut)}
 #bonCard .bh button{margin-left:auto;font:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -699,6 +700,16 @@ function friCalc(SD,dayMap){
       let t=0,n=0;for(const x of bm){const b=x.get(k);if(b&&(b.del>0||b.col>0)){t+=b.col;n++}}
       const base=n?t/n:null;r.d[j]={sig:o.col,base,ach:base?o.col/base:null,d1:o.d1||0,nb:n};r.sig+=o.col;r.del+=Math.max(0,o.del||0);r.d1+=o.d1||0;r.n++;if(base){r.base+=base;r.sigB+=o.col}}});
   R.forEach(r=>{r.ach=r.base?r.sigB/r.base:null});return R}
+/* bonus-day target: Signed on the day ÷ the average of the days before it must reach this share (per month, set with the holidays) */
+const FRI_TG_DEF={'2026-12':.5,'2027-01':.55};
+function friTg(ds){const m=ds.slice(0,7),T=Object.assign({},FRI_TG_DEF,HOL.tg||{});if(T[m]!=null)return +T[m];const ks=Object.keys(T).filter(k=>k<=m).sort();return ks.length?+T[ks[ks.length-1]]:null}
+const friNeed=(base,t)=>base==null||t==null?null:Math.ceil(base*t-1e-9);
+/* the next bonus day after the last day of the data, with its comparison days that are already in the data */
+function friNext(){if(!D||!D.days||!D.days.length)return null;const last=D.days[D.days.length-1];let ds=null;for(let k=1;k<=21;k++){const x=dayAdd(last,k);if(dayKind(x)){ds=x;break}}if(!ds)return null;
+  const DI=new Map(D.days.map((d,i)=>[d,i])),bd=friBaseDates(ds);return{ds,kind:dayKind(ds),bd,base:bd.map(d=>DI.get(d)).filter(x=>x!=null),t:friTg(ds)}}
+/* average of the comparison days of the next bonus day, per key (same rules: a courier only on the days he worked) */
+function friNextCalc(NX,dayMap){const R=new Map();if(!NX||!NX.base.length)return R;const bm=NX.base.map(dayMap),keys=new Set();bm.forEach(m=>m.forEach((o,k)=>keys.add(k)));
+  for(const k of keys){let t=0,n=0;for(const m of bm){const b=m.get(k);if(b&&(b.del>0||b.col>0)){t+=b.col;n++}}if(n)R.set(k,{base:t/n,n,need:friNeed(t/n,NX.t)})}return R}
 const friTip=x=>x?fmt(x.sig)+' Signed ÷ average '+(x.base!=null?znF1(x.base):'—')+' of '+x.nb+' day'+(x.nb===1?'':'s')+' before':'';
 /* one Local / Fulfillment cell: bar = Local share, text Local % / Fulfillment % */
 function mixTd(l,fl,extra){const t=l+fl;if(!t)return'<td class="n">—</td>';const fp=Math.round(fl/t*1000)/10,lp=Math.round((100-fp)*10)/10;
@@ -861,7 +872,8 @@ function render(){
   const dt=[...m.values()].reduce((a,o)=>a+o.del,0);
   if(S.view==='bon'){const NF='\u0000notFriday',mf=agg(cubeFor(f,DM),f,r=>isFri(r[0])?kf(r):NF);m.forEach((o,k)=>{const x=mf.get(k);o.fd1=x?x.d1:0;o.fd2=x?x.d2:0})}
   let FR=null;if(S.view==='fri'){const one=(i,kfn,dm)=>{const g=Object.assign({},f,{from:i,to:i});return agg(cubeFor(g,dm),g,kfn)};
-    FR={SD:friDays(f)};FR.R=friCalc(FR.SD,i=>one(i,kf,DM));FR.T=friCalc(FR.SD,i=>one(i,()=>'t')).get('t')||null;m.forEach((o,k)=>{o.fr=FR.R.get(k)||null})}
+    FR={SD:friDays(f)};FR.R=friCalc(FR.SD,i=>one(i,kf,DM));FR.T=friCalc(FR.SD,i=>one(i,()=>'t')).get('t')||null;m.forEach((o,k)=>{o.fr=FR.R.get(k)||null});
+    FR.NX=f.to===D.days.length-1?friNext():null;if(FR.NX){FR.NR=friNextCalc(FR.NX,i=>one(i,kf,DM));FR.NT=friNextCalc(FR.NX,i=>one(i,()=>'t')).get('t')||null;m.forEach((o,k)=>{o.nx=FR.NR.get(k)||null})}}
   const MIX=(DM==='hub'||DM==='area'||DM==='cour')&&f.ship===''?[['mix','Local / Fulfillment',o=>o.del?o.f/o.del:null,'mix']]:[];
   const cls=o=>o.d1+o.d2+o.d3;
   const tfor=(o,k)=>{if(f.cust!==''||(k===0&&f.ship!=='')||(k===1&&f.ship==='1'))return null;if(k===1&&!o.l)return null;if(k===0&&!o.del)return null;const v=DM==='hub'?TGC.hubs[nk(o.name)]:DM==='area'?TGC.areas[o.name]:null;return v?v[k]:null};
@@ -878,8 +890,9 @@ function render(){
     ['d2','D2 shipments',o=>o.d2,'n'],['b2','D2 bonus (×'+R.d2+')',o=>o.d2*R.d2,'n'],
     ['b12','D1 + D2 without the Friday / holiday extra',o=>o.d1*R.d1+o.d2*R.d2,'n'],
     ['bt','Total bonus (EGP)',o=>o.d1*R.d1+o.fd1*R.fri+o.d2*R.d2,'n']]})():S.view==='fri'?[
-    ...FR.SD.map((sd,j)=>['s'+j,(sd.kind.t==='hol'?'🎉 ':'')+friLbl(sd.ds),o=>o.fr&&o.fr.d[j]?o.fr.d[j].ach:null,'a',o=>friTip(o.fr&&o.fr.d[j])]),
-    ['fsig','Signed on these days',o=>o.fr?o.fr.sig:null,'n'],['fd1','D1 on these days',o=>o.fr?o.fr.d1:null,'n'],['fach','Achievement (all these days)',o=>o.fr?o.fr.ach:null,'a',o=>o.fr?fmt(o.fr.sigB)+' Signed ÷ '+znF1(o.fr.base)+' (sum of the averages)':'']]:[
+    ...FR.SD.map((sd,j)=>{const t=friTg(sd.ds);return['s'+j,(sd.kind.t==='hol'?'🎉 ':'')+friLbl(sd.ds)+(t!=null?' (target '+Math.round(t*100)+'%)':''),o=>o.fr&&o.fr.d[j]?o.fr.d[j].ach:null,'at',o=>{const x=o.fr&&o.fr.d[j];return friTip(x)+(x&&t!=null&&x.base!=null?' · target '+Math.round(t*100)+'% = '+friNeed(x.base,t)+' Signed':'')},()=>t]}),
+    ['fsig','Signed on these days',o=>o.fr?o.fr.sig:null,'n'],['fd1','D1 on these days',o=>o.fr?o.fr.d1:null,'n'],['fach','Achievement (all these days, target)',o=>o.fr?o.fr.ach:null,'at',o=>o.fr?fmt(o.fr.sigB)+' Signed ÷ '+znF1(o.fr.base)+' (sum of the averages)':'',()=>FR.SD.length?friTg(FR.SD[FR.SD.length-1].ds):null],
+    ...(FR.NX?[['nxb','Average before '+friLbl(FR.NX.ds),o=>o.nx?Math.round(o.nx.base*10)/10:null,'n'],['nxn','Needed on '+(FR.NX.kind.t==='hol'?'🎉 ':'')+friLbl(FR.NX.ds)+(FR.NX.t!=null?' ('+Math.round(FR.NX.t*100)+'%)':''),o=>o.nx?o.nx.need:null,'n']]:[])]:[
     ['col','Signed',o=>o.col,'n'],...MIX,['d1','D1',o=>o.d1,'n'],['d1p','D1 rate',o=>pc(o.d1,cls(o)),'p'],['d2','D2',o=>o.d2,'n'],['d2p','D2 rate',o=>pc(o.d2,cls(o)),'p'],['d3p','Over 2 days',o=>pc(o.d3,cls(o)),'p2'],['u','Unclassified',o=>o.u,'n']
   ];
   const CT=S.view==='cmp'?cmpTable(f,DM,kf,tfor):null;if(CT)C=CT.C;
@@ -891,7 +904,7 @@ function render(){
   rows.sort((a,b)=>{const x=sc[2](a),y=sc[2](b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(y-x)*-S.dir});
   const n=rows.length;LAST={C,rows,dim:DM,view:S.view,cmp:CT&&CT.R};CH={all:CT?rowsN:rows,tot,f,tfor,tA,tL,dim:DM};rows=rows.slice(0,S.lim);
   $('thead').innerHTML='<tr><th>'+DIMS[DM]+'</th>'+C.map(c=>`<th data-s="${c[0]}" class="${c[0]===S.sort?'on':''}">${c[1]}${c[0]===S.sort?(S.dir<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
-  $('tbody').innerHTML=rows.map(o=>'<tr><td class="name" title="'+o.name+'">'+o.name+'</td>'+C.map(c=>{const v=c[2](o);if(v==null)return'<td class="n">—</td>';if(c[3]==='n')return`<td class="n">${fmt(v)}</td>`;if(c[3]==='g')return`<td class="g ${v>=0?'pos':'neg'}">${gs(v)}</td>`;if(c[3]==='gv')return`<td class="g ${v>=0?'pos':'neg'}">${(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)}%</td>`;if(c[3]==='a')return`<td class="a ${v>=1?'pos':'neg'}"${c[4]?' title="'+esc(c[4](o))+'"':''}>${pf(v)}</td>`;if(c[3]==='pt')return`<td class="pt">${pf(v)}</td>`;if(c[3]==='mix'){const fp=Math.round(v*1000)/10,lp=Math.round((100-fp)*10)/10;return`<td class="mix" title="Local ${fmt(o.l)} (${lp}%) · Fulfillment ${fmt(o.f)} (${fp}%)"><span class="mixbar" aria-hidden="true"><i style="width:${lp}%"></i></span><span class="mixt">${100-Math.round(fp)}% / ${Math.round(fp)}%</span></td>`}return`<td class="${c[3]}" style="--p:${Math.min(v,1)*100}">${pf(v)}</td>`}).join('')+'</tr>').join('');
+  $('tbody').innerHTML=rows.map(o=>'<tr><td class="name" title="'+o.name+'">'+o.name+'</td>'+C.map(c=>{const v=c[2](o);if(v==null)return'<td class="n">—</td>';if(c[3]==='n')return`<td class="n">${fmt(v)}</td>`;if(c[3]==='g')return`<td class="g ${v>=0?'pos':'neg'}">${gs(v)}</td>`;if(c[3]==='gv')return`<td class="g ${v>=0?'pos':'neg'}">${(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)}%</td>`;if(c[3]==='a')return`<td class="a ${v>=1?'pos':'neg'}"${c[4]?' title="'+esc(c[4](o))+'"':''}>${pf(v)}</td>`;if(c[3]==='at'){const t=c[5]?c[5](o):1;return`<td class="a ${t!=null&&v>=t?'pos':'neg'}"${c[4]?' title="'+esc(c[4](o))+'"':''}>${pf(v)}</td>`}if(c[3]==='pt')return`<td class="pt">${pf(v)}</td>`;if(c[3]==='mix'){const fp=Math.round(v*1000)/10,lp=Math.round((100-fp)*10)/10;return`<td class="mix" title="Local ${fmt(o.l)} (${lp}%) · Fulfillment ${fmt(o.f)} (${fp}%)"><span class="mixbar" aria-hidden="true"><i style="width:${lp}%"></i></span><span class="mixt">${100-Math.round(fp)}% / ${Math.round(fp)}%</span></td>`}return`<td class="${c[3]}" style="--p:${Math.min(v,1)*100}">${pf(v)}</td>`}).join('')+'</tr>').join('');
   $('tbody').querySelectorAll('tr').forEach((tr,i)=>{tr.dataset.i=i;tr.querySelectorAll('td').forEach((td,j)=>{if(j)td.dataset.c=C[j-1][0]})});
   $('more').hidden=n<=S.lim;$('more').textContent='Show all ('+n+')';
   if(typeof bonusCard==='function')bonusCard(S.view==='bon'?rowsN:null,f);
@@ -3898,29 +3911,35 @@ function friCard(FR,f){
   const el=$('friCard');if(!el)return;
   if(!FR||['asr','iss','sla','pd','inv','zn'].includes(S.dim)){el.hidden=true;el.innerHTML='';return}
   const T=FR.T,adm=ROLE==='admin'&&!META.demo,H=holMap();
-  const lines=FR.SD.map((sd,j)=>{const x=T&&T.d[j];return`<tr><td>${esc(friLbl(sd.ds))}</td><td>${sd.kind.t==='hol'?'🎉 '+esc(sd.kind.name):'Friday'}</td><td class="be">${x?fmt(x.sig):'—'}</td><td class="be">${x&&x.base!=null?znF1(x.base):'—'}</td><td class="bx">${esc(sd.bd.map(friLbl).join(', '))}${sd.base.length<sd.bd.length?' (some not in the data)':''}</td><td class="be ${x&&x.ach!=null?(x.ach>=1?'pos':'neg'):''}">${x&&x.ach!=null?pf(x.ach):'—'}</td><td class="be">${x?fmt(x.d1):'—'}</td></tr>`}).join('');
+  const lines=FR.SD.map((sd,j)=>{const x=T&&T.d[j],t=friTg(sd.ds),nd=x?friNeed(x.base,t):null,ok=x&&nd!=null?x.sig>=nd:null;return`<tr><td>${esc(friLbl(sd.ds))}</td><td>${sd.kind.t==='hol'?'🎉 '+esc(sd.kind.name):'Friday'}</td><td class="be">${x?fmt(x.sig):'—'}</td><td class="be">${x&&x.base!=null?znF1(x.base):'—'}</td><td class="bx">${esc(sd.bd.map(friLbl).join(', '))}${sd.base.length<sd.bd.length?' (some not in the data)':''}</td><td class="be ${x&&x.ach!=null&&t!=null?(x.ach>=t?'pos':'neg'):''}">${x&&x.ach!=null?pf(x.ach):'—'}</td><td class="be">${t!=null?Math.round(t*100)+'%':'—'}</td><td class="be">${nd!=null?fmt(nd):'—'}</td><td class="be ${ok==null?'':ok?'pos':'neg'}">${ok==null?'—':ok?'✅ met':'❌ '+fmt(nd-x.sig)+' short'}</td><td class="be">${x?fmt(x.d1):'—'}</td></tr>`}).join('');
+  const NX=FR.NX,NT=FR.NT,nxBox=NX?`<div class="frnx"><b>Next bonus day: ${NX.kind.t==='hol'?'🎉 '+esc(NX.kind.name)+' — ':''}${esc(friLbl(NX.ds))}</b>${NX.t!=null?` · target ${Math.round(NX.t*100)}% of the average`:' · no target set for this month'}<br>${NT?`Average of ${esc(NX.bd.filter((d,i)=>true).map(friLbl).join(', '))}${NX.base.length<NX.bd.length?` <span class="mu">(${NX.base.length} of ${NX.bd.length} days so far — it updates with every day of data)</span>`:''}: <b>${znF1(NT.base)}</b> Signed a day${NT.need!=null?` → to reach the target you need <b class="big">${fmt(NT.need)}</b> Signed on ${esc(friLbl(NX.ds))}`:''}.`:`Its comparison days (${esc(NX.bd.map(friLbl).join(', '))}) are not in the data yet.`}${NT?' The table shows the average and the number needed for every row.':''}</div>`:'';
   const skip=[];for(let i=f.from;i<=f.to;i++){const ds=D.days[i];if(dowOf(ds)===5&&!H.has(ds)&&H.has(dayAdd(ds,-1)))skip.push(friLbl(ds)+' is a normal day (Thursday '+friLbl(dayAdd(ds,-1))+' is a holiday: '+H.get(dayAdd(ds,-1))+')')}
   el.hidden=false;
   el.innerHTML=`<div class="bh ihrow"><h3>Friday &amp; holidays</h3><span>${FR.SD.length?FR.SD.length+' bonus day'+(FR.SD.length>1?'s':'')+' in the period':'No Friday or holiday in the period'} · ${fmt(HOL.list.length)} holiday${HOL.list.length===1?'':'s'} set</span>${adm?'<button type="button" id="holEdit">Holidays</button>':''}</div>`
-   +(FR.SD.length?`<div class="wrap bonwrap"><table><thead><tr><th>Day</th><th>Type</th><th>Signed</th><th>Average of the days before</th><th>Days compared</th><th>Achievement</th><th>D1</th></tr></thead><tbody>${lines}${T&&T.base?`<tr class="tot"><td colspan="2">All these days</td><td class="be">${fmt(T.sig)}</td><td class="be">${znF1(T.base)}</td><td class="bx">sum of the averages</td><td class="be ${T.ach>=1?'pos':'neg'}">${pf(T.ach)}</td><td class="be">${fmt(T.d1)}</td></tr>`:''}</tbody></table></div>`:'')
-   +`<p class="cap" style="margin:8px 0 0">Achievement = Signed on the day ÷ the average Signed of the normal days (Monday to Thursday, not holidays) from Monday of that week up to the day before; with none, Monday–Thursday of the week before. A holiday on Thursday takes that Friday’s place (the Friday is then a normal day). For a courier the average uses only the days he worked. D1 on these days earns the Friday / holiday bonus extra. In this view the Couriers ≥ filter counts the waybills out for delivery on these days only.${skip.length?' '+esc(skip.join('; '))+'.':''}</p>`;
+   +(FR.SD.length?`<div class="wrap bonwrap"><table><thead><tr><th>Day</th><th>Type</th><th>Signed</th><th>Average of the days before</th><th>Days compared</th><th>Achievement (target)</th><th>Target</th><th>Needed</th><th>Result</th><th>D1</th></tr></thead><tbody>${lines}${T&&T.base?`<tr class="tot"><td colspan="2">All these days</td><td class="be">${fmt(T.sig)}</td><td class="be">${znF1(T.base)}</td><td class="bx">sum of the averages</td><td class="be">${pf(T.ach)}</td><td colspan="3"></td><td class="be">${fmt(T.d1)}</td></tr>`:''}</tbody></table></div>`:'')+nxBox
+   +`<p class="cap" style="margin:8px 0 0">Achievement = Signed on the day ÷ the average Signed of the normal days (Monday to Thursday, not holidays) from Monday of that week up to the day before; with none, Monday–Thursday of the week before. A holiday on Thursday takes that Friday’s place (the Friday is then a normal day). Target = the share of that average to reach (set per month with the holidays); Needed = target × average, rounded up. For a courier the average uses only the days he worked. D1 on these days earns the Friday / holiday bonus extra. In this view the Couriers ≥ filter counts the waybills out for delivery on these days only.${skip.length?' '+esc(skip.join('; '))+'.':''}</p>`;
   const hb=$('holEdit');if(hb)hb.onclick=()=>holShow();
 }
 /* ---------- Holidays editor (Admin): kept on the Apps Script, every user gets it ---------- */
-let HOLD=null;
-function holShow(){HOLD=HOL.list.map(h=>({d:h.d,n:h.n||''}));$('arch').hidden=false;holPanel()}
+let HOLD=null,HOLT=null;
+function holShow(){HOLD=HOL.list.map(h=>({d:h.d,n:h.n||''}));HOLT=Object.assign({},FRI_TG_DEF,HOL.tg||{});$('arch').hidden=false;holPanel()}
 function holPanel(){
   const box=$('archBox'),L=HOLD.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  box.innerHTML=`<h2>Holidays</h2><p class="cap">Official holidays count as bonus days: their D1 earns the Friday extra and they get their own achievement (vs the normal days before them). A holiday on a Thursday takes that Friday’s place. Saved for every user.</p>
+  box.innerHTML=`<h2>Holidays and bonus-day target</h2><p class="cap">Official holidays count as bonus days: their D1 earns the Friday extra and they get their own achievement (vs the normal days before them). A holiday on a Thursday takes that Friday’s place. Saved for every user.</p>
   <table class="at"><tbody>${L.length?L.map(h=>`<tr><td><b>${esc(h.d)}</b></td><td>${DOWN[dowOf(h.d)]}</td><td>${esc(h.n)}</td><td><button type="button" class="ghost" data-hdel="${esc(h.d)}">Remove</button></td></tr>`).join(''):'<tr><td class="cap">No holidays yet.</td></tr>'}</tbody></table>
   <div class="btns" style="align-items:center"><input type="date" id="holD" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)"><input type="text" id="holN" placeholder="Name, e.g. Coptic Christmas" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:220px"><button type="button" class="upbtn alt" id="holAdd">Add</button></div>
+  <h3>Bonus-day target per month</h3><p class="cap">Signed on a Friday / holiday must reach this share of the average of the days before it. A month with no value uses the last month before it.</p>
+  <table class="at"><tbody>${Object.keys(HOLT).sort().map(m=>`<tr><td><b>${ymLabel(m)}</b></td><td>${Math.round(HOLT[m]*1000)/10}%</td><td><button type="button" class="ghost" data-tdel="${m}">Remove</button></td></tr>`).join('')||'<tr><td class="cap">No target yet.</td></tr>'}</tbody></table>
+  <div class="btns" style="align-items:center"><input type="month" id="holTm" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)"><input type="number" id="holTv" min="1" max="200" step="1" placeholder="Target %" style="font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:110px"><button type="button" class="upbtn alt" id="holTadd">Set target</button></div>
   <div class="btns"><button type="button" class="upbtn" id="holSave">Save and publish for all users</button><button type="button" class="ghost" id="holClose">Close without saving</button></div>`;
   box.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{HOLD=HOLD.filter(h=>h.d!==b.dataset.hdel);holPanel()});
   $('holAdd').onclick=()=>{const d=$('holD').value,n=$('holN').value.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){say('Pick a date first.',1);return}HOLD=HOLD.filter(h=>h.d!==d).concat([{d,n:n||'Holiday'}]);holPanel()};
   $('holClose').onclick=()=>{HOLD=null;archHide()};
+  box.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{delete HOLT[b.dataset.tdel];holPanel()});
+  $('holTadd').onclick=()=>{const m=$('holTm').value,v=+$('holTv').value;if(!/^\d{4}-\d{2}$/.test(m)||!(v>0)){say('Pick a month and type the target %.',1);return}HOLT[m]=v/100;holPanel()};
   $('holSave').onclick=async()=>{const b=$('holSave');b.disabled=true;b.textContent='Publishing …';
-    const o={v:1,list:HOLD.slice().sort((a,b)=>a.d<b.d?-1:1),at:Date.now()};HOL=o;try{localStorage.setItem('dash-hol',JSON.stringify(o))}catch(e){}
-    try{await pubOnline('hol',o);say('Holidays saved and published ('+o.list.length+'). Every user gets them when he signs in or refreshes.');archHide();render()}
+    const o={v:1,list:HOLD.slice().sort((a,b)=>a.d<b.d?-1:1),tg:Object.assign({},HOLT),at:Date.now()};HOL=o;try{localStorage.setItem('dash-hol',JSON.stringify(o))}catch(e){}
+    try{await pubOnline('hol',o);say('Holidays and targets saved and published ('+o.list.length+' holidays). Every user gets them when he signs in or refreshes.');archHide();render()}
     catch(err){say('Holidays saved in this browser, but publishing failed: '+(err.message||err)+'. Update the Apps Script (new version) and press Save again.',1);b.disabled=false;b.textContent='Save and publish for all users';render()}};
 }
 async function holLoad(pass){
@@ -4483,24 +4502,27 @@ function znFriRows(f){
   const SD=friDays(f),all=ZN.mode==='all',key=(h,z)=>all?'*|'+z:h+'|'+z;let wait=false;
   const walk=(i,kf)=>{const m=new Map();if(!znWalk(f,i,i,(h,z,n,d1)=>{const k=kf(h,z);let o=m.get(k);if(!o){o={col:0,del:0,d1:0};m.set(k,o)}o.col+=n;o.del+=n;o.d1+=d1}))wait=true;return m};
   const RZ=friCalc(SD,i=>walk(i,key)),RH=friCalc(SD,i=>walk(i,h=>all?-1:h));
+  const NX=f.to===D.days.length-1?friNext():null,NZ=NX?friNextCalc(NX,i=>walk(i,key)):new Map(),NH=NX?friNextCalc(NX,i=>walk(i,h=>all?-1:h)):new Map();
   /* the "Areas ≥" filter in this view: delivered on the bonus days only */
   const ok=r=>!XF.zmin||r.sig>=XF.zmin;
   const hubs=[...RH.values()].sort((a,b)=>b.sig-a.sig).map(t=>({t,h:t.name,rows:[...RZ.values()].filter(r=>(all||+String(r.name).split('|')[0]===t.name)&&ok(r)).sort((a,b)=>b.sig-a.sig)})).filter(g=>!XF.zmin||g.rows.length);
   XCNT.zn=hubs.reduce((a,g)=>a+g.rows.length,0);
-  return{SD,hubs,wait,all}}
+  return{SD,hubs,wait,all,NX,NZ,NH}}
 function znFriHtml(f){
   const X=znFriRows(f);
   if(X.wait)return'<p class="cap">The Customer / Courier filter needs the waybill list, which is still loading. One moment …</p>';
   if(!X.SD.length)return'<p class="cap">No Friday or holiday in the selected period. Bonus days are Fridays (unless the Thursday before is a holiday) and the holidays set by the Admin.</p>';
-  const cA=(x,b)=>x&&x.ach!=null?`<td class="n ${x.ach>=1?'pos':'neg'}" title="${esc(friTip(x))}">${b?'<b>'+pf(x.ach)+'</b>':pf(x.ach)}</td>`:'<td class="n">—</td>';
+  const TG=X.SD.map(sd=>friTg(sd.ds)),tLast=TG.length?TG[TG.length-1]:null;
+  const cA=(x,b,t)=>x&&x.ach!=null?`<td class="n ${t!=null&&x.ach>=t?'pos':'neg'}" title="${esc(friTip(x)+(t!=null&&x.base!=null?' · target '+Math.round(t*100)+'% = '+friNeed(x.base,t)+' Signed':''))}">${b?'<b>'+pf(x.ach)+'</b>':pf(x.ach)}</td>`:'<td class="n">—</td>';
+  const nxC=(o,b)=>X.NX?(o?`<td class="n">${znF1(o.base)}</td><td class="n">${b?'<b>'+(o.need!=null?fmt(o.need):'—')+'</b>':(o.need!=null?fmt(o.need):'—')}</td>`:'<td class="n">—</td><td class="n">—</td>'):'';
   const zName=r=>znBlank(D.zones[+String(r.name).split('|')[1]]);
-  const line=(nm,r,b,ind)=>`<tr${b?' class="sub"':''}><td class="name"${ind?' style="padding-left:22px"':''}>${b?'<b>'+esc(nm)+'</b>':esc(nm)}</td>${X.SD.map((sd,j)=>cA(r.d[j],b)).join('')}<td class="n">${b?'<b>'+fmt(r.sig)+'</b>':fmt(r.sig)}</td><td class="n">${fmt(r.d1)}</td>${cA(r.ach==null?null:{ach:r.ach,sig:r.sigB,base:r.base,nb:0},b)}</tr>`;
+  const line=(nm,r,b,ind,nx)=>`<tr${b?' class="sub"':''}><td class="name"${ind?' style="padding-left:22px"':''}>${b?'<b>'+esc(nm)+'</b>':esc(nm)}</td>${X.SD.map((sd,j)=>cA(r.d[j],b,TG[j])).join('')}<td class="n">${b?'<b>'+fmt(r.sig)+'</b>':fmt(r.sig)}</td><td class="n">${fmt(r.d1)}</td>${cA(r.ach==null?null:{ach:r.ach,sig:r.sigB,base:r.base,nb:0},b,tLast)}${nxC(nx,b)}</tr>`;
   const LIM=10;let body='';
   for(const g of X.hubs){const hn=g.h<0?'All hubs':D.hubs[g.h],open=X.all||X.hubs.length===1||ZN.open.has(g.h),show=open?g.rows:g.rows.slice(0,LIM);
-    body+=line(hn,g.t,1,0)+show.map(r=>line(zName(r),r,0,1)).join('');
-    if(!open&&g.rows.length>LIM)body+=`<tr><td colspan="${X.SD.length+4}" class="name" style="padding-left:22px"><a href="#" data-zo="${g.h}">▾ Show all ${fmt(g.rows.length)} areas of ${esc(hn)}</a></td></tr>`}
-  return`<p class="cap">Signed on each bonus day ÷ the average Signed of the normal days before it (Monday to Thursday, not holidays, from Monday of that week; with none, Monday–Thursday of the week before). A holiday on Thursday takes that Friday’s place. Hover a % to see the numbers. In this view the Areas ≥ filter counts the delivered on these days only.</p>
-  <div class="wrap"><table class="it znt"><thead><tr><th class="l">${X.all?'Receiver area':'Hub / receiver area'}</th>${X.SD.map(sd=>`<th>${sd.kind.t==='hol'?'🎉 ':''}${esc(friLbl(sd.ds))}</th>`).join('')}<th>Signed on these days</th><th>D1 on these days</th><th>Achievement (all these days)</th></tr></thead><tbody>${body}</tbody></table></div>`}
+    body+=line(hn,g.t,1,0,X.NH.get(g.h))+show.map(r=>line(zName(r),r,0,1,X.NZ.get(r.name))).join('');
+    if(!open&&g.rows.length>LIM)body+=`<tr><td colspan="${X.SD.length+4+(X.NX?2:0)}" class="name" style="padding-left:22px"><a href="#" data-zo="${g.h}">▾ Show all ${fmt(g.rows.length)} areas of ${esc(hn)}</a></td></tr>`}
+  return`<p class="cap">Signed on each bonus day ÷ the average Signed of the normal days before it (Monday to Thursday, not holidays, from Monday of that week; with none, Monday–Thursday of the week before). A holiday on Thursday takes that Friday’s place. Green = the target of that month is reached; Needed = target × average, rounded up. Hover a % to see the numbers. In this view the Areas ≥ filter counts the delivered on these days only.</p>
+  <div class="wrap"><table class="it znt"><thead><tr><th class="l">${X.all?'Receiver area':'Hub / receiver area'}</th>${X.SD.map((sd,j)=>`<th>${sd.kind.t==='hol'?'🎉 ':''}${esc(friLbl(sd.ds))}${TG[j]!=null?' (target '+Math.round(TG[j]*100)+'%)':''}</th>`).join('')}<th>Signed on these days</th><th>D1 on these days</th><th>Achievement (all these days, target)</th>${X.NX?`<th>Average before ${esc(friLbl(X.NX.ds))}</th><th>Needed on ${X.NX.kind.t==='hol'?'🎉 ':''}${esc(friLbl(X.NX.ds))}${X.NX.t!=null?' ('+Math.round(X.NX.t*100)+'%)':''}</th>`:''}</tr></thead><tbody>${body}</tbody></table></div>`}
 function znRender(){
   const el=$('zn');ZN.q=[];{const bar=$('cminBar');if(bar&&el.contains(bar))$('q').insertAdjacentElement('afterend',bar)}
   if(!D||!D.days||!D.days.length){el.innerHTML=empty();return}
