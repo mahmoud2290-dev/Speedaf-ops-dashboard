@@ -1678,6 +1678,46 @@ function bonusReport(){
   blocks.push(Object.assign(calc(+f.from,+f.to),{title:(segs.length>1?'Total':'Bonus')+' ('+per(+f.from,+f.to)+')'}));
   return{R,blocks};
 }
+/* Friday & holidays sheet (normal Excel and Excel with filters): bonus days of the selection, the next bonus day, hubs and couriers */
+function xFri(wb){
+  if(!D||!D.days||!D.days.length)return;
+  const f=F(),SD=friDays(f),NX=f.to===D.days.length-1?friNext():null;if(!SD.length&&!NX)return;
+  const one=(i,kfn,dm)=>{const g=Object.assign({},f,{from:i,to:i});return agg(cubeFor(g,dm),g,kfn)};
+  const hc=new Map(),hubDay=i=>{let m=hc.get(i);if(!m){m=one(i,r=>D.hubs[r[1]]);hc.set(i,m)}return m};
+  const totDay=i=>{const t={col:0,del:0,d1:0};hubDay(i).forEach(o=>{t.col+=o.col;t.del+=o.del;t.d1+=o.d1});return new Map([['t',t]])};
+  const courDay=i=>one(i,r=>D.couriers[r[3]],'cour');
+  const T=friCalc(SD,totDay).get('t')||null,NT=NX?friNextCalc(NX,totDay).get('t')||null:null;
+  const RH=friCalc(SD,hubDay),NH=NX?friNextCalc(NX,hubDay):new Map();
+  const RC=friCalc(SD,courDay),NC=NX?friNextCalc(NX,courDay):new Map();
+  const TG=SD.map(sd=>friTg(sd.ds)),tLast=TG.length?TG[TG.length-1]:null;
+  const W=Math.max(10,SD.length+5+(NX?2:0)),ws=wb.addWorksheet('Friday and holidays'),s=v=>({v:v==null?'':String(v),k:'s'}),n=(v,k)=>v==null||!isFinite(v)?null:{v,k:k||'n'};let y=1;
+  const ttl=(text,fill)=>{ws.mergeCells(y,1,y,W);xPut(ws,y,1,s(text),fill||XS.org);for(let c=2;c<=W;c++)xStyle(ws.getCell(y,c),fill||XS.org);y++};
+  const hdr=a=>{a.forEach((h,j)=>xPut(ws,y,j+1,s(h),XS.dk,true));y++};
+  const col=(c,ok)=>{if(c&&ok!=null)c.font=Object.assign({},c.font||{},{bold:true,color:{argb:ok?'FF178A55':'FFC0392B'}})};
+  const sel=i=>{const e=$(i);return e&&e.selectedOptions[0]?e.selectedOptions[0].text:''};
+  const scope=(f.hub!==''?'Hub: '+sel('fHub'):f.area?'Area: '+f.area:'All hubs')+(f.ship!==''?' · '+sel('fShip'):'')+(hasCour(f)?' · Courier: '+sel('fCour'):'');
+  ttl('Friday & holidays — '+scope+' · '+dl(f.from)+' to '+dl(f.to),XS.dk);ws.getCell(1,1).font={name:'Calibri',size:13,bold:true,color:{argb:XS.wh}};y++;
+  ttl('Bonus days of the selection');
+  if(SD.length){hdr(['Day','Type','Signed','Average of the days before','Days compared','Achievement (target)','Target','Needed','Result','D1']);
+    SD.forEach((sd,j)=>{const x=T&&T.d[j],t=TG[j],nd=x?friNeed(x.base,t):null,ok=x&&nd!=null?x.sig>=nd:null;
+      xPut(ws,y,1,s(friLbl(sd.ds)));xPut(ws,y,2,s(sd.kind.t==='hol'?'Holiday: '+sd.kind.name:'Friday'));xPut(ws,y,3,n(x?x.sig:null));xPut(ws,y,4,n(x&&x.base!=null?Math.round(x.base*10)/10:null,'n1'));
+      xPut(ws,y,5,s(sd.bd.map(friLbl).join(', ')));col(xPut(ws,y,6,n(x?x.ach:null,'p')),x&&x.ach!=null&&t!=null?x.ach>=t:null);xPut(ws,y,7,n(t,'p'));xPut(ws,y,8,n(nd));
+      col(xPut(ws,y,9,s(ok==null?'':ok?'Met':(nd-x.sig)+' short')),ok);xPut(ws,y,10,n(x?x.d1:null));y++});
+    if(T&&T.base){xPut(ws,y,1,s('All these days'),XS.lb);xPut(ws,y,2,s(''),XS.lb);xPut(ws,y,3,n(T.sig),XS.lb);xPut(ws,y,4,n(Math.round(T.base*10)/10,'n1'),XS.lb);xPut(ws,y,5,s('sum of the averages'),XS.lb);xPut(ws,y,6,n(T.ach,'p'),XS.lb);for(let c=7;c<=9;c++)xPut(ws,y,c,s(''),XS.lb);xPut(ws,y,10,n(T.d1),XS.lb);y++}}
+  else{xPut(ws,y,1,s('No Friday or holiday in the selected period'));y++}
+  if(NX){const txt='Next bonus day: '+(NX.kind.t==='hol'?'Holiday ('+NX.kind.name+') ':'')+friLbl(NX.ds)+(NX.t!=null?' · target '+Math.round(NX.t*100)+'%':' · no target set')+(NT?' · average of '+NX.bd.map(friLbl).join(', ')+(NX.base.length<NX.bd.length?' ('+NX.base.length+' of '+NX.bd.length+' days so far)':'')+': '+znF1(NT.base)+' a day'+(NT.need!=null?' → needed: '+NT.need+' Signed':''):' · its comparison days are not in the data yet');
+    ws.mergeCells(y,1,y,W);const c=xPut(ws,y,1,s(txt),'FFFFF4E5');c.font=Object.assign({},c.font||{},{bold:true});y++}
+  y++;
+  const table=(title,first,R,NR,names)=>{const rows=[...R.values()].filter(names||(()=>true)).sort((a,b)=>b.sig-a.sig);if(!rows.length)return;
+    ttl(title);hdr([first,...SD.map((sd,j)=>(sd.kind.t==='hol'?'Holiday ':'')+friLbl(sd.ds)+(TG[j]!=null?' (target '+Math.round(TG[j]*100)+'%)':'')),'Signed on these days','D1 on these days','Achievement (all these days, target)',...(NX?['Average before '+friLbl(NX.ds),'Needed on '+friLbl(NX.ds)+(NX.t!=null?' ('+Math.round(NX.t*100)+'%)':'')]:[])]);
+    for(const r of rows){let c=1;xPut(ws,y,c++,s(r.name));SD.forEach((sd,j)=>{const x=r.d[j];col(xPut(ws,y,c++,n(x?x.ach:null,'p')),x&&x.ach!=null&&TG[j]!=null?x.ach>=TG[j]:null)});
+      xPut(ws,y,c++,n(r.sig));xPut(ws,y,c++,n(r.d1));col(xPut(ws,y,c++,n(r.ach,'p')),r.ach!=null&&tLast!=null?r.ach>=tLast:null);
+      if(NX){const q=NR.get(r.name);xPut(ws,y,c++,n(q?Math.round(q.base*10)/10:null,'n1'));xPut(ws,y,c++,n(q?q.need:null))}y++}
+    y++};
+  table('Hubs','Hub',RH,NH);
+  table('Couriers','Courier',RC,NC,r=>!XF.kmin||r.del>=XF.kmin);
+  try{ws.getColumn(1).width=30;for(let c=2;c<=W;c++)ws.getColumn(c).width=c===5?34:15}catch(e){}
+}
 function xBonus(wb,B){
   const ws=wb.addWorksheet('Bonus'),R=B.R,W=9,s=v=>({v,k:'s'}),n=v=>({v,k:'n'});let y=1;
   const ttl=(text,fill)=>{ws.mergeCells(y,1,y,W);xPut(ws,y,1,s(text),fill||XS.org);for(let c=2;c<=W;c++)xStyle(ws.getCell(y,c),fill||XS.org);y++};
@@ -2017,6 +2057,7 @@ async function hubXlsxStyled(M,L,head,body,base){
   const CR=cmpReport();if(CR)xCmp(wb,CR);
   const IR=issReport();if(IR)xIss(wb,IR);
   const BR=bonusReport();if(BR)xBonus(wb,BR);
+  try{xFri(wb)}catch(e){console.warn('friday sheet',e)}
   const th=head.map(h=>({v:h,k:'s'})),tr=body.map(r=>r.map((v,j)=>j===0?{v,k:'s'}:v==null?null:{v,k:L.C[j-1][3]==='n'?'n':L.C[j-1][3]==='g'?'g':'p'}));
   xList(wb,'Table',th,tr);
   wb.worksheets.forEach(ws=>{try{xHeat(ws,ws.name==='Issues')}catch(e){console.warn('colour scale',ws.name,e)}});
@@ -3639,6 +3680,7 @@ function fxReportNow(){
   try{xZoneCour(wb)}catch(e){console.warn('fx courier x area',e)}
   try{if(typeof xCustZone==='function')xCustZone(wb)}catch(e){console.warn('fx customer x area',e)}
   try{xWd(wb)}catch(e){console.warn('fx wd',e)}
+  try{xFri(wb)}catch(e){console.warn('fx friday',e)}
   wb.sheets.forEach(ws=>{try{xHeat(ws,ws.name==='Issues')}catch(e){}});
   return wb.sheets.map(fxGrid);
 }
@@ -3857,7 +3899,7 @@ async function exportFiltered(){
       if(Date.now()-t0>150){say('Excel with filters: working out '+(ki+1)+' of '+keys.length+' (areas, hubs and couriers)…');await pause();t0=Date.now()}
     }
     say('Excel with filters: writing the file…');await pause();
-    const order=['Hub Summary','Hubs','Customers','Couriers','Courier working days','Zones','Zones pulling down','Courier x area','Customer x area','SLA','Pending Delivery','Inventory','ASR% Bonus','vs Last month','Issues','Bonus'];
+    const order=['Hub Summary','Hubs','Customers','Couriers','Courier working days','Zones','Zones pulling down','Courier x area','Customer x area','SLA','Pending Delivery','Inventory','ASR% Bonus','vs Last month','Issues','Bonus','Friday and holidays'];
     const list=[...reports.values()].sort((a,b)=>(order.indexOf(a.name)+99)%99-(order.indexOf(b.name)+99)%99);
     list.forEach(rp=>{rp.blocks.forEach(b=>b.forEach(row=>{while(row.length<rp.W)row.push(null)}))});
     const blob=await fxBuild({keys,reports:list,lists:{areas:['All',...areas],hubRows,courRows},notes:[...notes]},{fixed,scope:scLabel});
