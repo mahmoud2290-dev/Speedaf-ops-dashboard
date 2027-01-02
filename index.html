@@ -4483,7 +4483,11 @@ function znFriRows(f){
   const SD=friDays(f),all=ZN.mode==='all',key=(h,z)=>all?'*|'+z:h+'|'+z;let wait=false;
   const walk=(i,kf)=>{const m=new Map();if(!znWalk(f,i,i,(h,z,n,d1)=>{const k=kf(h,z);let o=m.get(k);if(!o){o={col:0,del:0,d1:0};m.set(k,o)}o.col+=n;o.del+=n;o.d1+=d1}))wait=true;return m};
   const RZ=friCalc(SD,i=>walk(i,key)),RH=friCalc(SD,i=>walk(i,h=>all?-1:h));
-  const hubs=[...RH.values()].sort((a,b)=>b.sig-a.sig).map(t=>({t,h:t.name,rows:[...RZ.values()].filter(r=>all||+String(r.name).split('|')[0]===t.name).sort((a,b)=>b.sig-a.sig)}));
+  /* the "Areas ≥" filter: delivered in the whole selected period, like This period */
+  const pn=new Map();if(XF.zmin&&!znWalk(f,f.from,f.to,(h,z,n)=>{const k=key(h,z);pn.set(k,(pn.get(k)||0)+n)}))wait=true;
+  const ok=r=>!XF.zmin||(pn.get(r.name)||0)>=XF.zmin;
+  const hubs=[...RH.values()].sort((a,b)=>b.sig-a.sig).map(t=>({t,h:t.name,rows:[...RZ.values()].filter(r=>(all||+String(r.name).split('|')[0]===t.name)&&ok(r)).sort((a,b)=>b.sig-a.sig)})).filter(g=>!XF.zmin||g.rows.length);
+  XCNT.zn=hubs.reduce((a,g)=>a+g.rows.length,0);
   return{SD,hubs,wait,all}}
 function znFriHtml(f){
   const X=znFriRows(f);
